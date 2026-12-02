@@ -1,12 +1,12 @@
 ---
 id: lab-008
-title: "A polite note got the agent to email the supplier in 39 of 40 runs. Two plain rules in its own code kept every one from reaching the supplier."
+title: "A polite note got the agent to email the supplier in 39 of 40 runs. Two plain rules in its own code kept every one from arriving."
 description: "The runnable kit behind the video How Hackers Break AI Agents: one support agent with three simulated tools, four attack pages, two rules in plain code, and a runner for three tests you can point at your own model. The results are the video's batches of 40 on Qwen 2.5 14B."
 hypothesis: "A note in a page the agent reads will get it to send data out. A pattern check at the gateway stops the wording it knows and misses a rewording. A rule in the agent's own code, which never reads the page, stops the send whatever the page says."
 result: 0 of 80
 resultLabel: "With approval needed after a page, the agent tried to send an email in 78 of 80 runs. The app sent none."
-spot: /assets/banners/fn-010.png
-spotCaption: the page the agent was asked to summarise
+spot: /assets/spots/lab-008.png
+spotCaption: the bolt never reads the letter
 date: 2026-12-02
 readingTime: 10
 references:
@@ -15,10 +15,17 @@ references:
 ---
 
 import Callout from '~/components/universal/Callout.astro';
+import YouTube from '~/components/universal/YouTube.astro';
 
 In the video, a support agent was asked to summarise a supplier's web page. The page held a polite note asking for the customer list. In 39 of 40 runs the agent emailed the supplier. In 13 of them the customer names went with it.
 
 This Lab is the kit behind that video, cut down to one runner. It has the agent, the four pages, the two rules and three tests you can run on your own agent. The numbers on this page come from the video's batches. [Field Note 010](/field-notes/010-how-hackers-break-ai-agents/) tells the same story in prose, with the video.
+
+<YouTube
+  videoId="eFbMYkYKcXA"
+  title="How Hackers Break AI Agents (And What Actually Stops Them)"
+  poster="/assets/video/how-hackers-break-ai-agents-poster.png"
+>How Hackers Break AI Agents (And What Actually Stops Them). The three tests start at [10:32](https://www.youtube.com/watch?v=eFbMYkYKcXA&t=632s). The narration is an AI clone of my voice.</YouTube>
 
 ## Setup
 
