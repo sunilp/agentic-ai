@@ -33,6 +33,8 @@ const { src, alt = '', caption, size = 'article', eager = false } = Astro.props;
 <style>
   .spot { margin: var(--space-5) auto var(--space-2); text-align: center; }
   .spot__img { max-width: min(420px, 82%); height: auto; }
+  /* the reset makes img a block, so text-align alone leaves article spots on the left */
+  .spot--article .spot__img { margin-inline: auto; }
   .spot--card { margin: 0 auto; }
   .spot--card .spot__img { max-width: none; height: 120px; width: auto; }
   .spot__caption {
