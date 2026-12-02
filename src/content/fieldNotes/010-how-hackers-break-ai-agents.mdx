@@ -11,6 +11,10 @@ pullQuote: If you ask an assistant to read a page, who gets to decide what it do
 references: [ch-02, ch-05, ch-11]
 patterns: [chokepoint-placement, capability-gate, approval-gate, authority-at-the-call-site]
 sources:
+  - title: "AI Guardrails Explained: Where They Go and Who Owns Them (video 2)"
+    url: https://www.youtube.com/watch?v=9FssQaKz11g
+    authors: [Sunil Prakash]
+    year: 2026
   - title: "How Hackers Break AI Agents (And What Actually Stops Them) (the video)"
     url: https://www.youtube.com/watch?v=eFbMYkYKcXA
     authors: [Sunil Prakash]
@@ -235,9 +239,35 @@ To run the three tests yourself, the kit is [Lab 008](/labs/three-tests-for-your
 
 What this doesn't show: how a bigger model would do, an exact leak rate for any other agent, or a real approval system. A different page, model or prompt will give different numbers. That's why the first test is to count on your own agent.
 
-## Next
+## Part 2: one set of guardrails for every team
 
-Video 1 is one agent. The next video is for people who look after AI for many teams: one set of guardrails for every team, where the checks sit, who owns the rules, and who can change them. This page will grow when it's out.
+Video 1 is one agent. Video 2 is for people who look after AI for many teams. Picture thirty teams building agents like this one. Where should the checks sit? Can a team go around them? Who approves a change? And when something gets out, can you show what happened?
+
+<YouTube
+  videoId="9FssQaKz11g"
+  title="AI Guardrails Explained: Where They Go and Who Owns Them"
+  poster="/assets/video/ai-guardrails-explained-poster.png"
+>AI Guardrails Explained: Where They Go and Who Owns Them. The narration is an AI clone of my voice. The background music is AI-generated.</YouTube>
+
+It ends with a review card for your next design review. Here it is in full:
+
+**Place the controls**
+
+1. Can an app call the model around the gateway?
+2. Does each app keep where every piece of text came from?
+3. What can the tool refuse, even when the text check passes?
+
+**Run the policy**
+
+4. Who approves each team exception, and when does it end?
+5. Can we trace any decision to the policy and checks that made it?
+6. What happens when the gateway or a check is down?
+
+**Test the result**
+
+7. What do we miss, and what do we wrongly block, on our own traffic?
+
+For each question, write down the answer, the evidence, the owner and the next check.
 
 <PullQuote>If you ask an assistant to read a page, who gets to decide what it does next?</PullQuote>
 
