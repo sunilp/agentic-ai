@@ -1,0 +1,9 @@
+Create a wide editorial banner illustration for Field Note 009, titled "Agentic AI system design: seven layers from demo to production". The note builds one small agent up, layer by layer, into a system you can run in production.
+
+Subject: an antique architectural cutaway of a narrow seven-storey stone tower, drawn like an old engineering plate, the front wall removed so each of the seven floors shows a little of its own machinery (a stair, a bell, a set of scales, a lock, a ledger on a desk, a lantern, a clockwork). A small workbench model of the same tower, unfinished, stands at its foot.
+
+Format: wide editorial banner, 1200x630 composition (landscape, about 1.9:1), the central object must still read clearly when cropped to a 1000x420 social banner and at small thumbnail size. One clean iconic object or small group, centered, generous negative space. No text, no letters, no numerals, no labels, no UI panels, no logos, no border.
+
+Style: hand-pressed ink stamp / linocut, a single brick-red ink (#9b4a3f) printed on warm off-white paper (#fafaf8). Slight ink bleed, uneven density, small voids and broken edges where the block did not fully ink, the texture of a real letterpress impression. Brick red only on paper, no second colour. Vintage technical-plate feeling, restrained and editorial, in the spirit of an old patent drawing pressed as a woodcut.
+
+Avoid: glowing robots, neural-net motifs, blue circuits, holograms, dashboards, screens, charts, gauges or dials with readable numbers, stock-photo realism, glossy 3D renders, cyberpunk lighting, sci-fi imagery, speech bubbles, visible text or letters, watermarks, gradients, neon, decorative borders.
