@@ -1,0 +1,16 @@
+---
+/**
+ * ScrollTable: wraps a Markdown table so it scrolls sideways on a narrow screen
+ * instead of widening the page. The same idea as GovTable, for any MDX page:
+ * `export const components = { table: ScrollTable };` in the .mdx file.
+ */
+---
+<div class="scroll-table" tabindex="0" role="region" aria-label="Table, scrolls sideways on a narrow screen">
+  <table><slot /></table>
+</div>
+
+<style>
+  .scroll-table { overflow-x: auto; margin: 0 0 var(--space-4); }
+  .scroll-table table { margin: 0; }
+  .scroll-table:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+</style>

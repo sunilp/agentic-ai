@@ -17,6 +17,7 @@ import { bySlug, ENTRIES, type Entry, type Layer, type Stage } from '~/data/patt
 function clean(body: string): string {
   return body
     .replace(/^import .*$/gm, '') // drop MDX component imports
+    .replace(/^export const components = .*$/gm, '') // drop an MDX element-to-component map
     .replace(/<Footer3Col[\s\S]*?\/>/g, '') // drop the footer component block
     .replace(/<PullQuote>([\s\S]*?)<\/PullQuote>/g, '> $1') // pull quote -> blockquote
     .replace(/<[^>]+>/g, '') // drop any remaining JSX tags, keep their text

@@ -26,6 +26,7 @@ const items = [
   { href: '/field-notes/', label: 'Field Notes', note: 'Notes from inside the work' },
   { href: '/signal/', label: 'Signal', note: 'What to keep, what to skip' },
   { href: '/labs/', label: 'Labs', note: 'Experiments you can reproduce' },
+  { href: '/videos/', label: 'Videos', note: 'The work on YouTube' },
 ];
 // The footer's reference pages, repeated in the phone menu so nothing needs a scroll to the bottom.
 const more = [
@@ -171,7 +172,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
 
   .topnav__menu { display: none; }
 
-  /* Between 1001px and 1180px eight links, Search and Subscribe get tight: drop the Search word, keep the icon. */
+  /* Between 1001px and 1180px nine links, Search and Subscribe get tight: drop the Search word, keep the icon. */
   @media (max-width: 1180px) {
     .topnav__inner { gap: var(--space-5); }
     .topnav__items { gap: var(--space-4); }

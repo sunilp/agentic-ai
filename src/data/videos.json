@@ -1,0 +1,179 @@
+{
+  "channel": {
+    "name": "Building AI Systems",
+    "url": "https://www.youtube.com/@buildingaisys"
+  },
+  "series": [
+    {
+      "key": "claude-code-properly",
+      "title": "Claude Code, properly",
+      "about": "A series on using Claude Code well. Day 1 puts it next to Codex and Antigravity on the same real tasks.",
+      "playlist": "PLfDl8OpSqNng"
+    },
+    {
+      "key": "guardrails",
+      "title": "Guardrails",
+      "about": "Two parts: how one polite note breaks an agent, then where guardrails go when many teams build agents."
+    },
+    {
+      "key": "agent-skills",
+      "title": "Agent Skills code-along",
+      "about": "Write a skill once, use it in more than one agent, and know when someone changes it."
+    },
+    {
+      "key": "deals-decoded",
+      "title": "Deals Decoded: Finance & AI",
+      "about": "Real deals, read from the companies' own filings.",
+      "playlist": "PLaz_XmYPPx-U"
+    },
+    {
+      "key": "agentic-system-design",
+      "title": "Agentic system design",
+      "about": "One small agent, built up layer by layer into a system you can run in production."
+    },
+    {
+      "key": "jamjet-code-along",
+      "title": "JamJet code-along",
+      "about": "Build one agent in Python with JamJet, in three parts. Every step also runs without an API key.",
+      "playlist": "PLD5Bg9vUNgik"
+    },
+    {
+      "key": "a2a-podcast",
+      "title": "Building AI - Podcast",
+      "about": "A conversation about agents that hand work to other agents.",
+      "playlist": "PLeoLx4KEvVjM"
+    },
+    {
+      "key": "mcp-explainer",
+      "title": "MCP explainer",
+      "about": "How MCP works, and the ways it gets attacked."
+    }
+  ],
+  "videos": [
+    {
+      "id": "LGM3KDyipZM",
+      "title": "Claude Code vs Codex vs Antigravity: Same Real Task",
+      "series": "claude-code-properly",
+      "part": "Day 1",
+      "publishedAt": "2026-12-05T02:47:33Z",
+      "duration": "9:30",
+      "learn": "Three AI coding tools pass every hidden check. What the checks miss: how strong their tests are, their error messages, and the calls they make alone.",
+      "poster": "/assets/video/claude-code-vs-codex-vs-antigravity-poster.png",
+      "fieldNote": "011-claude-code-vs-codex-vs-antigravity"
+    },
+    {
+      "id": "9FssQaKz11g",
+      "title": "AI Guardrails Explained: Where They Go and Who Owns Them",
+      "series": "guardrails",
+      "part": "Part 2",
+      "publishedAt": "2026-12-02T13:20:44Z",
+      "duration": "11:47",
+      "learn": "One set of guardrails for many teams: where the checks sit, who approves a change, and what you can show when something gets out.",
+      "poster": "/assets/video/ai-guardrails-explained-poster.png",
+      "fieldNote": "010-how-hackers-break-ai-agents"
+    },
+    {
+      "id": "eFbMYkYKcXA",
+      "title": "How Hackers Break AI Agents (And What Actually Stops Them)",
+      "series": "guardrails",
+      "part": "Part 1",
+      "publishedAt": "2026-12-02T05:57:45Z",
+      "duration": "11:24",
+      "learn": "A polite note in a web page gets an agent to email customer records. Then three guardrails, each tested in batches of 40.",
+      "poster": "/assets/video/how-hackers-break-ai-agents-poster.png",
+      "fieldNote": "010-how-hackers-break-ai-agents"
+    },
+    {
+      "id": "QGuSwAhzWno",
+      "title": "Teach your AI agent a new skill (and know when it changes)",
+      "series": "agent-skills",
+      "publishedAt": "2026-11-30T08:39:33Z",
+      "duration": "6:38",
+      "learn": "Write one Agent Skill for Claude Code and Codex, then pin it in your own agent so it refuses to start when someone changes it.",
+      "poster": "/assets/video/teach-your-agent-a-skill-poster.png"
+    },
+    {
+      "id": "0ErEvXNKmpY",
+      "title": "The $2.50 Fight Behind a $12 Billion Buyout",
+      "series": "deals-decoded",
+      "part": "Episode 2",
+      "publishedAt": "2026-11-26T13:17:59Z",
+      "duration": "10:09",
+      "learn": "How a leveraged buyout works, the trap in adjusted profit, and how $70 a share was decided, from the company's merger filing.",
+      "poster": "/assets/video/buyout-fight-poster.png"
+    },
+    {
+      "id": "CgtnQdfRTTs",
+      "title": "Anthropic's $83 IPO: What It's Really Worth",
+      "series": "deals-decoded",
+      "part": "Episode 1",
+      "publishedAt": "2026-11-26T13:17:22Z",
+      "duration": "12:22",
+      "learn": "How Anthropic makes money, what a share might be worth, and why an AI that guessed $83 exactly was mostly lucky.",
+      "poster": "/assets/video/anthropic-ipo-worth-poster.png"
+    },
+    {
+      "id": "W9XuCw5kK5U",
+      "title": "Agentic AI System Design: 7 Layers, Demo to Production",
+      "series": "agentic-system-design",
+      "publishedAt": "2026-11-24T07:06:32Z",
+      "duration": "17:20",
+      "learn": "Seven layers that turn an agent demo into a system you can run. Each starts with a failure that really ran, then the fix.",
+      "poster": "/assets/video/agentic-system-design-poster.png",
+      "fieldNote": "009-agentic-system-design-seven-layers"
+    },
+    {
+      "id": "5mhN8gisbcc",
+      "title": "Make Your AI Agent Survive a Crash | Python Code-Along, Part 3",
+      "series": "jamjet-code-along",
+      "part": "Part 3",
+      "publishedAt": "2026-11-21T11:31:51Z",
+      "duration": "6:42",
+      "learn": "Kill the engine while a payment waits for approval, restart it, and the agent pays exactly once.",
+      "poster": "/assets/video/jamjet-codealong-3-poster.png",
+      "fieldNote": "008-build-an-ai-agent-with-jamjet"
+    },
+    {
+      "id": "tnqfI4vZt-g",
+      "title": "Make Your AI Agent Ask Before It Pays | Python Code-Along, Part 2",
+      "series": "jamjet-code-along",
+      "part": "Part 2",
+      "publishedAt": "2026-11-20T01:15:41Z",
+      "duration": "6:10",
+      "learn": "A token budget for a runaway model, a payment that waits for a person to approve it, and a tool that can't run at all.",
+      "poster": "/assets/video/jamjet-codealong-2-poster.png",
+      "fieldNote": "008-build-an-ai-agent-with-jamjet"
+    },
+    {
+      "id": "VVLrZosEwhE",
+      "title": "Build Your First AI Agent | Python Code-Along, Part 1",
+      "series": "jamjet-code-along",
+      "part": "Part 1",
+      "publishedAt": "2026-11-19T14:34:38Z",
+      "duration": "6:55",
+      "learn": "A venue-booking agent from an empty folder: instructions, two tools, the loop, and a payment that went through because the prompt said so.",
+      "poster": "/assets/video/jamjet-codealong-1-poster.png",
+      "fieldNote": "008-build-an-ai-agent-with-jamjet"
+    },
+    {
+      "id": "ZpmqEYOwZ7w",
+      "title": "A2A, and who your agent is really talking to",
+      "series": "a2a-podcast",
+      "publishedAt": "2026-11-17T17:02:09Z",
+      "duration": "17:40",
+      "learn": "How four agents find each other, hand over work and trust the replies, how that gets attacked, and the checks every handoff needs.",
+      "poster": "/assets/video/a2a-podcast-poster.png",
+      "fieldNote": "007-securing-a2a-five-checks"
+    },
+    {
+      "id": "Fh_lMyjngMA",
+      "title": "How MCP Works, and How It Gets Attacked",
+      "series": "mcp-explainer",
+      "publishedAt": "2026-11-15T18:14:17Z",
+      "duration": "7:47",
+      "learn": "How MCP works on the 2026-07-28 spec, the three ways attackers get in, and what to change in yours.",
+      "poster": "/assets/video/mcp-explained-poster.png",
+      "fieldNote": "006-securing-mcp-eight-steps"
+    }
+  ]
+}
