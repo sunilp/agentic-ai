@@ -1,0 +1,183 @@
+---
+/**
+ * /videos/: every long video on the YouTube channel, newest first, grouped by series.
+ * The list is data (src/data/videos.json, read through lib/videos). Posters are local
+ * PNG + WebP files, so this page makes no request to YouTube.
+ */
+import PageLayout from '~/layouts/PageLayout.astro';
+import Container from '~/components/layout/Container.astro';
+import IndexHeader from '~/components/universal/IndexHeader.astro';
+import {
+  VIDEOS, groupBySeries, watchUrl, playlistUrl, fieldNoteHref, fieldNoteLabel, formatVideoDate, spokenDuration,
+} from '~/lib/videos';
+
+const groups = groupBySeries();
+const total = VIDEOS.videos.length;
+const webp = (src: string) => src.replace(/\.png$/, '.webp');
+const count = (n: number) => `${n} video${n === 1 ? '' : 's'}`;
+let shown = 0;
+---
+
+<PageLayout
+  title="Videos: Agent Engineering Lab"
+  description="Every video from the Building AI Systems channel on YouTube, newest first and grouped by series, each with a one line summary and its companion Field Note."
+  ogImage="/assets/banners/fn-011.png"
+  currentNav="Videos"
+>
+  <Container maxWidth="1080px">
+    <IndexHeader
+      title="Videos"
+      dek={`${count(total)} from my YouTube channel, ${VIDEOS.channel.name}, newest first and grouped by series. Most have a Field Note with the code, the numbers and the sources.`}
+    >
+      <p class="videos__channel"><a href={VIDEOS.channel.url} target="_blank" rel="noopener">The channel on YouTube</a></p>
+    </IndexHeader>
+
+    {groups.map(({ series, videos }) => (
+      <section class="series" aria-labelledby={`series-${series.key}`}>
+        <header class="series__head">
+          <h2 id={`series-${series.key}`} class="series__title">{series.title}</h2>
+          {series.about && <p class="series__about">{series.about}</p>}
+          <p class="series__meta">
+            <span>{count(videos.length)}</span>
+            {series.playlist && <a href={playlistUrl(series.playlist)} target="_blank" rel="noopener">The playlist on YouTube</a>}
+          </p>
+        </header>
+        <ol class:list={['cards', videos.length === 1 && 'cards--single']}>
+          {videos.map((v) => {
+            const eager = shown++ < 3;
+            return (
+              <li class="card">
+                <a class="card__thumb" href={watchUrl(v.id)} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                  <picture>
+                    <source srcset={webp(v.poster)} type="image/webp" />
+                    <img src={v.poster} alt="" width="1280" height="720" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+                  </picture>
+                  <span class="card__length">{v.duration}</span>
+                </a>
+                <div class="card__text">
+                  <p class="card__meta">
+                    {v.part && <span class="card__part">{v.part}</span>}
+                    <time class="card__date" datetime={v.publishedAt}>{formatVideoDate(v.publishedAt)}</time>
+                    <span class="visually-hidden">, length {spokenDuration(v.duration)}</span>
+                  </p>
+                  <h3 class="card__title">
+                    <a href={watchUrl(v.id)} target="_blank" rel="noopener">{v.title}</a>
+                  </h3>
+                  <p class="card__learn">{v.learn}</p>
+                  <p class="card__links">
+                    <a href={watchUrl(v.id)} target="_blank" rel="noopener" aria-label={`Watch on YouTube: ${v.title}`}>Watch on YouTube</a>
+                    {v.fieldNote && (
+                      <a href={fieldNoteHref(v.fieldNote)}>Read <span class="card__fn">{fieldNoteLabel(v.fieldNote)}</span></a>
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+
+    <p class="videos__foot">
+      New videos come out on <a href={VIDEOS.channel.url} target="_blank" rel="noopener">the channel</a> first. The written version follows in <a href="/field-notes/">Field Notes</a>.
+    </p>
+  </Container>
+</PageLayout>
+
+<style>
+  .videos__channel { margin: var(--space-4) 0 0; font-family: var(--font-body); font-size: var(--display-4); }
+  .videos__channel a, .videos__foot a {
+    color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick);
+    text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  }
+  .videos__channel a:hover, .videos__foot a:hover { color: var(--brick); }
+
+  .series { margin: 0 0 var(--space-8); }
+  .series__head { border-bottom: 1px solid var(--ink); padding-bottom: var(--space-3); margin-bottom: var(--space-5); }
+  .series__title {
+    font-family: var(--font-display); font-weight: 400; font-style: italic;
+    font-size: var(--display-2); line-height: var(--lh-tight); margin: 0;
+  }
+  .series__about { font-family: var(--font-body); font-size: 18px; line-height: 1.45; color: #3c3c3a; margin: var(--space-2) 0 0; max-width: 64ch; }
+  .series__meta {
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-2) 0 0;
+    font-family: var(--font-body); font-style: italic; font-size: 15.5px; color: var(--fg-light);
+  }
+  .series__meta a { color: var(--brick); }
+  .series__meta a:hover { color: var(--ink); }
+
+  .cards {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-5);
+  }
+  .card { display: flex; flex-direction: column; min-width: 0; }
+
+  /* A series with one video: the card runs across, picture beside the words. */
+  .cards--single { grid-template-columns: minmax(0, 1fr); }
+  .cards--single .card { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--space-6); align-items: center; }
+  .cards--single .card__text { padding-top: 0; }
+  .cards--single .card__title { font-size: 24px; }
+  .cards--single .card__learn { font-size: 18px; max-width: 46ch; }
+
+  .card__thumb {
+    position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden;
+    background: var(--ink); border: 1px solid var(--fg-faint); border-radius: var(--radius-sm);
+  }
+  .card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--dur-micro) var(--ease-out); }
+  .card__thumb:hover img { opacity: 0.88; }
+  .card__length {
+    position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: var(--radius-md);
+    background: rgba(26, 26, 26, 0.86); color: var(--paper);
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.4; letter-spacing: 0.02em;
+  }
+
+  .card__text { padding-top: var(--space-3); }
+  .card__meta {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0;
+    font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light);
+  }
+  .card__part { color: var(--brick); }
+  .card__title {
+    font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.25;
+    margin: 4px 0 0; text-wrap: balance;
+  }
+  .card__title a { color: var(--fg); }
+  .card__title a:hover { color: var(--brick); }
+  .card__learn { font-family: var(--font-body); font-size: 17px; line-height: 1.45; color: #3c3c3a; margin: var(--space-2) 0 0; }
+  .card__links {
+    display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0;
+    font-family: var(--font-body); font-size: 16px;
+  }
+  .card__links a {
+    color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick);
+    text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  }
+  .card__links a:hover { color: var(--brick); }
+  .card__fn { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.04em; }
+
+  .card a:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+
+  .videos__foot { font-family: var(--font-body); font-size: 17px; color: var(--fg-light); margin: 0 0 var(--space-6); }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (max-width: 960px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .cards--single .card { display: flex; gap: 0; }
+    .cards--single .card__text { padding-top: var(--space-3); }
+    .cards--single .card__title { font-size: 20px; }
+    .cards--single .card__learn { font-size: 17px; }
+  }
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+    .series { margin-bottom: var(--space-7); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card__thumb img { transition: none; }
+  }
+</style>
