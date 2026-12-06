@@ -13,6 +13,7 @@ __pycache__/
 
 # Lab-001: harness + dataset are committed; specific run outputs are held local
 labs/lab_001/runs/
+labs/lab_001/runs-*/
 labs/lab_001/results.json
 labs/lab_001/RESULTS.md
 .env
