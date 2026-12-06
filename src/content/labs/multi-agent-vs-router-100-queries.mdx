@@ -3,8 +3,8 @@ id: lab-001
 title: Multi-agent vs router on 100 customer-support queries
 description: 100 real support queries from a public dataset, run twice — once through a single-agent workflow router, once through a 3-agent hierarchical multi-agent system. Measured against the same eval rubric.
 hypothesis: A workflow router beats a 3-agent system on accuracy for sub-5-step support queries, with lower cost and lower latency.
-result: 87% vs 74%
-resultLabel: Router beat multi-agent on accuracy (+3.4pp normalized)
+result: 39% vs 33%
+resultLabel: Within noise on a reproducible rerun. The original 87% vs 74% could not be reproduced.
 spot: /assets/spots/lab-001.png
 spotCaption: five plain steps outweighed one clever agent
 date: 2026-05-20
@@ -18,6 +18,10 @@ references:
 ---
 
 import Callout from '~/components/universal/Callout.astro';
+
+<Callout type="warn" label="Correction, December 2026">
+The 87 percent against 74 below came from a harness that was never published, so it cannot be reproduced. A reproducible rebuild on a small local model first appeared to reverse it, 40 percent to 23, but that rebuild had a broken tool loop. With the loop fixed, the router scores 39 percent and the hierarchy 33, a gap too small to call on 100 paired questions, while the hierarchy spends 3.4 times the tokens. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
 
 The question this Lab answers: when a customer support query takes under 5 steps to resolve, does a multi-agent system actually add value over a workflow router calling a single agent? The TL;DR result is no — the router beat multi-agent on accuracy, cost, and latency on the same 100 queries. The interesting question is *why* the multi-agent system underperformed, which the Method section unpacks.
 

@@ -1,3 +1,5 @@
+> **Correction, December 2026.** The bound below is arithmetic on records from a broken tool loop, and its premise is wrong: the re-answer is a fresh call on a different prompt that never sees the first answer, so the extra "attempt" adds nothing (a router given both calls returns the same final answer as one call on the re-answer prompt, 100 of 100). With the loop fixed (`--tool-turns fixed`, now the default), the router scores 39 percent and the hierarchy 33. See [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+
 # Lab-001 follow-up: the retry confound, bounded
 
 The original comparison gave the hierarchy a verifier that can trigger a re-answer

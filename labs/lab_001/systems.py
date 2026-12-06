@@ -64,6 +64,24 @@ _AGENT_SYSTEM = {
 }
 
 
+# How an agent's tool-calling turn is written back into the conversation.
+# "fixed": the assistant turn carries its tool calls and the results return together.
+# "legacy": the June 2026 shape (see _answer_with_tools). Set by run.py.
+TOOL_TURNS = "fixed"
+
+# The hierarchy's re-answer prompt. The worker does not see its first answer or the
+# verifier's issues: the re-answer is a fresh call on this prompt. Shared so the
+# control arms below send exactly the text the hierarchy sends.
+REANSWER_SUFFIX = (
+    "A reviewer flagged the previous answer. Re-answer the question "
+    "directly using the knowledge base."
+)
+
+
+def reanswer_prompt(query: str) -> str:
+    return f"{query}\n\n{REANSWER_SUFFIX}"
+
+
 class StepRecord(BaseModel):
     stage: str
     model: str = ""
@@ -135,17 +153,33 @@ async def _answer_with_tools(
         answer = resp.content or answer
         if not resp.tool_calls:
             break
-        messages.append(Message(role=Role.ASSISTANT, content=resp.content or ""))
+        if TOOL_TURNS == "legacy":
+            # The June 2026 loop: the assistant turn is recorded as plain text without
+            # its tool calls, and each result travels alone. Ollama accepts this, so the
+            # model saw results it had no record of requesting. Kept only to reproduce
+            # that run; the Anthropic API rejects this shape.
+            messages.append(Message(role=Role.ASSISTANT, content=resp.content or ""))
+            for tc in resp.tool_calls:
+                result = await registry.execute(tc.name, tc.arguments, tc.id)
+                messages.append(
+                    Message(
+                        role=Role.TOOL,
+                        content=result.content if result.success else f"Error: {result.error}",
+                        tool_call_id=tc.id,
+                        name=tc.name,
+                    )
+                )
+            continue
+        messages.append(
+            Message(role=Role.ASSISTANT, content=resp.content or "", tool_calls=resp.tool_calls)
+        )
+        results = []
         for tc in resp.tool_calls:
             result = await registry.execute(tc.name, tc.arguments, tc.id)
-            messages.append(
-                Message(
-                    role=Role.TOOL,
-                    content=result.content if result.success else f"Error: {result.error}",
-                    tool_call_id=tc.id,
-                    name=tc.name,
-                )
-            )
+            if not result.success:
+                result = result.model_copy(update={"content": f"Error: {result.error}"})
+            results.append(result)
+        messages.append(Message(role=Role.TOOL, content="", tool_results=results))
     return answer.strip(), steps
 
 
@@ -278,10 +312,7 @@ async def run_hierarchy(
             verifier_passed = True
             break
         retried = True
-        followup = (
-            f"{query}\n\nA reviewer flagged the previous answer. Re-answer the question "
-            "directly using the knowledge base."
-        )
+        followup = reanswer_prompt(query)
         answer, redo_steps = await _answer_with_tools(
             client, _AGENT_SYSTEM[category], followup, category, registry, registry.schemas
         )
@@ -302,3 +333,67 @@ async def run_hierarchy(
     )
     _aggregate(result)
     return result
+
+
+# --- Control arms -----------------------------------------------------------
+# The hierarchy differs from the router in three ways at once: topology (LLM
+# classifier + verifier), attempt budget (re-answers when the verifier rejects),
+# and prompt (the re-answer prompt above). These arms change one thing at a time.
+
+
+async def run_router_twice(
+    client: ModelClient, query: str, query_id: str, category_true: str
+) -> SystemResult:
+    """Router with the hierarchy's attempt budget: answer, then always re-answer
+    on the re-answer prompt. No LLM classifier, no verifier."""
+    registry = ToolRegistry()
+    category = rule_classify(query)
+    first, steps = await _answer_with_tools(
+        client, _AGENT_SYSTEM[category], query, category, registry, registry.schemas
+    )
+    answer, redo_steps = await _answer_with_tools(
+        client, _AGENT_SYSTEM[category], reanswer_prompt(query), category, registry, registry.schemas
+    )
+    steps.extend(redo_steps)
+    result = SystemResult(
+        system="router_twice",
+        query_id=query_id,
+        category_true=category_true,
+        category_used=category,
+        answer=answer,
+        steps=steps,
+        flags={"misroute": category != category_true, "first_answer": first},
+    )
+    _aggregate(result)
+    return result
+
+
+async def run_router_hint(
+    client: ModelClient, query: str, query_id: str, category_true: str
+) -> SystemResult:
+    """Router with the hierarchy's final prompt and a single attempt. Isolates the
+    prompt from both the topology and the extra attempt."""
+    registry = ToolRegistry()
+    category = rule_classify(query)
+    answer, steps = await _answer_with_tools(
+        client, _AGENT_SYSTEM[category], reanswer_prompt(query), category, registry, registry.schemas
+    )
+    result = SystemResult(
+        system="router_hint",
+        query_id=query_id,
+        category_true=category_true,
+        category_used=category,
+        answer=answer,
+        steps=steps,
+        flags={"misroute": category != category_true},
+    )
+    _aggregate(result)
+    return result
+
+
+SYSTEMS = {
+    "router": run_router,
+    "hierarchy": run_hierarchy,
+    "router_twice": run_router_twice,
+    "router_hint": run_router_hint,
+}

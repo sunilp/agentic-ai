@@ -3,7 +3,8 @@
 A free, fully local re-run of Lab-001 on short-horizon customer-support queries.
 It compares a workflow **router** (a rule-based category switch into one
 specialized agent) against a 3-agent **hierarchy** (LLM classifier, worker,
-verifier with one re-answer round), on the same queries, tools, and model.
+verifier with a re-answer round), plus two control arms that change one thing
+at a time, on the same queries, tools, and model.
 
 ## Read this first (honesty caveats)
 
@@ -29,14 +30,34 @@ ollama pull qwen2.5:14b
 # 2. Build the query set (deterministic sample from the Bitext support dataset).
 python -m labs.lab_001.dataset 100
 
-# 3. Run both systems and record transcripts under runs/.
+# 3. Run all four systems and record transcripts under runs/.
 python -m labs.lab_001.run
 
 # 4. Score the recorded answers with the LLM judge and write RESULTS.md.
 python -m labs.lab_001.evaluate
 ```
 
-Run from the repository root so `labs` and `src` import correctly.
+### The four systems
+
+- `router`: rule-based switch, one specialised agent, one attempt.
+- `hierarchy`: LLM classifier, worker, verifier, re-answer on rejection.
+- `router_twice`: the router plus an unconditional re-answer on the hierarchy's re-answer prompt. Same attempt budget as the hierarchy, no classifier, no verifier.
+- `router_hint`: the router with one attempt on the hierarchy's re-answer prompt.
+
+The re-answer is a fresh call: the worker never sees its first answer or the verifier's objection. At temperature 0, `router_twice` and `router_hint` return identical final answers, which is the point of running both.
+
+### Tool loop
+
+`--tool-turns fixed` (the default) writes an agent's tool-calling turn back with its tool calls and returns the results together. `--tool-turns legacy` reproduces the June 2026 loop, which wrote that turn as empty text and dropped the calls; it exists only to reproduce the earlier numbers, and APIs that check message structure, such as Anthropic's, reject it.
+
+Results, 100 queries, `llama3.2:3b` agents, `qwen2.5:14b` judge:
+
+| Loop | router | router_hint | router_twice | hierarchy |
+| --- | ---: | ---: | ---: | ---: |
+| legacy (June 2026) | 23% | 29% | 29% | 40% |
+| fixed | 39% | 35% | 35% | 33% |
+
+Write-up: [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
 
 ## What the repo contains vs what you generate
 

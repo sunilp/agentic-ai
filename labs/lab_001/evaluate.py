@@ -4,11 +4,14 @@ Usage:
     python -m labs.lab_001.evaluate                  # 3 judge runs, qwen2.5:14b
     python -m labs.lab_001.evaluate --runs 1         # quick pass
     python -m labs.lab_001.evaluate --judge-model qwen2.5:14b
+    python -m labs.lab_001.evaluate --runs-dir runs-claude
 
-Reads runs/<system>/<id>.json (agent transcripts) plus queries.json (for the
+Reads <runs-dir>/<system>/<id>.json (agent transcripts) plus queries.json (for the
 reference answer), judges each answer against the rubric N times to bound judge
-variance, and writes results.json + RESULTS.md. Re-running reproduces the numbers
-modulo small local-judge nondeterminism (raw per-run scores are saved).
+variance, and writes results.json + RESULTS.md. For the default runs dir they go
+next to this file (as before); for any other runs dir they go inside it.
+Re-running reproduces the numbers modulo small local-judge nondeterminism (raw
+per-run scores are saved).
 """
 
 from __future__ import annotations
@@ -28,8 +31,7 @@ from src.shared.model_client import create_client
 from src.shared.types import CompletionRequest, Message, Role
 
 HERE = Path(__file__).parent
-RUNS_DIR = HERE / "runs"
-SYSTEMS = ["router", "hierarchy"]
+SYSTEM_ORDER = ["router", "hierarchy", "router_twice", "router_hint"]
 
 _JUDGE_SYSTEM = (
     "You are a strict evaluation judge for customer-support answers. Score the answer "
@@ -97,7 +99,15 @@ async def main() -> None:
     parser.add_argument("--judge-model", default="qwen2.5:14b")
     parser.add_argument("--runs", type=int, default=3, help="judge passes per answer")
     parser.add_argument("--base-url", default="http://localhost:11434/v1")
+    parser.add_argument("--runs-dir", default="runs", help="transcripts dir, relative to this lab")
     args = parser.parse_args()
+
+    runs_dir = HERE / args.runs_dir
+    out_dir = HERE if args.runs_dir == "runs" else runs_dir
+    present = [d.name for d in runs_dir.iterdir() if d.is_dir()]
+    systems = [s for s in SYSTEM_ORDER if s in present]
+    manifest_path = runs_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
 
     rubric = yaml.safe_load((HERE / "rubric.yaml").read_text())
     weights = {c["name"]: c["weight"] for c in rubric["criteria"]}
@@ -110,9 +120,9 @@ async def main() -> None:
     started = time.time()
     per_system: dict[str, dict] = {}
 
-    for system in SYSTEMS:
+    for system in systems:
         records = []
-        sys_dir = RUNS_DIR / system
+        sys_dir = runs_dir / system
         files = sorted(sys_dir.glob("q*.json"))
         for f in files:
             run = json.loads(f.read_text())
@@ -178,6 +188,8 @@ async def main() -> None:
         }
 
     results = {
+        "runs_dir": args.runs_dir,
+        "agent": {k: manifest.get(k) for k in ("provider", "agent_model", "tool_turns")},
         "judge_model": args.judge_model,
         "judge_runs": args.runs,
         "pass_threshold": threshold,
@@ -186,34 +198,45 @@ async def main() -> None:
         "duration_s": round(time.time() - started, 1),
         "systems": per_system,
     }
-    (HERE / "results.json").write_text(json.dumps(results, indent=2))
-    (HERE / "RESULTS.md").write_text(_render_markdown(results))
+    (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+    (out_dir / "RESULTS.md").write_text(_render_markdown(results))
     print(f"[evaluate] wrote results.json and RESULTS.md ({results['duration_s']}s)")
 
 
 def _render_markdown(r: dict) -> str:
-    ro = r["systems"]["router"]
-    hi = r["systems"]["hierarchy"]
+    systems = r["systems"]
+    names = list(systems)
     meta = r["dataset_meta"]
-    winner = "router" if ro["accuracy"] >= hi["accuracy"] else "hierarchy"
-    tok_mult = round(hi["avg_tokens"] / ro["avg_tokens"], 2) if ro["avg_tokens"] else 0
-    lat_mult = round(hi["p50_latency_ms"] / ro["p50_latency_ms"], 2) if ro["p50_latency_ms"] else 0
+    agent = r.get("agent") or {}
+    base = systems.get("router")
 
     def row(label: str, key: str, fmt: str = "{}") -> str:
-        return f"| {label} | {fmt.format(ro[key])} | {fmt.format(hi[key])} |"
+        return f"| {label} | " + " | ".join(fmt.format(systems[n][key]) for n in names) + " |"
+
+    def mult(key: str) -> str:
+        if not base or not base[key]:
+            return ""
+        cells = [f"{systems[n][key] / base[key]:.2f}x" for n in names]
+        return f"| {key} vs router | " + " | ".join(cells) + " |"
 
     lines = [
-        "# Lab-001 (local reproduction): workflow router vs 3-agent hierarchy",
+        "# Lab-001: workflow router vs 3-agent hierarchy, with control arms",
         "",
-        f"Judge: `{r['judge_model']}`, {r['judge_runs']} passes per answer. "
-        f"Pass threshold {r['pass_threshold']}. Weights {r['weights']}.",
+        f"Agent: `{agent.get('provider')}:{agent.get('agent_model')}`, tool turns "
+        f"`{agent.get('tool_turns')}`. Judge: `{r['judge_model']}`, {r['judge_runs']} passes "
+        f"per answer. Pass threshold {r['pass_threshold']}. Weights {r['weights']}.",
         f"Dataset: {meta['source']} ({meta['actual_n']} queries, seed {meta['seed']}, "
         f"fallback={meta['used_fallback']}).",
         "",
+        "Systems: `router` = rule switch, one agent, one attempt. `hierarchy` = LLM "
+        "classifier, worker, verifier, re-answer on rejection. `router_twice` = router "
+        "plus an unconditional re-answer on the hierarchy's re-answer prompt. "
+        "`router_hint` = router, one attempt, on the hierarchy's re-answer prompt.",
+        "",
         "## Results",
         "",
-        "| Metric | Router | Hierarchy |",
-        "|--------|--------|-----------|",
+        "| Metric | " + " | ".join(names) + " |",
+        "|---" * (len(names) + 1) + "|",
         row("Accuracy (pass rate)", "accuracy", "{:.1%}"),
         row("Avg weighted score", "avg_score", "{:.3f}"),
         row("Avg tokens / query", "avg_tokens"),
@@ -224,25 +247,19 @@ def _render_markdown(r: dict) -> str:
         row("Verifier retry rate", "verifier_retry_rate", "{:.1%}"),
         row("Verifier pass rate", "verifier_pass_rate", "{:.1%}"),
         row("Judge variance (mean stdev)", "judge_variance", "{:.3f}"),
-        "",
-        f"**Headline:** {winner} won on accuracy "
-        f"({ro['accuracy']:.1%} router vs {hi['accuracy']:.1%} hierarchy). "
-        f"The hierarchy used {tok_mult}x the tokens and {lat_mult}x the p50 latency of the router.",
+        mult("avg_tokens"),
+        mult("p50_latency_ms"),
         "",
         "## Read this before quoting the numbers",
         "",
-        "1. These are local open models (agents on a small model, judge on a mid model), "
-        "not the Claude models the original Lab-001 ran. The numbers are NOT comparable to "
-        "the original 87/74, and the direction may differ. This is a fresh experiment.",
-        "2. Local inference has no dollar cost, so the cost axis here is tokens and model "
-        "calls, not dollars per query.",
-        "3. The queries are single-turn support requests, which is the short-horizon regime "
-        "the experiment targets.",
+        "1. Single run, 100 queries, temperature 0. Treat differences of a few points as noise.",
+        "2. The cost axis is tokens and model calls. Dollar cost depends on the provider.",
+        "3. The queries are single-turn support requests: the short-horizon regime.",
         "",
         f"Run duration (judging): {r['duration_s']}s. Raw per-query scores and per-run "
         "judge passes are in results.json.",
     ]
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":
