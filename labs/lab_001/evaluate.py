@@ -31,7 +31,7 @@ from src.shared.model_client import create_client
 from src.shared.types import CompletionRequest, Message, Role
 
 HERE = Path(__file__).parent
-SYSTEM_ORDER = ["router", "hierarchy", "router_twice", "router_hint"]
+SYSTEM_ORDER = ["router", "hierarchy", "router_twice", "router_hint", "hierarchy_refine", "router_refine"]
 
 _JUDGE_SYSTEM = (
     "You are a strict evaluation judge for customer-support answers. Score the answer "
@@ -231,7 +231,9 @@ def _render_markdown(r: dict) -> str:
         "Systems: `router` = rule switch, one agent, one attempt. `hierarchy` = LLM "
         "classifier, worker, verifier, re-answer on rejection. `router_twice` = router "
         "plus an unconditional re-answer on the hierarchy's re-answer prompt. "
-        "`router_hint` = router, one attempt, on the hierarchy's re-answer prompt.",
+        "`router_hint` = router, one attempt, on the hierarchy's re-answer prompt. "
+        "`hierarchy_refine` / `router_refine` = on rejection the worker revises with its "
+        "previous answer and the verifier's issues.",
         "",
         "## Results",
         "",
