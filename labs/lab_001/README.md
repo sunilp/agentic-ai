@@ -30,14 +30,14 @@ ollama pull qwen2.5:14b
 # 2. Build the query set (deterministic sample from the Bitext support dataset).
 python -m labs.lab_001.dataset 100
 
-# 3. Run all four systems and record transcripts under runs/.
+# 3. Run all six systems and record transcripts under runs/.
 python -m labs.lab_001.run
 
 # 4. Score the recorded answers with the LLM judge and write RESULTS.md.
 python -m labs.lab_001.evaluate
 ```
 
-### The four systems
+### The systems
 
 - `router`: rule-based switch, one specialised agent, one attempt.
 - `hierarchy`: LLM classifier, worker, verifier, re-answer on rejection.
@@ -46,16 +46,34 @@ python -m labs.lab_001.evaluate
 
 The re-answer is a fresh call: the worker never sees its first answer or the verifier's objection. At temperature 0, `router_twice` and `router_hint` return identical final answers, which is the point of running both.
 
+Two more arms test a real critique-and-revise loop, where the worker *does* see its previous answer and the verifier's issues:
+
+- `hierarchy_refine`: the hierarchy, with the critique passed back on each rejection.
+- `router_refine`: the router plus the same critique loop. No model classifier.
+
 ### Tool loop
 
 `--tool-turns fixed` (the default) writes an agent's tool-calling turn back with its tool calls and returns the results together. `--tool-turns legacy` reproduces the June 2026 loop, which wrote that turn as empty text and dropped the calls; it exists only to reproduce the earlier numbers, and APIs that check message structure, such as Anthropic's, reject it.
 
 Results, 100 queries, `llama3.2:3b` agents, `qwen2.5:14b` judge:
 
-| Loop | router | router_hint | router_twice | hierarchy |
-| --- | ---: | ---: | ---: | ---: |
-| legacy (June 2026) | 23% | 29% | 29% | 40% |
-| fixed | 39% | 35% | 35% | 33% |
+| Run | router | router_hint | router_twice | hierarchy | hierarchy_refine | router_refine |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `llama3.2:3b`, legacy loop (June 2026) | 23% | 29% | 29% | 40% | | |
+| `llama3.2:3b`, fixed loop | 39% | 35% | 35% | 33% | 58% | 61% |
+| `claude-opus-5-5`, fixed loop | 40% | 45% | 32% | 39% | 48% | 40% |
+
+All scored by `qwen2.5:14b` against the dataset's reference answers. Those references are generic templates, so this judge rewards confident invented procedures. See the invention check below before reading much into any column.
+
+### Invention check
+
+`python -m labs.lab_001.grounding <runs_dir> <system> ...` asks `qwen2.5:14b` whether each answer states specifics (menus, URLs, contact details, hours, fees, timelines, policies, or a claimed order or refund status) that the knowledge base, account record and ticket tool never gave the agent. It agreed with hand labels on 22 of 25 answers from the small model. It is not reliable on Claude's answers, which name their sources and say when the knowledge base is silent; a hand read of 20 random Claude answers found no inventions.
+
+Answers that pass the judge **and** invent nothing, `llama3.2:3b`, fixed loop: router 15, router_hint 10, hierarchy 7, hierarchy_refine 12, router_refine 10 (out of 100).
+
+### Running on Claude
+
+`python -m labs.lab_001.run --provider anthropic --agent-model claude-opus-5-5 --runs-dir runs-claude` uses `claude_client.py` on the official `anthropic` SDK (`pip install anthropic`; credentials from `ant auth login` or `ANTHROPIC_API_KEY`). Then `python -m labs.lab_001.evaluate --runs-dir runs-claude`. The December 2026 run of all six systems cost $16.49. Claude takes no temperature setting, so its numbers vary between runs.
 
 Write-up: [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
 

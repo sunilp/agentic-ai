@@ -29,7 +29,9 @@ HERE = Path(__file__).parent
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Lab-001 run: router vs hierarchy, plus controls")
     parser.add_argument("--limit", type=int, default=0, help="limit to first N queries (0 = all)")
+    parser.add_argument("--provider", default="local", choices=["local", "anthropic"])
     parser.add_argument("--agent-model", default="llama3.2:3b")
+    parser.add_argument("--effort", default="medium", help="Claude effort level (anthropic only)")
     parser.add_argument("--base-url", default="http://localhost:11434/v1")
     parser.add_argument("--systems", nargs="+", default=list(SYSTEMS), choices=list(SYSTEMS))
     parser.add_argument("--runs-dir", default="runs", help="output dir, relative to this lab")
@@ -45,7 +47,14 @@ async def main() -> None:
     if args.limit:
         queries = queries[: args.limit]
 
-    client = create_client("local", model_name=args.agent_model, base_url=args.base_url)
+    if args.provider == "local":
+        client = create_client("local", model_name=args.agent_model, base_url=args.base_url)
+    else:
+        if args.tool_turns != "fixed":
+            raise SystemExit("the legacy tool loop is local-only; the Anthropic API rejects it")
+        from labs.lab_001.claude_client import ClaudeClient  # needs the anthropic SDK
+
+        client = ClaudeClient(args.agent_model, effort=args.effort)
 
     runs_dir = HERE / args.runs_dir
     runs_dir.mkdir(exist_ok=True)
@@ -54,7 +63,7 @@ async def main() -> None:
 
     started = time.time()
     print(
-        f"[run] {len(queries)} queries, local:{args.agent_model}, "
+        f"[run] {len(queries)} queries, {args.provider}:{args.agent_model}, "
         f"tool_turns={args.tool_turns}, systems={args.systems}"
     )
     errors = 0
@@ -77,9 +86,11 @@ async def main() -> None:
         print(f"  [{i + 1}/{len(queries)}] {qid} {cat:<10} " + " ".join(summary), flush=True)
 
     manifest = {
-        "provider": "local",
+        "provider": args.provider,
         "agent_model": args.agent_model,
-        "base_url": args.base_url,
+        "base_url": args.base_url if args.provider == "local" else None,
+        "effort": args.effort if args.provider == "anthropic" else None,
+        "refusals": getattr(client, "refusals", None),
         "systems": args.systems,
         "tool_turns": args.tool_turns,
         "n_queries": len(queries),

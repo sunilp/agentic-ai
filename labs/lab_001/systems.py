@@ -391,9 +391,157 @@ async def run_router_hint(
     return result
 
 
+
+# --- Critique-and-revise arm ------------------------------------------------
+# Identical to the hierarchy except for one thing: when the verifier rejects an
+# answer, the worker is shown its own previous answer and the verifier's issues,
+# and asked to revise. The hierarchy above re-answers from scratch instead.
+
+_NO_ISSUES = "The reviewer rejected the answer but did not list specific issues."
+
+
+async def _verify_with_issues(
+    client: ModelClient, query: str, answer: str
+) -> tuple[bool, list[str], bool, StepRecord]:
+    """Same call and parse as _verify_llm, also returning the issues it raised.
+
+    Returns (ok, issues, issues_parsed, step). issues_parsed is False when the
+    verifier rejected the answer without a usable list of issues.
+    """
+    prompt = (
+        "You are a verification agent. Decide whether the support answer actually "
+        "addresses the customer's question and states no policy it could not know. "
+        'Reply with strict JSON: {"ok": true|false, "issues": ["..."]}.'
+    )
+    resp = await client.complete(
+        CompletionRequest(
+            messages=[
+                Message(role=Role.SYSTEM, content=prompt),
+                Message(role=Role.USER, content=f"Question: {query}\n\nAnswer: {answer}"),
+            ],
+            temperature=0.0,
+            max_tokens=128,
+            response_format={"type": "json_object"},
+        )
+    )
+    ok, issues = True, []
+    match = re.search(r"\{.*\}", resp.content or "", re.DOTALL)
+    if match:
+        try:
+            data = json.loads(match.group(0))
+            ok = bool(data.get("ok", True))
+            raw = data.get("issues", [])
+            if isinstance(raw, list):
+                issues = [str(i).strip() for i in raw if str(i).strip()]
+            elif isinstance(raw, str) and raw.strip():
+                issues = [raw.strip()]
+        except json.JSONDecodeError:
+            ok = True  # same default as _verify_llm
+    usage = resp.usage
+    step = StepRecord(
+        stage="verifier",
+        model=resp.model,
+        prompt_tokens=usage.prompt_tokens if usage else 0,
+        completion_tokens=usage.completion_tokens if usage else 0,
+        total_tokens=usage.total_tokens if usage else 0,
+        latency_ms=resp.latency_ms,
+    )
+    return ok, issues, bool(issues), step
+
+
+def revise_prompt(query: str, previous_answer: str, issues: list[str]) -> str:
+    listed = "\n".join(f"- {i}" for i in issues) if issues else f"- {_NO_ISSUES}"
+    return (
+        f"{query}\n\nYour previous answer was:\n{previous_answer}\n\n"
+        f"A reviewer raised these issues:\n{listed}\n\n"
+        "Revise your answer to address them, using the knowledge base where needed."
+    )
+
+
+async def _run_refine(
+    client: ModelClient,
+    query: str,
+    query_id: str,
+    category_true: str,
+    system: str,
+    use_model_classify: bool,
+    max_rounds: int = 2,
+) -> SystemResult:
+    """Worker -> verifier; on rejection the worker revises with its answer and the issues."""
+    registry = ToolRegistry()
+    steps: list[StepRecord] = []
+
+    if use_model_classify:
+        category, clf_step = await _classify_llm(client, query)
+        steps.append(clf_step)
+    else:
+        category = rule_classify(query)
+
+    answer, worker_steps = await _answer_with_tools(
+        client, _AGENT_SYSTEM[category], query, category, registry, registry.schemas
+    )
+    steps.extend(worker_steps)
+
+    verifier_passed = False
+    retried = False
+    rejections_without_issues = 0
+    issues_log: list[list[str]] = []
+    rounds = 0
+    while rounds < max_rounds:
+        ok, issues, parsed, ver_step = await _verify_with_issues(client, query, answer)
+        steps.append(ver_step)
+        rounds += 1
+        if ok:
+            verifier_passed = True
+            break
+        retried = True
+        issues_log.append(issues)
+        if not parsed:
+            rejections_without_issues += 1
+        answer, redo_steps = await _answer_with_tools(
+            client, _AGENT_SYSTEM[category], revise_prompt(query, answer, issues),
+            category, registry, registry.schemas,
+        )
+        steps.extend(redo_steps)
+
+    result = SystemResult(
+        system=system,
+        query_id=query_id,
+        category_true=category_true,
+        category_used=category,
+        answer=answer,
+        steps=steps,
+        flags={
+            "misroute": category != category_true,
+            "verifier_passed": verifier_passed,
+            "verifier_retried": retried,
+            "rejections_without_issues": rejections_without_issues,
+            "issues": issues_log,
+        },
+    )
+    _aggregate(result)
+    return result
+
+
+async def run_hierarchy_refine(
+    client: ModelClient, query: str, query_id: str, category_true: str
+) -> SystemResult:
+    """The hierarchy, with the critique passed back to the worker."""
+    return await _run_refine(client, query, query_id, category_true, "hierarchy_refine", True)
+
+
+async def run_router_refine(
+    client: ModelClient, query: str, query_id: str, category_true: str
+) -> SystemResult:
+    """The router plus the same critique-and-revise verifier: no model classifier."""
+    return await _run_refine(client, query, query_id, category_true, "router_refine", False)
+
+
 SYSTEMS = {
     "router": run_router,
     "hierarchy": run_hierarchy,
     "router_twice": run_router_twice,
     "router_hint": run_router_hint,
+    "hierarchy_refine": run_hierarchy_refine,
+    "router_refine": run_router_refine,
 }
