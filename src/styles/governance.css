@@ -142,6 +142,10 @@ a.gov-next__card:hover .gov-next__arrow { transform: translate(4px, -50%); }
 .gov-rules li { counter-increment: r; position: relative; padding-left: 30px; font-size: 16px; line-height: 1.45; color: #4a4a48; }
 .gov-rules li b { display: block; color: var(--ink); font-size: 18px; font-weight: 500; }
 .gov-rules li::before { content: counter(r); position: absolute; left: 0; top: -2px; font-family: var(--font-display, Georgia, serif); font-size: 24px; line-height: 1.1; color: #9b4a3f; }
+.gov-agents__list { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4) var(--space-5); }
+.gov-agents__list li { font-size: 16px; line-height: 1.45; color: #4a4a48; }
+.gov-agents__list li a { display: block; font-style: italic; color: #9b4a3f; }
+.gov-agents__list li b { display: block; color: var(--ink); font-size: 18px; font-weight: 500; }
 
 .gov-path__head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; }
 .gov-parts-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--space-5) 0 0; }

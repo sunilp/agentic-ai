@@ -34,7 +34,15 @@ const RULES: [string, string][] = [
   ['Extend what you have.', 'If security, privacy, procurement, model risk or change management already work, add AI to them. Build nothing in parallel.'],
 ];
 
+const AGENT_STEPS: [number, string, string][] = [
+  [3, 'On the register', 'An agent without an entry gets no tools. That covers pilots too, once they touch real data.'],
+  [4, 'At least tier T2', 'Even a read-only agent starts there. The tier sets who has to approve it.'],
+  [11, 'A stop that works', 'Named people can stop it within 15 minutes of deciding to, and the stop is tested every quarter.'],
+  [18, 'Its own identity, and few tools', "Every tool is denied until someone grants it. An action that can't be undone is staged or approved first."],
+];
+
 const ON_PAGE = [
+  ['#agents', 'AI agents'],
   ['#the-path', 'The path'],
   ['#one-sheet', 'Every call and template'],
   ['#tiers', 'What each tier demands'],
@@ -42,8 +50,8 @@ const ON_PAGE = [
 ];
 ---
 <PageLayout
-  title="AI Governance, from Scratch"
-  description="One opinionated path from no AI governance to running it across many teams: the register, risk tiers, gates, evidence, culture, Responsible AI, agents and regulators."
+  title="AI Governance from Scratch: 22 Steps, AI Agents Included"
+  description="Set up AI governance where there is none: a register, risk tiers, release gates and evidence. For AI agents: identity, tool limits and a kill switch."
   ogImage="/assets/og/governance.png"
   currentNav="Governance"
 >
@@ -52,7 +60,7 @@ const ON_PAGE = [
       <div class="gov-hero__text">
         <p class="gov-hero__rubric">Agent Engineering Lab · Guide</p>
         <h1 class="gov-hero__title">AI Governance, from Scratch</h1>
-        <p class="gov-hero__dek">How to stand up AI governance in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order.</p>
+        <p class="gov-hero__dek">How to set up AI governance, agents included, in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order.</p>
         <p class="gov-hero__cta">
           {firstHref && <a class="gov-btn" href={firstHref}>Start at Step 1 <span aria-hidden="true">→</span></a>}
           <a class="gov-btn gov-btn--ghost" href="#the-path">See all 22 steps</a>
@@ -81,6 +89,16 @@ const ON_PAGE = [
       <ol class="gov-rules">
         {RULES.map(([t, b]) => <li><b>{t}</b> {b}</li>)}
       </ol>
+    </section>
+
+    <section class="gov-agents" aria-labelledby="agents">
+      <h2 id="agents">What changes for AI agents</h2>
+      <p class="gov-hub-sub">An agent takes the same path as every other AI system. It can also act, so it needs limits on what it may do. Four steps set most of them.</p>
+      <ul class="gov-agents__list">
+        {AGENT_STEPS.map(([n, t, b]) => (
+          <li><a href={href(n) ?? '#the-path'}>Step {n}</a> <b>{t}</b> {b}</li>
+        ))}
+      </ul>
     </section>
 
     <nav class="gov-onpage" aria-label="On this page">
