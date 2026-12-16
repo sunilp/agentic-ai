@@ -146,7 +146,12 @@ class Stack:
         return out
 
     def reset(self) -> None:
-        # Ticketing first, so release never sees an old outbox row after its own reset.
+        # Drain the proxy first, so no request from the last run can reach a fresh store.
+        # Then ticketing before release, so release never sees an old outbox row after its own reset.
+        if "proxy" in self.procs:
+            left = self.admin("proxy", "/_proxy/drain", {})["inflight"]
+            if left:
+                raise RuntimeError(f"{left} requests still in flight after draining the proxy")
         for svc in ("ticketing", "billing", "policy", "release", "proxy"):
             if svc in self.procs:
                 self.admin(svc, "/_proxy/reset" if svc == "proxy" else "/admin/reset", {})

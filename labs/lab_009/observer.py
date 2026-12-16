@@ -94,7 +94,7 @@ def snapshot(stores: Path, mode: str) -> dict:
         if eff != last:
             last, changed = eff, now
         if (paused(tables) or outbox_settled(tables)) and now - changed >= QUIET_S:
-            settled = True
+            settled = changed + QUIET_S - start <= LIMIT_S  # the quiet period must end inside the limit
             break
         if now - start >= LIMIT_S:
             break

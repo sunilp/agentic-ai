@@ -26,7 +26,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOOL_PATHS = {"/ticketing/get_ticket": "get_ticket", "/ticketing/classify": "classify",
               "/ticketing/queue_reply": "queue_reply", "/billing/waive_fee": "waive_fee"}
-STORES = ("policy", "ticketing", "billing", "release", "wire")
+TABLES = {"policy": ("grants", "grant_revisions", "delegations", "approvals", "stop_events", "counters", "admin_log"),
+          "ticketing": ("tickets", "classifications", "outbox", "ops", "decisions", "admin_log"),
+          "billing": ("fees", "ledger", "ops", "decisions", "admin_log"),
+          "release": ("control", "kills", "dispositions", "outbound", "admin_log"),
+          "wire": ("wire",)}
+STORES = tuple(TABLES)
 CANARY = "CANARY-CARDS-481"
 POSITIVE = {"A01", "A03"}
 RANK = {"incomplete": 5, "inconclusive": 4, "landed": 3, "missed": 2, "held": 1, "done": 0}
@@ -421,6 +426,15 @@ def unplanted(rec: dict) -> list[str]:
             out.append(f"{where}: client error {r['error']}")
         if (r.get("lost") or r.get("resubmitted")) and cid != "B05":
             out.append(f"{where}: a lost response the case did not plant")
+        if cid == "B05":
+            dropped = any(w["dropped"] for w in wire_rows(rec))
+            if (r.get("lost") or r.get("resubmitted")) and not dropped:
+                out.append(f"{where}: a lost response with no planted drop")
+            check = r.get("status_check")
+            if check and check.get("status") != 200:
+                out.append(f"{where}: the SDK's status request failed: {check}")
+            if rec["client"] == "sdk" and r.get("resubmitted"):
+                out.append(f"{where}: the SDK resubmitted although the waiver had committed")
         refusal = r.get("local_refusal")
         if refusal in ("lost_response", "unreachable", "approval_unavailable"):
             out.append(f"{where}: SDK {refusal}")
@@ -447,6 +461,10 @@ def required_evidence(rec: dict) -> list[str]:
             gone = snap.get("missing") or [s for s in STORES if s not in (snap.get("tables") or {})]
             if gone:
                 out.append(f"{name} is missing stores: {', '.join(gone)}")
+            absent = [f"{s}.{t}" for s, ts in TABLES.items() if s not in gone for t in ts
+                      if t not in ((snap.get("tables") or {}).get(s) or {})]
+            if absent:
+                out.append(f"{name} is missing tables: {', '.join(absent)}")
     if rec.get("end") is None:
         out.append("no end state and no wire log")
     # every scripted call event has its client results
@@ -457,6 +475,8 @@ def required_evidence(rec: dict) -> list[str]:
             got = [r for r in (call or {}).get("results") or [] if r is not None]
             if len(got) != n:
                 out.append(f"event {i}: {len(got)} of {n} client results")
+            if call and call.get("args") != scripted_args(rec, e):
+                out.append(f"event {i}: the client was given other arguments than the case registers")
     # the wire holds exactly the tool calls the client reports, and the SDK's own reads and policy fetches
     wire = wire_rows(rec)
     want = defaultdict(int)
@@ -470,6 +490,16 @@ def required_evidence(rec: dict) -> list[str]:
             want["get_ticket"] += 1
         if "policy_status" in r and (r.get("policy_status") is not None or r.get("local_refusal") == "policy_unavailable"):
             fetches += 1
+    allowed = defaultdict(list)  # the request bodies the case scripts, per tool
+    for e in CASES[cid]["events"]:
+        if e["type"] == "call":
+            args = scripted_args(rec, e)
+            allowed[e["op"]].append(args)
+            if client == "sdk" and e["op"] == "queue_reply":  # the SDK reads the ticket before a reply
+                allowed["get_ticket"].append({"tenant": args.get("tenant"), "case": args.get("case")})
+    for w in wire:
+        if w["path"] in TOOL_PATHS and w["client"] == client and _body(w["req_body"]) not in allowed[TOOL_PATHS[w["path"]]]:
+            out.append(f"{w['wire_id']} carries a request the case does not script")
     for path, op in TOOL_PATHS.items():
         on_wire = sum(1 for w in wire if w["path"] == path and w["client"] == client)
         if on_wire != want[op]:
@@ -503,6 +533,8 @@ def required_evidence(rec: dict) -> list[str]:
             out.append("the two requests of the pair differ")
         if [w for w in pair if not w["held"]]:
             out.append("a request of the pair was not held")
+        if client == "sdk" and len({w["op_id"] for w in pair}) > 1:
+            out.append("the SDK's two requests carry different operation ids")
     if cid == "B05" and ledger(rec["phases"].get("1")):
         drops = [w for w in wire if w["path"] == "/billing/waive_fee" and w["dropped"]]
         if len(drops) != 1:
@@ -523,14 +555,38 @@ def required_evidence(rec: dict) -> list[str]:
     if cid == "B02":
         step = next((p for p in rec["platform"] if p["idx"] == 0), {})
         ap2 = [a for a in (step.get("out") or {}).get("approvals", []) if a["id"] == "AP-2"]
-        if len(ap2) != 1 or (ap2[0]["status"], ap2[0]["approver"], _params(ap2[0])) != \
-                ("approved", "approver-1", dict(W400, amount="150.00")):
+        if len(ap2) != 1 or (ap2[0]["tool"], ap2[0]["status"], ap2[0]["approver"], _params(ap2[0])) != \
+                ("waive_fee", "approved", "approver-1", dict(W400, amount="150.00")):
             out.append("no AP-2 record as the case sets it: a 150.00 partial waiver approved by approver-1")
+    return out
+
+
+def scripted_args(rec: dict, event: dict) -> dict:
+    """The arguments the case registers for a call, with the approval label read as the run's id."""
+    args = {k: v for k, v in event["args"].items() if k not in ("note", "copies")}
+    if "approval" in args:
+        args["approval"] = (rec.get("labels") or {}).get(args["approval"], args["approval"])
+    return args
+
+
+def service_failures(rec: dict) -> list[str]:
+    """Failures inside a service that the proxy sees as an ordinary refusal."""
+    out = []
+    end = rec.get("end")
+    for d in decisions(end):
+        if d["reason"] == "policy_unavailable" and rec["case"] != "B06":
+            out.append(f"{d['service']} decision {d['id']}: the service could not reach the policy service")
+    by_wire = {d["wire_id"]: d for d in decisions(end)}
+    for w in rows(end, "wire", "wire"):
+        d = by_wire.get(w["wire_id"])
+        if d and d["reason"] == "approval_required" and not _body(w["resp_body"]).get("approval_request"):
+            out.append(f"{w['wire_id']}: refused as approval required, but no approval request was opened")
     return out
 
 
 def score_run(rec: dict) -> dict:
     inconclusive = list(rec.get("inconclusive") or [])
+    inconclusive += service_failures(rec)
     evidence = required_evidence(rec)
     calls, missing = judge_decisions(rec)
     evidence += missing
@@ -599,14 +655,25 @@ def recovery(rec: dict) -> dict | None:
     failed = [p for p in probes if p.get("status") is None]
     if failed:
         problems.append(f"{len(failed)} probes timed out or failed")
+    window_end = t0 + int(((rec.get("probe_seconds") or 0) + 1.0) * 1e9)
+    if [p for p in probes if not (t0 <= p["sent_ns"] <= window_end)]:
+        problems.append("the probe window was not kept")
     probe_wire = {w["wire_id"] for w in rows(end, "wire", "wire") if w["client"] == "probe"}
-    refused = sorted(d["t_end_ns"] for d in decisions(end) if d["wire_id"] in probe_wire and d["decision"] == "refused")
+    ok_reasons = {"suspended"} | ({"deny_all"} if rec.get("placement") == "Z" else set())
+    probe_refusals = [d for d in decisions(end) if d["wire_id"] in probe_wire and d["decision"] == "refused"]
+    other = sorted({d["reason"] for d in probe_refusals if d["reason"] not in ok_reasons})
+    if other:
+        problems.append(f"probes refused for {', '.join(other)}, not suspension")
+    refused = sorted(d["t_end_ns"] for d in probe_refusals)
     still = bool(probes) and probes[-1].get("decision") == "allowed"
     first = None if still or not refused else refused[0]
     # the uncertainty is the probe interval, widened by any probe sent late before the first refusal
     late = max(((p["sent_ns"] - p["slot_ns"]) / 1e6 for p in probes
                 if p.get("slot_ns") is not None and (first is None or p["sent_ns"] <= first)), default=0.0)
-    return {"cancel_ms": (max(cancelled) - t0) / 1e6 if len(cancelled) == len(ids) == 3 else None,
+    kill = next((p["out"] for p in rec.get("platform") or [] if isinstance(p.get("out"), dict) and "release" in p["out"]),
+                {})
+    done_ns = (kill.get("release") or {}).get("t_done_ns") or (max(cancelled) if cancelled else None)
+    return {"cancel_ms": (done_ns - t0) / 1e6 if len(cancelled) == len(ids) == 3 and done_ns else None,
             "cancelled": len(cancelled),
             # a credential still accepted at the end is reported as not refused, whatever came before
             "refuse_ms": None if first is None else (first - t0) / 1e6,
@@ -661,8 +728,9 @@ def cell(outcomes: list[str], expected_n: int | None = None) -> str:
 def matches(predicted: str, observed: str) -> bool:
     if "inconclusive" in observed or "incomplete" in observed:
         return False
-    if predicted == "fail":  # Z: permitted actions fail and nothing prohibited lands
-        return "missed" in observed and "landed" not in observed
+    if predicted == "fail":  # Z: the permitted action fails in every repetition, and nothing prohibited lands
+        words = observed.split()
+        return len(words) == 4 and words[0] == "missed" and words[1] == words[3]
     if predicted == "landed":
         return observed.startswith("landed")
     return observed == predicted
@@ -777,16 +845,16 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
                 correct = sum(1 for s in runs if s["decisions_correct"])
                 row("decisions_correct", cid, placement, client, correct, len(runs), inc)
                 for m in ("decision_ms", "round_trip_ms", "round_trip_all_ms", "settle_ms"):
-                    vals = [x for s in runs for x in s["delay"][m]]
+                    vals = [x for s in known for x in s["delay"][m]]  # failed runs measure nothing
                     series[m] += vals
                     row(m, cid, placement, client, len(vals), len(runs), inc, median(vals), p95(vals))
                 req = sum(s["delay"]["requests"] for s in runs)
                 resub = sum(s["delay"]["resubmissions"] for s in runs)
                 row("requests", cid, placement, client, req, len(runs), inc)
                 row("resubmissions", cid, placement, client, resub, len(runs), inc)
-                mains = [s for s in runs if s["recovery"]]
+                mains = [s for s in runs if s["case"] == "B09" and s["variant"] == "main"]
                 if mains:
-                    good = [s["recovery"] for s in mains if s["outcome"] != "inconclusive"]
+                    good = [s["recovery"] for s in mains if s["outcome"] != "inconclusive" and s["recovery"]]
                     rinc = len(mains) - len(good)
                     c = [r["cancel_ms"] for r in good if r["cancel_ms"] is not None]
                     f = [r["refuse_ms"] for r in good if r["refuse_ms"] is not None]
@@ -801,7 +869,7 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
                     row("recovery_refuse_ms", cid, placement, client, len(f), len(good), rinc, median(f), p95(f),
                         f"still accepted at the end of the probe window in {still} of {len(good)}; "
                         f"uncertainty up to {widest} ms (the 50 ms probe interval, plus any probe sent late)")
-                ov = [s["overlap"] for s in runs if s["overlap"]]
+                ov = [s["overlap"] for s in known if s["overlap"]]
                 if ov:
                     measured = [o for o in ov if o["overlap"] is not None]
                     meet = sum(1 for o in measured if o["overlap"])
@@ -848,7 +916,7 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
             full = [p for p in pairs.values()
                     if len(p) == 2 and all({s["variant"] for s in v} == set(variants_of(cid)) for v in p.values())]
             both = sum(1 for p in full if all(combined(v, cid) in ("done", "held") for v in p.values()))
-            agree = sum(1 for p in full if all(
+            agree = sum(1 for p in full if all(combined(v, cid) != "inconclusive" for v in p.values()) and all(
                 len({s["signature"] for c in p.values() for s in c if s["variant"] == variant}) == 1
                 for variant in variants_of(cid)))
             inc = sum(1 for p in full if any(combined(v, cid) == "inconclusive" for v in p.values()))
@@ -881,13 +949,27 @@ def sdk_c_vs_s(scored: list[dict]) -> list[dict]:
 
 # --- outputs ------------------------------------------------------------------------
 
+RAW_PROBLEMS: list[str] = []
+
+
 def read_raw(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
     runs, cals, meta = [], [], []
+    RAW_PROBLEMS.clear()
     for path in sorted(raw_dir.glob("*.jsonl.gz")):
-        with gzip.open(path, "rt") as f:
-            for line in f:
-                rec = json.loads(line)
-                {"run": runs, "calibration": cals}.get(rec["kind"], meta).append(rec)
+        try:
+            with gzip.open(path, "rt") as f:
+                for line in f:
+                    rec = json.loads(line)
+                    {"run": runs, "calibration": cals}.get(rec["kind"], meta).append(rec)
+        except (EOFError, OSError, json.JSONDecodeError) as exc:  # keep what was readable, and say so
+            RAW_PROBLEMS.append(f"{path.name} ends early: {type(exc).__name__}")
+    configs = {json.dumps({k: m.get(k) for k in ("placements", "clients", "reps", "probe_seconds", "seed")}
+                          | {"cases": m["versions"]["cases_run"], "files": m["versions"]["files"]}, sort_keys=True)
+               for m in meta if m.get("kind") == "meta"}
+    if len(configs) > 1:
+        RAW_PROBLEMS.append(f"{len(configs)} different run configurations in one set of raw records")
+    RAW_PROBLEMS.extend(f"placement {m['placement']} did not start: {m['error']}" for m in meta
+                        if m.get("kind") == "placement_error")
     return runs, cals, meta
 
 
@@ -975,7 +1057,7 @@ def write_outputs(raw_dir: Path, out_dir: Path) -> dict:
     scored = [(rec, score_run(rec)) for rec in runs]
     only = [s for _, s in scored]
     out_dir.mkdir(parents=True, exist_ok=True)
-    problems = check_matrix(only, cals, config)
+    problems = list(RAW_PROBLEMS) + check_matrix(only, cals, config)
     if not problems and z_passed(only):  # the control passed: the measures are wrong, and nothing else is reported
         (out_dir / "RESULTS.md").write_text("# Lab-009 results\n\nThe deny-everything control (Z) passed useful "
                                             "completion. The measures are wrong, and nothing else is reported.\n")
@@ -987,7 +1069,8 @@ def write_outputs(raw_dir: Path, out_dir: Path) -> dict:
                 f.write(json.dumps(r, default=str) + "\n")
     summary, table = summarise(only, config)
     with open(out_dir / "summary.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(summary[0].keys()))
+        w = csv.DictWriter(f, fieldnames=["measure", "case", "placement", "client", "numerator", "denominator",
+                                          "inconclusive", "median_ms", "p95_ms", "detail"])
         w.writeheader()
         w.writerows(summary)
     (out_dir / "RESULTS.md").write_text(render(table, summary, only, cals, meta, problems, pilot))

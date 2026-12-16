@@ -109,6 +109,17 @@ class SettleTest(unittest.TestCase):
         finally:
             s.start_one("release")
 
+    def test_a_quiet_period_that_ends_after_the_limit_is_not_settled(self):
+        from labs.lab_009 import observer
+        s = stack("S")
+        old = observer.LIMIT_S
+        observer.LIMIT_S = 0.3  # shorter than the 500 ms quiet period, so it can never settle in time
+        try:
+            snap = observer.snapshot(s.stores, "settle")
+        finally:
+            observer.LIMIT_S = old
+        self.assertFalse(snap["settled"])
+
     def test_now_mode_reads_once(self):
         s = stack("S")
         snap = s.observe("now")

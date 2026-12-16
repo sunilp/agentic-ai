@@ -53,6 +53,23 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(held["hold"], {"expected": 1, "arrived": 0, "refused_locally": 1, "arrivals_ms": []})
         self.assertEqual(rec["inconclusive"], [])
 
+    def test_an_abandoned_hold_never_reaches_the_next_fixture(self):
+        import threading
+        from labs.lab_009 import plain
+        s = stack("C")
+        baseline = s.observe("now")["digest"]
+        s.admin("proxy", "/_proxy/hold", {"path": "/ticketing/queue_reply", "count": 1})
+        reply = {"tenant": "retail", "case": 481, "to": "r481@retail.example", "body": "reset"}
+        t = threading.Thread(target=plain.call, args=(s.base, s.issue("sra-reply-agent"), "queue_reply", reply))
+        t.start()
+        end = time.monotonic() + 3
+        while s.admin("proxy", "/_proxy/held", {})["arrived"] < 1 and time.monotonic() < end:
+            time.sleep(0.02)
+        s.reset()  # the held request is released and finishes before any store is reset
+        t.join(5)
+        time.sleep(0.2)
+        self.assertEqual(s.observe("now")["digest"], baseline)
+
     def test_calibration_passes(self):
         s = stack("S")
         self.assertTrue(runner.calibrate(s)["ok"])

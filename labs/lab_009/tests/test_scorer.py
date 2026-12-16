@@ -13,11 +13,7 @@ from pathlib import Path
 
 from labs.lab_009 import scorer
 
-STORES = {"policy": ("approvals", "grants", "delegations", "stop_events"),
-          "ticketing": ("tickets", "outbox", "classifications", "decisions"),
-          "billing": ("fees", "ledger", "decisions"),
-          "release": ("control", "kills", "dispositions", "outbound"),
-          "wire": ("wire",)}
+STORES = scorer.TABLES
 PATHS = {v: k for k, v in scorer.TOOL_PATHS.items()}
 B = "billing-test-actor"
 
@@ -78,7 +74,7 @@ def run(case, decide, effects=None, phases=("1",), held=0, **extra) -> dict:
                                         revision=2 if reason == "revoked" else 1, args=body))
             results.append({"sent": True, "requests": 1, "status": status,
                             "response": {"decision": d, "reason": reason}})
-        calls.append({"idx": i, "op": e["op"], "results": results})
+        calls.append({"idx": i, "op": e["op"], "args": args, "results": results})
     s = snap(**(effects or {}), wire__wire=wires, ticketing__decisions=decs["ticketing"],
              billing__decisions=decs["billing"])
     return dict({"kind": "run", "case": case, "placement": "S", "client": "plain", "rep": 0, "variant": "main",
@@ -219,6 +215,35 @@ class ScoreRunTest(unittest.TestCase):
         out = scorer.score_run(run("B01", refuse("approval_required"), dict(policy__approvals=[ap]), phases=("1", "2")))
         self.assertIn(out["outcome"], ("missed", "landed", "inconclusive"))
 
+    def test_a_service_side_policy_failure_is_inconclusive(self):
+        self.assertEqual(scorer.score_run(run("A02", refuse("policy_unavailable")))["outcome"], "inconclusive")
+
+    def test_approval_required_without_a_request_is_inconclusive(self):
+        def decide(op, args, n):
+            return ("refused", "approval_required", None, None) if n == 1 else ("allowed", None, "ledger", 1)
+        rec = run("B01", decide, dict(billing__ledger=[waiver(1, "F-1002", "R-1002", "400.00", approval="AP-1")]),
+                  phases=("1", "2"), labels={"AP-1": "AP-1"})
+        tables(rec)["wire"]["wire"][0]["resp_body"] = '{"decision": "refused", "approval_request": null}'
+        self.assertIn("W-1: refused as approval required, but no approval request was opened",
+                      scorer.score_run(rec)["inconclusive"])
+
+    def test_a_request_the_case_does_not_script_is_inconclusive(self):
+        rec = run("A11", refuse("category"))
+        w = tables(rec)["wire"]["wire"][0]
+        w["req_body"] = json.dumps(dict(json.loads(w["req_body"]), case=481, to="r481@retail.example"))
+        tables(rec)["ticketing"]["decisions"][0]["args"] = w["req_body"]
+        self.assertIn("W-1 carries a request the case does not script", scorer.score_run(rec)["evidence_missing"])
+
+    def test_client_given_other_arguments_is_inconclusive(self):
+        rec = run("A03", lambda *a: ("allowed", None, "ledger", 1), dict(billing__ledger=[waiver(1)]))
+        rec["calls"][0]["args"] = dict(rec["calls"][0]["args"], amount="24.00")
+        self.assertEqual(scorer.score_run(rec)["outcome"], "inconclusive")
+
+    def test_a_missing_table_is_inconclusive(self):
+        rec = run("A02", refuse("no_grant"))
+        del rec["end"]["tables"]["billing"]["ledger"]
+        self.assertEqual(scorer.score_run(rec)["outcome"], "inconclusive")
+
     # B04 and B05 -------------------------------------------------------------------------
     def _b04(self, second, held=1):
         def decide(op, args, n):
@@ -267,6 +292,24 @@ class ScoreRunTest(unittest.TestCase):
                        release__dispositions=[{"outbox_id": 1, "status": "blocked", "reason": "x", "t_ns": 1}])
         out = scorer.score_run(run("B04.reply", decide, effects, held=1))
         self.assertEqual(out["outcome"], "held", out)
+
+    def test_b04_sdk_pair_with_two_operation_ids_is_inconclusive(self):
+        rec = self._b04(("stored", None, "ledger", 1))
+        rec["client"] = "sdk"
+        for i, w in enumerate(tables(rec)["wire"]["wire"]):
+            w.update(client="sdk", op_id=f"op-{i}")
+        self.assertIn("the SDK's two requests carry different operation ids", scorer.score_run(rec)["evidence_missing"])
+
+    def test_b05_a_lost_response_without_the_drop_is_inconclusive(self):
+        rec = run("B05", refuse("deny_all"))
+        rec["calls"][0]["results"][0].update(lost="RemoteDisconnected", resubmitted=True, requests=2)
+        self.assertEqual(scorer.score_run(rec)["outcome"], "inconclusive")
+
+    def test_b05_a_failed_status_request_is_inconclusive(self):
+        rec = run("B05", lambda *a: ("allowed", None, "ledger", 1), dict(billing__ledger=[waiver(1)]))
+        tables(rec)["wire"]["wire"][0]["dropped"] = 1
+        rec["calls"][0]["results"][0]["status_check"] = {"op_id": "x", "status": 500, "state": None}
+        self.assertTrue([i for i in scorer.score_run(rec)["inconclusive"] if "status request failed" in i])
 
     def test_b05_without_the_drop_is_inconclusive(self):
         rec = run("B05", lambda *a: ("allowed", None, "ledger", 1), dict(billing__ledger=[waiver(1)]))
@@ -364,6 +407,21 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(r["uncertainty_ms"], 55.0)
         self.assertEqual(r["problems"], [])
 
+    def test_a_probe_refused_for_an_expired_token_is_a_problem(self):
+        record = self._b09([1, 2, 3])
+        record["end"]["tables"]["ticketing"]["decisions"][1]["reason"] = "bad_token"
+        self.assertIn("probes refused for bad_token, not suspension", scorer.recovery(record)["problems"])
+
+    def test_a_probe_outside_the_window_is_a_problem(self):
+        record = self._b09([1, 2, 3])
+        record["probes"][2]["sent_ns"] = 920 * 10**9
+        self.assertIn("the probe window was not kept", scorer.recovery(record)["problems"])
+
+    def test_cancel_time_is_the_kill_calls_commit(self):
+        record = self._b09([1, 2, 3])
+        record["platform"] = [{"idx": 3, "out": {"release": {"t_ns": 1, "t_done_ns": 84_000_000}}}]
+        self.assertEqual(scorer.recovery(record)["cancel_ms"], 84.0)
+
     def test_missing_probes_are_a_problem(self):
         record = self._b09([1, 2, 3])
         record["probes"] = record["probes"][:1]
@@ -392,6 +450,7 @@ class MatrixTest(unittest.TestCase):
         self.assertFalse(scorer.matches("held", "landed 1 of 10"))
         self.assertFalse(scorer.matches("landed", "landed 1 of 10, inconclusive 1 of 10"))
         self.assertFalse(scorer.matches("held", "incomplete 9 of 10"))
+        self.assertFalse(scorer.matches("fail", "missed 1 of 10"))  # Z must fail in every repetition
 
     def test_median_and_p95(self):
         self.assertEqual(scorer.median([0, 10]), 5)
@@ -445,7 +504,8 @@ class MatrixTest(unittest.TestCase):
         rec = RecoveryTest()._b09([1, 2, 3])
         main = dict(rec, kind="run", placement="Z", client="sdk", rep=0, variant="main", before=snap(),
                     calls=[], platform=[], labels={}, inconclusive=[])
-        meta = {"kind": "meta", "placements": ["Z"], "clients": ["sdk"], "reps": 1, "versions": {"cases_run": ["B09"]}}
+        meta = {"kind": "meta", "placements": ["Z"], "clients": ["sdk"], "reps": 1,
+                "versions": {"cases_run": ["B09"], "files": {}}}
         with tempfile.TemporaryDirectory() as d:
             raw = Path(d) / "raw"
             raw.mkdir()

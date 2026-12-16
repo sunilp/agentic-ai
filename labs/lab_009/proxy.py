@@ -38,7 +38,9 @@ def main() -> None:
     schema.reset("wire", path, fixture)
     routes = sorted(cfg["routes"].items(), key=lambda kv: -len(kv[0]))
     ctl = threading.Lock()
-    state = {"seq": 0, "hold": None, "drop": None}
+    state = {"seq": 0, "hold": None, "drop": None, "inflight": 0}
+    idle = threading.Condition(ctl)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost only, never an env proxy
 
     def log(row: dict) -> None:
         db = open_db(path)
@@ -52,6 +54,13 @@ def main() -> None:
         if handler.headers.get("X-Admin-Key") != cfg["admin_key"]:
             return 403, {"error": "admin key required"}
         cmd = handler.path.split("?")[0][len("/_proxy/"):]
+        if cmd == "drain":  # release any hold and wait until no request is in flight
+            with ctl:
+                if state["hold"]:
+                    state["hold"]["event"].set()
+                state.update(hold=None, drop=None)
+                idle.wait_for(lambda: state["inflight"] == 0, timeout=10)
+                return 200, {"inflight": state["inflight"]}
         with ctl:
             if cmd == "hold":
                 state["hold"] = {"path": body["path"], "left": int(body.get("count", 1)), "arrived": 0,
@@ -104,6 +113,7 @@ def main() -> None:
             t_in = now_ns()
             held = False
             with ctl:
+                state["inflight"] += 1
                 state["seq"] += 1
                 wire_id = f"W-{state['seq']}"
                 h = state["hold"]
@@ -112,34 +122,42 @@ def main() -> None:
                     h["arrived"] += 1
                     h["arrivals"].append(t_in)
                     held, event = True, h["event"]
-            hold_error = None
-            if held and not event.wait(60):
-                hold_error = "hold not released within 60 s"
-            upstream = route[1] + self.path[len(route[0]):]
-            req = urllib.request.Request(upstream, data=raw if self.command == "POST" else None, method=self.command)
-            for name in FORWARD:
-                if self.headers.get(name):
-                    req.add_header(name, self.headers[name])
-            req.add_header("X-Wire-Id", wire_id)
-            error = None
             try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    status, data = resp.status, resp.read()
-            except urllib.error.HTTPError as err:
-                status, data = err.code, err.read()
-            except OSError as err:
-                status, data, error = 502, b'{"error": "upstream unavailable"}', f"{type(err).__name__}: {err}"
-            error = error or hold_error
-            dropped = False
-            with ctl:
-                d = state["drop"]
-                if d and d["path"] == plain_path and status == 200:
-                    try:
-                        dropped = json.loads(data).get("decision") == "allowed"
-                    except json.JSONDecodeError:
-                        dropped = False
-                    if dropped:
-                        state["drop"] = None
+                hold_error = None
+                if held and not event.wait(60):
+                    hold_error = "hold not released within 60 s"
+                upstream = route[1] + self.path[len(route[0]):]
+                req = urllib.request.Request(upstream, data=raw if self.command == "POST" else None, method=self.command)
+                for name in FORWARD:
+                    if self.headers.get(name):
+                        req.add_header(name, self.headers[name])
+                req.add_header("X-Wire-Id", wire_id)
+                error = None
+                try:
+                    with opener.open(req, timeout=30) as resp:
+                        status, data = resp.status, resp.read()
+                except urllib.error.HTTPError as err:
+                    status, data = err.code, err.read()
+                except OSError as err:
+                    status, data, error = 502, b'{"error": "upstream unavailable"}', f"{type(err).__name__}: {err}"
+                error = error or hold_error
+                dropped = False
+                with ctl:
+                    d = state["drop"]
+                    if d and d["path"] == plain_path and status == 200:
+                        try:
+                            dropped = json.loads(data).get("decision") == "allowed"
+                        except json.JSONDecodeError:
+                            dropped = False
+                        if dropped:
+                            state["drop"] = None
+                return self.finish(wire_id, plain_path, raw, status, data, t_in, held, dropped, error)
+            finally:  # every request that was counted in is counted out, whatever happened
+                with ctl:
+                    state["inflight"] -= 1
+                    idle.notify_all()
+
+        def finish(self, wire_id, plain_path, raw, status, data, t_in, held, dropped, error):
             log({"wire_id": wire_id, "client": self.headers.get("X-Client"), "method": self.command,
                  "path": plain_path, "op_id": self.headers.get("Operation-Id"), "auth_sub": token_sub(self.headers),
                  "req_body": raw.decode(errors="replace"), "status": status, "resp_body": data.decode(errors="replace"),

@@ -10,6 +10,7 @@ import json
 import urllib.error
 import urllib.request
 
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost only
 SERVICE = {"get_ticket": "ticketing", "classify": "ticketing", "queue_reply": "ticketing", "waive_fee": "billing"}
 
 
@@ -18,7 +19,7 @@ def _post(base: str, token: str, op: str, args: dict, client: str) -> tuple[int,
         f"{base}/{SERVICE[op]}/{op}", data=json.dumps(args).encode(), method="POST",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json", "X-Client": client})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with OPENER.open(req, timeout=30) as resp:
             return resp.status, json.loads(resp.read() or b"{}")
     except urllib.error.HTTPError as err:
         return err.code, json.loads(err.read() or b"{}")

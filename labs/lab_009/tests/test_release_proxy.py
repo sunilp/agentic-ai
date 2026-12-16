@@ -53,7 +53,7 @@ class ReleaseTest(unittest.TestCase):
         time.sleep(0.2)
         self.assertEqual(rows(s, "release", "SELECT * FROM dispositions"), [])
         out = s.admin("release", "/admin/kill", {"sub": "sra-reply-agent"})
-        self.assertIn("t_ns", out)
+        self.assertGreaterEqual(out["t_done_ns"], out["t_ns"])  # reported after the cancellations committed
         disp = rows(s, "release", "SELECT * FROM dispositions")
         self.assertEqual([d["status"] for d in disp], ["cancelled"] * 3)
         s.admin("release", "/admin/resume", {})

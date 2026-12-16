@@ -137,6 +137,9 @@ def serve(port: int, routes: dict[tuple[str, str], Handler], name: str) -> None:
     Server(("127.0.0.1", port), H).serve_forever()
 
 
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never an environment proxy
+
+
 def http_json(method: str, url: str, body: dict | None = None, headers: dict | None = None,
               timeout: float = 10.0) -> tuple[int, dict]:
     data = None if body is None else json.dumps(body).encode()
@@ -144,7 +147,7 @@ def http_json(method: str, url: str, body: dict | None = None, headers: dict | N
     if data is not None:
         req.add_header("Content-Type", "application/json")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _OPENER.open(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read() or b"{}")
     except urllib.error.HTTPError as err:
         try:

@@ -16,6 +16,8 @@ labs/lab_001/runs/
 labs/lab_001/runs-*/
 labs/lab_001/results.json
 labs/lab_001/RESULTS.md
+# Lab-009: raw run records are kept local; the scored outputs are committed
+labs/lab_009/runs/
 .env
 .venv/
 venv/

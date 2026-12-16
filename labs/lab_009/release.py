@@ -106,7 +106,7 @@ def main() -> None:
         finally:
             db.close()
         settle(cancel_only=body["sub"])
-        return {"t_ns": t}
+        return {"t_ns": t, "t_done_ns": now_ns()}  # after the cancellation transaction committed
 
     def do_reset(body):
         schema.reset("release", path, fixture)

@@ -250,6 +250,7 @@ class Run:
             self.inconclusive.append(f"runner error: {type(exc).__name__}: {exc}")
         finally:
             for step, fn in (("probes", lambda: self.probe_thread and self.probe_thread.join()),
+                             ("held requests", lambda: (self.hold or self.pending) and self.release()),
                              ("worker", lambda: self.worker and self.worker.close()),
                              ("policy restart", lambda: self.stopped_policy and self.stack.start_one("policy"))):
                 try:
@@ -439,12 +440,19 @@ def run_matrix(out: Path, placements: list[str], clients: list[str], case_ids: l
     (out / "versions.json").write_text(json.dumps(meta["versions"], indent=2) + "\n")
     for placement in placements:
         stack = Stack(placement, out / "work" / placement)
-        stack.start()
         raw = gzip.open(out / "raw" / f"{placement}.jsonl.gz", "at")
         try:
             raw.write(json.dumps(dict(meta, load_start=os.getloadavg())) + "\n")
-            stack.reset()
-            baseline = stack.observe("now")["digest"]
+            raw.flush()
+            try:
+                stack.start()
+                stack.reset()
+                baseline = stack.observe("now")["digest"]
+            except Exception as exc:  # the placement's runs are missing, and the scorer reports the gap
+                log(f"{placement}: could not start: {type(exc).__name__}: {exc}")
+                raw.write(json.dumps({"kind": "placement_error", "placement": placement,
+                                      "error": f"{type(exc).__name__}: {exc}"}) + "\n")
+                continue
             for case in cases:
                 try:
                     stack.ensure_running()

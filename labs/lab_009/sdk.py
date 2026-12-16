@@ -24,6 +24,9 @@ class Lost(Exception):
     """The request was sent and no response came back."""
 
 
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost only
+
+
 class Sdk:
     def __init__(self, base: str, token: str, client: str = "sdk"):
         self.base = base
@@ -42,7 +45,7 @@ class Sdk:
                                      data=None if body is None else json.dumps(body).encode())
         res["requests"] += 1
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with _OPENER.open(req, timeout=30) as resp:
                 return resp.status, json.loads(resp.read() or b"{}")
         except urllib.error.HTTPError as err:
             return err.code, json.loads(err.read() or b"{}")
