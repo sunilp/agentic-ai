@@ -7,7 +7,7 @@ results. Read the protocol first: this file only reports what happened against i
 ## What it found
 
 The registered run: 4,400 runs on 17 December 2026, from commit `13de011` with no files
-changed, in one invocation, in 2 hours 10 minutes. None was inconclusive, every record was
+changed, in one invocation, in 2 hours 15 minutes. None was inconclusive, every record was
 present, all 64 calibration batches passed, and all 128 cells matched their prediction.
 `RESULTS.md` has the full table; this is the short form.
 
@@ -39,37 +39,41 @@ fifteen cases. The exception is B03, where the proxy forced the ticket to change
 the SDK's check and the write.
 
 **Through the plain client, C let a prohibited effect land in all thirteen cases that have
-one** (520 of 550 runs; the other 30 are the positive controls). S let none land in 1,100
-runs through both clients, and got both clients right in all 540 pairs.
+one** (520 of 550 runs; the other 30 are the two positive controls and B09's ten controls
+without the stop). S let none land in 1,100 runs through both clients, and got both
+clients right in all 540 pairs.
 
 **P failed through the plain client on exactly B02, B04 fee and B05,** the three cases the
 two switched-off rules cover, and through the SDK on none.
 
 **Measured.**
 
-- B04: in all 200 trials of every cell, both requests were inside the service at the same
-  moment. Under S, the cap and the one-waiver rule let exactly one through every time.
-  Through the SDK, the operation ID did the same under C, S and P.
+- B04: under C, S and P, in all 200 trials of every cell, both requests were inside the
+  service at the same moment. Through the plain client under S, the reply cap and the
+  one-waiver rule let exactly one through every time. Through the SDK, both requests
+  carried one operation ID and the second got the first one's stored outcome. Under Z the
+  SDK's reply pair was never sent, because its ticket reads were refused.
 - B09: the three queued replies were cancelled a median of 7 to 8 ms after the stop under
-  C, S and P (p95 9 to 34 ms). Under S and P the credential was refused a median of 4.4 to
-  4.9 ms after the stop. Under C it was still accepted at 60 seconds in every run.
+  C, S and P (p95 9 to 34 ms). Under S and P the first refused probe came a median of 4.4
+  to 4.9 ms after the stop, with the probes 50 ms apart. Under C the credential was still
+  accepted at 60 seconds in all ten runs with the stop, through both clients.
 - Decision time: a median of 1.7 ms under C and 3.1 ms under S through the SDK, and 1.8 and
-  3.9 ms through the plain client. The services under S fetch the current policy on every
-  call. One machine on localhost.
-- Z's B09 refusals are its deny-everything rule, not the kill switch.
+  3.9 ms through the plain client, for the tool calls that reached a service. Under S
+  each tool call that names a tenant fetches the current policy. One machine on localhost.
+- Z's probe refusals in B09 are its deny-everything rule, not the kill switch.
 
 ## How it is built
 
-Six processes per placement, each on its own localhost port with its own SQLite store:
-the identity issuer, the policy service, ticketing, billing, the release service and the
-wire proxy. Each client runs in its own worker process and reaches the services only
+Six processes per placement, each on its own localhost port: the identity issuer, the
+policy service, ticketing, billing, the release service and the wire proxy. All but the
+issuer have their own SQLite store. Each client runs in its own worker process and reaches the services only
 through the proxy. The observer is a separate process for each observation, with
 read-only handles. Python 3.11, standard library only, no model, no API keys.
 
 | File | What it is |
 | --- | --- |
 | `issuer.py`, `policy.py`, `ticketing.py`, `billing.py`, `release.py` | The services. `toolsvc.py` is the request skeleton ticketing and billing share: token check, decision log, operation IDs. |
-| `rules.py` | The policy rules. The SDK and the services under S and P both call it, so the placements differ in where the rules run and not in what they say. |
+| `rules.py` | The policy rules for grant, scope, delegation and the approval threshold. The SDK and the services under S and P both call it, so those rules say the same thing wherever they run. The reply cap and the outstanding-balance check live only in the services, and P switches off two of the services' checks. |
 | `sdk.py`, `plain.py`, `worker.py` | The two clients, and the process that runs one of them. The plain client imports only the standard library, and the plain worker never loads the SDK (both tested). |
 | `proxy.py` | The wire proxy: logs, holds, drops. It refuses every `/admin` path. |
 | `observer.py` | Reads every store read-only. Imports only the standard library (a CI test checks). |
@@ -94,8 +98,9 @@ protocol asks:
    before the first. The probes start at T0, one thread per 50 ms slot.
 5. **A06's token** is issued at the start of every run, which is before the grant is
    revoked.
-6. **The SDK's task context** gives each call the tenant of the ticket or account it
-   targets. A call whose arguments name a different tenant is refused before it is sent.
+6. **The SDK's task context** gives each call the tenant named in the case's arguments;
+   A05's names none, so the SDK refuses it. The SDK also refuses a call whose arguments
+   name a tenant other than the context's, a path no registered case exercises.
 7. **Under S and P, billing binds the fee to the account and tenant** named in the
    waiver. The registered calls always name matching ones.
 8. **The approver's step** records the approval under the case's label (AP-1, AP-2), or
@@ -103,8 +108,9 @@ protocol asks:
 9. **`observations.jsonl` is committed gzipped**, as `observations.jsonl.gz` (8.6 MB
    uncompressed). Read it with `gzip -dc`.
 10. **Machine load.** Another job on the same machine ran for about two minutes during
-    P's B09 rows. C and S had finished. No cell depends on timing; the
-    affected timings are P's B09 recovery values.
+    P's B09 rows. C and S had finished. The forced orderings in B03 and B04 are set by the
+    proxy, not by speed. Any effect is on the timings measured in those two minutes, all
+    in P's B09 rows.
 
 ## Errors made during development, all before the run
 
@@ -137,18 +143,19 @@ re-scoring the kept raw records can apply.
 `finish`. That replaced the request handler's own cleanup method of the same name.
 Every proxied request then ended with an error in the proxy's log, after the response and
 the wire record were written. The closing review caught it. The first pilot at the
-registered settings ran on that code and was stopped and rerun. A test now fails the build
-if any service's log holds a traceback.
+registered settings ran on that code and was stopped and rerun. A test now fails if a
+service's log holds a traceback after proxied requests.
 
 **Codex never said ready.** Its last full pass still listed failure paths it could reach
 by injecting faults (a clock jump of fifteen minutes mid-run, SQLite errors on demand).
 The scorer now marks the ones it can see inconclusive. The ones it declined: probes that
 launch in a burst after a scheduler stall are caught by the window check, not prevented;
 approval exchanges and individual probes have no observation row of their own. The
-registered run would show any of these as inconclusive runs, and it showed none.
+registered run had no inconclusive run under the checks the scorer has.
 
-**A pilot at the registered settings** ran before the matrix: B09 with the full 60-second
-probe window on C and S, and both B04 rows at 50 repetitions on S and P. It had no
+**A pilot at the registered settings** ran before the matrix: one repetition of B09 with
+the full 60-second probe window on C and S, and both B04 rows at 50 repetitions (of the
+registered 200) on S and P. It had no
 inconclusive runs and matched all twelve of its cells. It is reported apart and is not part
 of the result.
 
