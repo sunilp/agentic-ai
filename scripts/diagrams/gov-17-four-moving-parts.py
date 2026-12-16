@@ -5,7 +5,7 @@ from govkit import Svg, INK, GREY, BRICK, TINT
 ALT = ('The four moving parts of a GenAI system, each with a version and the route a change takes. '
        'Model: a pinned, dated version, never a latest alias; the vendor retires or updates it; the change is '
        'material: re-tier, full suite, MRM, the signers. Prompt: major.minor, changed by a pull request; the reviewer '
-       'decides which: a major version is material, a minor version takes peer review and the suite still runs. '
+       'decides which: a major version is material, a minor version takes peer review, or self-review at T4, and the suite still runs. '
        'Sources: an index build and each page version, changed by a page owner; the suite re-runs with expected '
        'answers checked and permissions re-tested. Vendor: the contract and assessment; new terms or a sub-processor '
        'bring a contract re-check, and a new provider is material. Every change: a new version, the suite before '
@@ -69,7 +69,7 @@ row_label(ROUTE_Y, ROUTE_H, 'ROUTE', 'what a change takes')
 cell(cols[0], ROUTE_Y, COL_W, ROUTE_H, 'material change', ['re-tier · full suite', 'MRM · the signers'], brick=True)
 HALF = (ROUTE_H - 6) / 2
 cell(cols[1], ROUTE_Y, COL_W, HALF, 'major · material', ['same route as a model'], brick=True)
-cell(cols[1], ROUTE_Y + HALF + 6, COL_W, HALF, 'minor · peer review', ['the suite still runs'])
+cell(cols[1], ROUTE_Y + HALF + 6, COL_W, HALF, 'minor · peer review', ['self-review at T4', 'the suite still runs'])
 cell(cols[2], ROUTE_Y, COL_W, ROUTE_H, 'suite re-runs', ['expected answers checked', 'permissions re-tested'])
 cell(cols[3], ROUTE_Y, COL_W, HALF, 'contract re-check', ['region, retention, DPA'])
 cell(cols[3], ROUTE_Y + HALF + 6, COL_W, HALF, 'new provider', ['material, like a model'], brick=True)
