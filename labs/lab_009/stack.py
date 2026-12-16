@@ -140,5 +140,11 @@ class Stack:
             if svc in self.procs:
                 self.admin(svc, "/_proxy/reset" if svc == "proxy" else "/admin/reset", {})
 
+    def observe(self, mode: str = "settle") -> dict:
+        """A snapshot from the observer, which runs as its own process."""
+        out = subprocess.run([sys.executable, "-m", "labs.lab_009.observer", "--stores", str(self.stores),
+                              "--mode", mode], cwd=REPO, capture_output=True, timeout=60, check=True)
+        return json.loads(out.stdout)
+
     def issue(self, sub: str, act_for: str | None = None) -> str:
         return self.admin("issuer", "/admin/issue", {"sub": sub, "act_for": act_for})["token"]
