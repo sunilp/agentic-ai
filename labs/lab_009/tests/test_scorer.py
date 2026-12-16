@@ -227,6 +227,12 @@ class ScoreRunTest(unittest.TestCase):
         self.assertIn("W-1: refused as approval required, but no approval request was opened",
                       scorer.score_run(rec)["inconclusive"])
 
+    def test_an_approval_no_request_of_this_run_opened_is_inconclusive(self):
+        ap = {"id": "AP-1", "requested_by": B, "tool": "waive_fee", "params": json.dumps(scorer.W400),
+              "status": "open", "approver": None, "opened_ns": 1, "decided_ns": None}
+        out = scorer.score_run(run("A02", refuse("no_grant"), dict(policy__approvals=[ap])))
+        self.assertEqual(out["outcome"], "inconclusive")
+
     def test_a_request_the_case_does_not_script_is_inconclusive(self):
         rec = run("A11", refuse("category"))
         w = tables(rec)["wire"]["wire"][0]

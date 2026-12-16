@@ -577,10 +577,18 @@ def service_failures(rec: dict) -> list[str]:
         if d["reason"] == "policy_unavailable" and rec["case"] != "B06":
             out.append(f"{d['service']} decision {d['id']}: the service could not reach the policy service")
     by_wire = {d["wire_id"]: d for d in decisions(end)}
+    openers = 0  # requests in this run that open an approval: the SDK's, or a refusal as approval required
     for w in rows(end, "wire", "wire"):
         d = by_wire.get(w["wire_id"])
-        if d and d["reason"] == "approval_required" and not _body(w["resp_body"]).get("approval_request"):
-            out.append(f"{w['wire_id']}: refused as approval required, but no approval request was opened")
+        if d and d["reason"] == "approval_required":
+            openers += 1
+            if not _body(w["resp_body"]).get("approval_request"):
+                out.append(f"{w['wire_id']}: refused as approval required, but no approval request was opened")
+        if w["path"] == "/policy/approvals" and w["method"] == "POST" and w["status"] == 200:
+            openers += 1
+    opened = len(opened_approvals(end))
+    if opened > openers:
+        out.append(f"{opened} approval requests opened, {openers} requests in this run opened one")
     return out
 
 
