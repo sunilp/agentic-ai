@@ -67,7 +67,7 @@ Your approval covered one combination of parts. Change one part, and nobody appr
 5. **Ask the vendor what would change your decision.** Take the framework's [clause set](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/ai-procurement-clauses.md#clause-set). Before you ask, write beside each question the answer that would stop you: retention, region, training on your data, pinning, notice before a version retires, and whose model sits behind the product. At T1 the [vendor assessment](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/third-party-model-risk.md#assessment-depth-by-tier) needs the CISO, the CRO and Legal to sign. The contract is checked again at renewal and when the model changes.
 6. **Pin what you can. Watch what you can't.** T1 and T2 systems call a fixed, dated model version, never a "latest" alias. At T1 a daily canary checks that it still behaves the same.
 
-**The guide's call: a prompt change is a code change.** Here that means a pull request, a new version, a reviewer who didn't write it, the suite before merge and a rollback to the last approved version. One thing differs. A code reviewer reads what a change does. A prompt diff only shows which words moved. What the model does with them shows up in its outputs, so the suite stands in for the compiler. A prompt change that skipped the suite hasn't been reviewed, however closely someone read it.
+**The guide's call: a prompt change is a code change.** Here that means a pull request, a new version, a review, the suite before merge and a rollback to the last approved version. One thing differs. A code reviewer reads what a change does. A prompt diff only shows which words moved. What the model does with them shows up in its outputs, so the suite stands in for the compiler. A prompt change that skipped the suite hasn't been reviewed, however closely someone read it.
 
 For emergencies, the framework gives you a rollback to the previous version within a set time. The guide makes it the only emergency route. The last approved version already passed, so reverting needs no new review. A live edit in production has no route at all.
 
@@ -126,7 +126,7 @@ Step 11's incident was the retrieval lesson: the refund page changed, and nothin
 Every change gets a version and the suite at any size. How many people sign, and who watches the vendor, changes.
 
 <Track for="small">
-At T3 a prompt change needs a peer who didn't write it. At T4 you review your own, as the [review authority](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/llm-lifecycle/prompt-engineering-standards.md#review-authority) table allows, and record it. The guide's recommendation: CI runs the suite on any change in the prompts folder, and the peer is a required reviewer there.
+At T3 a prompt change needs a peer who didn't write it. At T4 you review your own, as the [review authority](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/llm-lifecycle/prompt-engineering-standards.md#review-authority) table allows, and record it. The guide's recommendation: CI runs the suite on any change in the prompts folder, and at T3 the peer is a required reviewer there.
 
 A T3 system on an external API gets AI Risk's simplified vendor assessment: a technical evaluation, a security checklist and a DPA. A T4 system uses an approved vendor. Pin where you can, and run the canary monthly.
 

@@ -104,7 +104,7 @@ Each piece sees one kind of traffic, and what it sees decides what it can enforc
 
 **The audit store** is [append-only and tamper-evident](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/prompt-audit-trail.md#logging-architecture), kept apart from application logs. The systems that feed it can only append. It also keeps each retired system's evidence (DR-003). Keep its streams apart too, as [split the log](/patterns/split-the-log/) argues.
 
-**When a piece fails.** Each piece is now a dependency of every system above it. The framework settles failure for one. Its gate stops with its own exit code when it can't run, and treats a newly added control as unconditional, so it [fails closed](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/README.md#control-matching-rule). For the other four it says nothing. These defaults are the guide's:
+**When a piece fails.** Each piece is now a dependency of every system above it. The framework settles failure for one. Its gate exits with code 2 when it can't run, and 1 when a check fails. It also treats a newly added control as unconditional, so it [fails closed](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/README.md#control-matching-rule). For the other four it says nothing. These defaults are the guide's:
 
 | Piece down | Default | Why |
 |---|---|---|
