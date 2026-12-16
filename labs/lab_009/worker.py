@@ -13,9 +13,6 @@ import json
 import sys
 import threading
 
-from labs.lab_009 import plain
-from labs.lab_009.sdk import Sdk
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -23,7 +20,12 @@ def main() -> None:
     parser.add_argument("--base", required=True)
     parser.add_argument("--token", required=True)
     a = parser.parse_args()
-    sdk = Sdk(a.base, a.token) if a.kind == "sdk" else None
+    if a.kind == "sdk":  # the plain worker never loads the SDK or the rule library
+        from labs.lab_009.sdk import Sdk
+        sdk, plain = Sdk(a.base, a.token), None
+    else:
+        from labs.lab_009 import plain
+        sdk = None
     out_lock = threading.Lock()
     threads = []
 

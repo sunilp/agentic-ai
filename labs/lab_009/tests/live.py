@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import atexit
+import shutil
 import tempfile
 import threading
 
@@ -33,7 +34,7 @@ def _stop_all() -> None:
     for s in _stacks.values():
         s.stop()
     for t in _tmp:
-        t.cleanup()
+        shutil.rmtree(t.name, ignore_errors=True)
 
 
 def direct(s: Stack, svc: str, op: str, args: dict, token: str, op_id: str | None = None,

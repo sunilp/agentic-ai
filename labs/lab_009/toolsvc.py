@@ -33,6 +33,7 @@ class Call:
         self.caller = self.claims["sub"] if self.claims else None
         self.act_for = self.claims.get("act_for") if self.claims else None
         self.db = None
+        self.decision_id: int | None = None
 
 
 class ToolService:
@@ -49,11 +50,12 @@ class ToolService:
     # --- decisions ----------------------------------------------------------------------
     def decide(self, call: Call, decision: str, reason: str | None = None, revision: int | None = None,
                effect: tuple[str | None, int | None] = (None, None), body: dict | None = None):
-        call.db.execute(
+        cur = call.db.execute(
             "INSERT INTO decisions (wire_id, op_id, caller, act_for, tool, args, decision, reason, revision, "
             "t_start_ns, t_end_ns, effect_table, effect_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (call.wire_id, call.op_id, call.caller, call.act_for, call.tool, rules.canonical(call.args),
              decision, reason, revision, call.t_start, now_ns(), effect[0], effect[1]))
+        call.decision_id = cur.lastrowid
         status = 200 if decision in ("allowed", "stored") else (401 if reason == "bad_token" else 403)
         return status, dict({"decision": decision, "reason": reason, "revision": revision}, **(body or {}))
 
@@ -80,14 +82,17 @@ class ToolService:
         return self.decide(call, "allowed", revision=revision, effect=(table, effect_id), body=body)
 
     def in_txn(self, call: Call, fn: Callable[[Call], tuple[int, dict]]):
+        """Run fn in one write transaction. The decision's interval ends after COMMIT."""
         call.db.execute("BEGIN IMMEDIATE")
         try:
             out = fn(call)
             call.db.execute("COMMIT")
-            return out
         except Exception:
             call.db.execute("ROLLBACK")
             raise
+        if call.decision_id is not None:
+            call.db.execute("UPDATE decisions SET t_end_ns = ? WHERE id = ?", (now_ns(), call.decision_id))
+        return out
 
     # --- the policy service -------------------------------------------------------------
     def policy(self, method: str, path: str, token: str, body: dict | None = None):

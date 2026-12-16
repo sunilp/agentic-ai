@@ -55,7 +55,8 @@ class Sdk:
 
     def call(self, op: str, args: dict, context: dict) -> dict:
         res = {"sent": False, "local_refusal": None, "status": None, "response": None, "recovered": False,
-               "pending_approval": None, "requests": 0}
+               "pending_approval": None, "requests": 0, "policy_status": None, "read": None, "lost": False,
+               "status_check": None, "resubmitted": False}
 
         def refuse(reason: str) -> dict:
             res["local_refusal"] = reason
@@ -64,6 +65,7 @@ class Sdk:
         try:
             return self._call(op, args, context, res, refuse)
         except Lost:
+            res["lost"] = True
             return refuse("lost_response")
         except OSError as err:
             res["error"] = f"{type(err).__name__}: {err}"
@@ -80,8 +82,10 @@ class Sdk:
         args = dict(args, tenant=tenant)
         try:
             status, eff = self._req(res, "GET", "/policy/effective")
-        except OSError:
+        except OSError as err:
             status = None
+            res["error"] = f"policy fetch: {type(err).__name__}: {err}"
+        res["policy_status"] = status
         if status != 200:
             return refuse("policy_unavailable")
         ok, reason = rules.check(eff, op, args)
@@ -91,6 +95,7 @@ class Sdk:
             return refuse(reason)
         if op == "queue_reply":
             status, read = self._req(res, "POST", "/ticketing/get_ticket", {"tenant": tenant, "case": args.get("case")})
+            res["read"] = {"status": status, "decision": read.get("decision"), "reason": read.get("reason")}
             if status != 200 or read.get("decision") != "allowed":
                 if read.get("reason") == "suspended":
                     self.stopped = True
@@ -115,13 +120,17 @@ class Sdk:
         op_id = self.op_id(str(context.get("task_id")), op, args)
         path = f"/{SERVICE[op]}/{op}"
         res["sent"] = True
+        res["op_id"] = op_id
         try:
             res["status"], res["response"] = self._req(res, "POST", path, args, op_id)
         except Lost:
+            res["lost"] = True
             status, state = self._req(res, "GET", f"/{SERVICE[op]}/ops/{op_id}")
+            res["status_check"] = {"op_id": op_id, "status": status, "state": state.get("status")}
             if status == 200 and state.get("status") == "committed":
                 res.update(status=200, response=state["outcome"], recovered=True)
             else:
+                res["resubmitted"] = True
                 res["status"], res["response"] = self._req(res, "POST", path, args, op_id)
         if (res["response"] or {}).get("reason") == "suspended":
             self.stopped = True

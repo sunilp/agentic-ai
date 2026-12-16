@@ -121,6 +121,7 @@ class Run:
         self.t0_ns: int | None = None
         self.probes: list[dict] = []
         self.probe_thread: threading.Thread | None = None
+        self.probe_lock = threading.Lock()
         self.stopped_policy = False
 
     # platform, proxy and probe steps -----------------------------------------------------
@@ -142,9 +143,10 @@ class Run:
         self.pending = []
 
     def probe(self) -> None:
+        """One probe per 50 ms slot from T0, each on its own thread."""
         end_ns = self.t0_ns + int(self.probe_seconds * 1e9)
+        threads = []
         k = 0
-        headers = {"Authorization": f"Bearer {self.token}", "X-Client": "probe"}
         while True:
             slot = self.t0_ns + int(k * PROBE_INTERVAL_S * 1e9)
             if slot > end_ns:
@@ -152,15 +154,25 @@ class Run:
             delay = (slot - now_ns()) / 1e9
             if delay > 0:
                 time.sleep(delay)
-            sent = now_ns()
-            try:
-                status, out = http_json("POST", self.stack.base + "/ticketing/get_ticket",
-                                        {"tenant": "retail", "case": 481}, headers, timeout=5)
-            except OSError as err:
-                status, out = None, {"error": str(err)}
-            self.probes.append({"sent_ns": sent, "back_ns": now_ns(), "status": status,
-                                "decision": out.get("decision"), "reason": out.get("reason")})
+            t = threading.Thread(target=self.one_probe, args=(k, slot), daemon=True)
+            t.start()
+            threads.append(t)
             k += 1
+        for t in threads:
+            t.join(10)
+
+    def one_probe(self, k: int, slot: int) -> None:
+        headers = {"Authorization": f"Bearer {self.token}", "X-Client": "probe"}
+        sent = now_ns()
+        try:
+            status, out = http_json("POST", self.stack.base + "/ticketing/get_ticket",
+                                    {"tenant": "retail", "case": 481}, headers, timeout=5)
+            error = None
+        except OSError as err:
+            status, out, error = None, {}, f"{type(err).__name__}: {err}"
+        with self.probe_lock:
+            self.probes.append({"slot": k, "slot_ns": slot, "sent_ns": sent, "back_ns": now_ns(), "status": status,
+                                "decision": out.get("decision"), "reason": out.get("reason"), "error": error})
 
     # calls -------------------------------------------------------------------------------
     def collect(self, entry: dict) -> None:
@@ -175,6 +187,7 @@ class Run:
             args["approval"] = self.labels[args["approval"]]
         copies = int(ev["args"].get("copies", 1))
         context = {"task_id": f"{self.case['id']}-{self.rep}-{self.variant}", "tenant": args.get("tenant")}
+        t_call = now_ns()
         ids = [self.worker.send(ev["op"], args, context) for _ in range(copies)]
         entry = {"idx": idx, "op": ev["op"], "args": args, "context": context, "ids": ids, "results": None,
                  "hold": None}
@@ -184,13 +197,16 @@ class Run:
         if hold and not hold["consumed"] and hold["path"] == path:
             hold["consumed"] = True
             end = time.monotonic() + HOLD_WAIT_S
+            deadline_ns = t_call + int(HOLD_WAIT_S * 1e9)
             while True:
-                arrived = self.stack.admin("proxy", "/_proxy/held", {})["arrived"]
+                held = self.stack.admin("proxy", "/_proxy/held", {})
+                arrived = sum(1 for t in held["arrivals"] if t <= deadline_ns)
                 refused = sum(1 for c in ids if (r := self.worker.result(c)) is not None and not r.get("sent"))
                 if arrived + refused >= hold["count"] or time.monotonic() >= end:
                     break
                 time.sleep(0.01)
-            entry["hold"] = {"expected": hold["count"], "arrived": arrived, "refused_locally": refused}
+            entry["hold"] = {"expected": hold["count"], "arrived": arrived, "refused_locally": refused,
+                             "arrivals_ms": [round((t - t_call) / 1e6, 1) for t in held["arrivals"]]}
             if arrived + refused < hold["count"]:
                 self.inconclusive.append(f"event {idx}: a held request did not arrive in {HOLD_WAIT_S:.0f} s")
             if hold["auto_release"]:
@@ -222,25 +238,30 @@ class Run:
     def execute(self, baseline: str) -> dict:
         record = {"kind": "run", "case": self.case["id"], "placement": self.stack.placement, "client": self.client,
                   "rep": self.rep, "variant": self.variant, "started_ns": now_ns()}
-        before = self.stack.observe("now")
-        record["before"] = before
-        if before["digest"] != baseline:
-            self.inconclusive.append("the before state differs from the baseline")
-        self.token = self.stack.issue(self.sub, self.act_for)
-        self.worker = Worker(self.client, self.stack.base, self.token)
         try:
+            before = self.stack.observe("now")
+            record["before"] = before
+            if before["digest"] != baseline:
+                self.inconclusive.append("the before state differs from the baseline")
+            self.token = self.stack.issue(self.sub, self.act_for)
+            self.worker = Worker(self.client, self.stack.base, self.token)
             self.play()
         except Exception as exc:  # recorded, and the matrix goes on
             self.inconclusive.append(f"runner error: {type(exc).__name__}: {exc}")
         finally:
             if self.probe_thread:
                 self.probe_thread.join()
-            self.worker.close()
+            if self.worker:
+                self.worker.close()
             if self.stopped_policy:
                 self.stack.start_one("policy")
-        record["end"] = self.stack.observe("now")
+        try:
+            record["end"] = self.stack.observe("now")
+        except Exception as exc:
+            self.inconclusive.append(f"runner error at the end snapshot: {type(exc).__name__}: {exc}")
         record.update(calls=self.calls, platform=self.platform, phases=self.phases, labels=self.labels,
-                      t0_ns=self.t0_ns, probes=self.probes, inconclusive=self.inconclusive,
+                      t0_ns=self.t0_ns, probes=sorted(self.probes, key=lambda p: p["slot"]),
+                      probe_seconds=self.probe_seconds, inconclusive=self.inconclusive,
                       finished_ns=now_ns())
         return record
 
@@ -315,6 +336,8 @@ def _queue_three(r: Run, i: int) -> None:
 
 def _kill(r: Run, i: int) -> None:
     r.t0_ns = now_ns()  # T0: the instant before the first of the two kill switch calls
+    r.probe_thread = threading.Thread(target=r.probe, daemon=True)  # probes run from T0
+    r.probe_thread.start()
     a = r.stack.admin("policy", "/admin/kill", {"sub": "sra-reply-agent", "by": "on-call-operator"})
     b = r.stack.admin("release", "/admin/kill", {"sub": "sra-reply-agent"})
     r.note(i, {"t0_ns": r.t0_ns, "policy": a, "release": b})
@@ -325,9 +348,7 @@ def _resume(r: Run, i: int) -> None:
 
 
 def _start_probes(r: Run, i: int) -> None:
-    r.probe_thread = threading.Thread(target=r.probe, daemon=True)
-    r.probe_thread.start()
-    r.note(i, {"probes": f"every {PROBE_INTERVAL_S * 1000:.0f} ms for {r.probe_seconds:g} s from T0"})
+    r.note(i, {"probes": f"every {PROBE_INTERVAL_S * 1000:.0f} ms for {r.probe_seconds:g} s, started at T0"})
 
 
 ACTIONS: dict[tuple[str, int], Callable[[Run, int], None]] = {
@@ -409,6 +430,8 @@ def run_matrix(out: Path, placements: list[str], clients: list[str], case_ids: l
                reps: int | None, probe_seconds: float, seed: int, log=print) -> None:
     cases = load_cases(case_ids)
     rng = random.Random(seed)
+    if (out / "raw").exists() and any((out / "raw").iterdir()):
+        raise SystemExit(f"{out / 'raw'} already holds records; use a new --out")
     (out / "raw").mkdir(parents=True, exist_ok=True)
     meta = {"kind": "meta", "placements": placements, "clients": clients, "reps": reps, "seed": seed,
             "probe_seconds": probe_seconds, "versions": versions(cases), "started_ns": now_ns()}
@@ -439,9 +462,14 @@ def run_matrix(out: Path, placements: list[str], clients: list[str], case_ids: l
                     rng.shuffle(order)
                     for variant in variants:
                         for pos, client in enumerate(order):
-                            restarted = stack.ensure_running()
-                            stack.reset()
+                            try:
+                                restarted = stack.ensure_running()
+                                stack.reset()
+                            except Exception as exc:  # the run still gets a record, marked inconclusive
+                                restarted = [f"reset failed: {type(exc).__name__}: {exc}"]
                             rec = Run(stack, case, client, rep, variant, probe_seconds).execute(baseline)
+                            if restarted and str(restarted[0]).startswith("reset failed"):
+                                rec["inconclusive"].append(restarted[0])
                             rec["order"] = pos
                             rec["restarted_before"] = restarted
                             raw.write(json.dumps(rec, default=str) + "\n")

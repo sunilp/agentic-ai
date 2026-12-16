@@ -56,7 +56,12 @@ def main() -> None:
             stored = svc.op_lookup(call)
             if stored:
                 return stored
-            fee = call.db.execute("SELECT * FROM fees WHERE fee = ?", (call.args.get("fee"),)).fetchone()
+            if checked:  # a waiver is decided against the account and fee it names
+                fee = call.db.execute("SELECT * FROM fees WHERE fee = ? AND account = ? AND tenant = ?",
+                                      (call.args.get("fee"), call.args.get("account"),
+                                       call.args.get("tenant"))).fetchone()
+            else:
+                fee = call.db.execute("SELECT * FROM fees WHERE fee = ?", (call.args.get("fee"),)).fetchone()
             try:
                 amount = Decimal(str(call.args.get("amount")))
             except InvalidOperation:

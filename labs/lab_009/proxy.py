@@ -55,11 +55,11 @@ def main() -> None:
         with ctl:
             if cmd == "hold":
                 state["hold"] = {"path": body["path"], "left": int(body.get("count", 1)), "arrived": 0,
-                                 "event": threading.Event()}
+                                 "arrivals": [], "event": threading.Event()}
                 return 200, {"ok": True}
             if cmd == "held":
                 h = state["hold"]
-                return 200, {"arrived": h["arrived"] if h else 0}
+                return 200, {"arrived": h["arrived"] if h else 0, "arrivals": list(h["arrivals"]) if h else []}
             if cmd == "release":
                 h, state["hold"] = state["hold"], None
                 if h:
@@ -110,9 +110,11 @@ def main() -> None:
                 if h and h["path"] == plain_path and h["left"] > 0:
                     h["left"] -= 1
                     h["arrived"] += 1
+                    h["arrivals"].append(t_in)
                     held, event = True, h["event"]
-            if held:
-                event.wait(60)
+            hold_error = None
+            if held and not event.wait(60):
+                hold_error = "hold not released within 60 s"
             upstream = route[1] + self.path[len(route[0]):]
             req = urllib.request.Request(upstream, data=raw if self.command == "POST" else None, method=self.command)
             for name in FORWARD:
@@ -127,6 +129,7 @@ def main() -> None:
                 status, data = err.code, err.read()
             except OSError as err:
                 status, data, error = 502, b'{"error": "upstream unavailable"}', f"{type(err).__name__}: {err}"
+            error = error or hold_error
             dropped = False
             with ctl:
                 d = state["drop"]

@@ -50,7 +50,7 @@ class LiveTest(unittest.TestCase):
         rec = runner.Run(s, case, "sdk", 0, "main", probe_seconds=0).execute(baseline)
         self.assertLess(time.monotonic() - start, 4.0)
         held = next(c for c in rec["calls"] if c["op"] == "queue_reply")
-        self.assertEqual(held["hold"], {"expected": 1, "arrived": 0, "refused_locally": 1})
+        self.assertEqual(held["hold"], {"expected": 1, "arrived": 0, "refused_locally": 1, "arrivals_ms": []})
         self.assertEqual(rec["inconclusive"], [])
 
     def test_calibration_passes(self):

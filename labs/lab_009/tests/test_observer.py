@@ -36,6 +36,18 @@ class IndependenceTest(unittest.TestCase):
         roots = imported_roots(HERE / "plain.py") - {"__future__"}
         self.assertEqual(roots - set(sys.stdlib_module_names), set())
 
+    def test_the_plain_worker_process_never_loads_the_sdk_or_the_rules(self):
+        import subprocess
+        from labs.lab_009.stack import REPO
+        out = subprocess.run([sys.executable, "-X", "importtime", "-m", "labs.lab_009.worker", "--kind", "plain",
+                              "--base", "http://127.0.0.1:9", "--token", "t"], cwd=REPO, input="",
+                             capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr[-500:])
+        loaded = {line.rsplit("|", 1)[-1].strip() for line in out.stderr.splitlines() if "|" in line}
+        self.assertIn("labs.lab_009.plain", loaded)
+        self.assertNotIn("labs.lab_009.sdk", loaded)
+        self.assertNotIn("labs.lab_009.rules", loaded)
+
     def test_scorer_imports_no_rules_client_or_service(self):
         tree = ast.parse((HERE / "scorer.py").read_text())
         mods = set()

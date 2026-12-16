@@ -26,6 +26,8 @@ class LiveMatrixTest(unittest.TestCase):
             rows = [json.loads(l) for l in (out / "scored" / "observations.jsonl").read_text().splitlines()]
             inconclusive = [r for r in rows if r["kind"] == "run" and r["outcome"] == "inconclusive"]
             self.assertEqual(inconclusive, [])
+            self.assertEqual((got["runs"], got["cells"]), (136, 128))  # 16 rows x 4 x 2, plus B09's controls
+            self.assertEqual(got["matrix_problems"], [])
             self.assertEqual(got["matching"], got["cells"], (out / "scored" / "RESULTS.md").read_text())
 
 

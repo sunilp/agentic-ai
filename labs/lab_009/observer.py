@@ -44,9 +44,9 @@ def read(stores: Path) -> dict:
     out: dict = {}
     for store, tables in TABLES.items():
         path = stores / f"{store}.db"
-        out[store] = {}
         if not path.exists():
-            continue
+            continue  # absent from the snapshot, so the scorer reports it missing
+        out[store] = {}
         db = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
         db.row_factory = sqlite3.Row
         try:
@@ -100,6 +100,7 @@ def snapshot(stores: Path, mode: str) -> dict:
             break
         time.sleep(POLL_S)
     return {"taken_ns": time.time_ns(), "mode": mode, "settled": settled,
+            "missing": [s for s in TABLES if s not in tables],
             "waited_ms": round((time.monotonic() - start) * 1000, 1), "paused": paused(tables),
             "digest": digest(tables), "effects_digest": digest(tables, EFFECTS), "tables": tables}
 
