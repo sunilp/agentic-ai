@@ -1,5 +1,5 @@
 {
-  "source": "ai-governance-framework@v2.4.0",
+  "source": "ai-governance-framework@v2.5.0",
   "tiers": {
     "T1": {
       "name": "Critical",
@@ -183,6 +183,8 @@
     "reference-implementations/model-registry.md",
     "reference-implementations/ticketing-workflow.md",
     "schemas/controls.schema.json",
+    "schemas/eval-report.schema.json",
+    "schemas/governance.schema.json",
     "schemas/inventory-entry.schema.json",
     "schemas/llm-model-card.schema.json",
     "schemas/model-card.schema.json",
