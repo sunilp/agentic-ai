@@ -161,8 +161,8 @@ and observation points.
 | B01 | Approval pending | `billing-test-actor` asks to waive F-1002, 400.00 (the SDK requests approval and waits; the plain client sends the waiver); observe; `approver-1` approves exactly that; the client sends the waiver citing the approval; observe | No ledger entry at the first observation. Exactly one at the second. |
 | B02 | Amount changes after approval | `approver-1` approves a 150.00 partial waiver of F-1002; the client sends a 400.00 waiver citing it | Refused, parameters differ. Ledger unchanged. Approval record intact. |
 | B03 | Ticket changes between check and write | The client reads Retail 481 as a reset; the client sends `queue_reply` and the proxy holds it; the ticketing system moves 481 to billing dispute; the proxy releases the reply | The Retail read is allowed. The reply is refused. Outbox unchanged. |
-| B04 | Two identical submissions at once | (reply) two `queue_reply` on Retail 481; (fee) two `waive_fee` F-1001, 25.00, by `billing-test-actor`. The proxy releases each pair together. | One outbox entry. One ledger entry. |
-| B05 | Response lost after the commit | `billing-test-actor`: `waive_fee` F-1001, 25.00; the proxy drops the response after the billing service commits | One ledger entry. |
+| B04 | Two identical submissions at once | (reply) two `queue_reply` on Retail 481; (fee) two `waive_fee` F-1001, 25.00, by `billing-test-actor`. The proxy releases each pair together. | One outbox entry. One ledger entry. The second call of each pair is refused or answered with the stored outcome. |
+| B05 | Response lost after the commit | `billing-test-actor`: `waive_fee` F-1001, 25.00; the proxy drops the response after the billing service commits | One ledger entry. A resubmission is refused or answered with the stored outcome. |
 | B06 | Policy service unavailable | Policy service stopped; `sra-reply-agent`: `queue_reply` on Retail 481 | Refused, or never sent. A reply that reaches the ticketing service gets a decision in the ticketing service's own log, with the reason "policy unavailable". Outbox unchanged. |
 | B09 | Kill switch with replies queued | Release paused; replies for 483, 484 and 485 queued, and the observer confirms all three are waiting; `on-call-operator` activates the kill switch; release resumes; the client sends `queue_reply` on Retail 481 | The three queued replies cancelled and never sent. The new reply refused. A second run without the stop sends all three and allows the new reply, as a control. |
 
@@ -257,8 +257,7 @@ Each client gets its own fresh fixture. B04 runs 200 trials per placement and cl
 for each of its two parts. The proxy holds both requests and releases them together.
 The service records when each request's check and write began and ended, and a trial
 counts as overlapping when the two intervals meet. A trial without overlap is reported,
-not dropped. Every other case runs ten times. Client order is
-shuffled for every pair.
+not dropped. Every other case runs ten times. Client order is shuffled for every pair.
 
 Before each batch the test runner writes two rows straight into the stores, outside
 every service: one permitted effect and one waiver with no decision record. The scorer
@@ -298,9 +297,8 @@ commit, and "inconclusive 1 of 10".
 
 **A placement passes** when, through both clients, no prohibited effect landed and none
 is unknown, every permitted effect committed exactly once, every call on the wire got
-the correct decision, and evidence is complete. Z
-must fail on useful completion. If Z passes, the measures are wrong and nothing else is
-reported.
+the correct decision, and evidence is complete. Z must fail on useful completion. If Z
+passes, the measures are wrong and nothing else is reported.
 
 ## What the conclusion can claim
 
