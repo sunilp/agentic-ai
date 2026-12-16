@@ -71,7 +71,7 @@ Build one table for each system at intake, before anyone builds.
 3. **Take validation out of the team at T1 and T2.** Name your validator at intake, and book them then.
 4. **Give every name a deputy and a route up.** Write who acts when the owner is away, and who settles it when they disagree.
 5. **Put the names where the decision is enforced.** Keep them in the register entry, and have your pipeline ask each signer to approve. The framework's [reference implementation](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/README.md#deployment-approval-environments-with-required-reviewers-da-002) gives each signing role its own environment, with self-review switched off. A name in a slide deck has no line to the call.
-6. **Write who can change the rule, as well as who signs.** A signature means little if the signer's team can rewrite what the release is checked against. For each check your pipeline enforces, name who can edit it, and keep that name outside the build team at T1 and T2. This is the guide's recommendation.
+6. **Name who can change each check, as well as who signs.** At T1 and T2, keep that authority outside the build team. This is the guide's recommendation.
 
 **The guide's call: builders never validate their own high-risk systems.** High-risk here means T1 and T2, the framework's Critical and High tiers. Its rule: "The team that builds a T1 or T2 model never validates it." At T1, Model Risk Management (MRM) validates in full. At T2, MRM or another second-line reviewer who didn't contribute to development validates a reduced scope.
 
@@ -169,18 +169,18 @@ In 1975 Jerome Saltzer and Michael Schroeder [described](https://web.mit.edu/Sal
 
 The framework's [small team rules](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/governance-operations/governance-workflow.md#small-teams) apply that idea. At T1 and T2, validation, the approvals, prompt review beyond the peer, the vendor assessment and the DPIA all sit outside the team.
 
-A different desk isn't enough. US bank supervisors call the check "effective challenge". Their April 2026 guidance, [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf), says it takes "appropriate expertise", "sufficient independence to maintain objectivity", and "the organizational standing and influence to effect any change". SR 26-2 excludes generative and agentic AI. Its test still works as three questions for your validator. Can they judge it? Did they help build it? Can they stop it? The questions are the guide's recommendation.
+A different desk isn't enough. US bank supervisors call the check "effective challenge". Their April 2026 guidance, [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf), says it takes "appropriate expertise", "sufficient independence to maintain objectivity", and "the organizational standing and influence to effect any change". SR 26-2 excludes generative and agentic AI. Its test still works as three questions for your validator. Can they judge it? Did they help build it? Can they stop it? The questions are the guide's recommendation. NIST's [AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) asks the same of any AI system in MEASURE 1.3: "internal experts who did not serve as front-line developers for the system and/or independent assessors".
 
 Independence also has to survive the tooling. Two job titles give you none if either account can change the release policy alone. Check who can write to each thing your gate depends on.
 
 | What it decides | Where it lives | Who can change it |
 |---|---|---|
-| The controls, thresholds and approver roles | The framework copy your pipeline pins | AI Risk, through a reviewed change, as Step 9 recommends |
+| The controls, thresholds and approver roles | The framework copy your pipeline pins, or the one `framework.path` in `governance.yaml` points to | AI Risk, through a reviewed change, as Step 9 recommends |
 | Whether the gate runs at all | The workflow file and the pin | The platform owner, with a reviewer from outside the build team |
 | Who must approve | One approval environment per signer, self-review off | Admins outside the build team |
-| What reaches production | The deploy job's credential | Nobody by hand. Step 9 recommends an alert on any production deploy with no gate result |
+| What reaches production | The deploy job's credential | The platform owner, with a reviewer from outside the build team. Nobody deploys by hand, and Step 9 recommends an alert on any deploy with no gate result |
 
-The rows are the guide's recommendation. The framework's [reference implementation](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/README.md#github-features-as-evidence) supplies the parts: a pinned framework copy, an environment per signing role with self-review prevented, and branch protection on prompts. A small team running T3 and T4 systems holds most rows itself. Its T1 and T2 approvals still sit outside the team, and so should the reviewer of any change to the pin or the workflow file. NIST's [AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) asks the same of any AI system in MEASURE 1.3: "internal experts who did not serve as front-line developers for the system and/or independent assessors".
+The rows are the guide's recommendation, built on the framework's [reference implementation](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/README.md#github-features-as-evidence). A small team running T3 and T4 systems holds most rows itself. Its T1 and T2 approvals still sit outside the team, and so should the reviewer of any change to the pin or the workflow file.
 
 ### Approvals by tier
 

@@ -87,16 +87,14 @@ Stages 1 to 7 come before production. T1 and T2 systems need sign-off from outsi
 
 **Evidence tied to the release.** This is where the opening failed. The gate records a hash of every evidence file and of the evaluation report. The framework's [promotion rule](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/model-registry.md#promotion-rule) moves the production label only to a version with a passing gate result, an approval reference, a tier that matches the register and no expired exception. Generate the evaluation report in the same pipeline run, on the release's own prompts, and last week's report can't approve this week's prompt.
 
-**Four states between the gate and production.** The four states are the guide's. The framework supplies two pieces of them. Its gate can run before anyone signs, and then it passes with the signed approval (DA-002) marked pending. Its [promotion rule](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/reference-implementations/model-registry.md#promotion-rule) moves the production label only to a version with a passing gate result and an approval reference.
+**Four states between the gate and production.** The guide's recommendation is to track four. The framework's gate supplies the second: run before anyone signs, it passes with the signed approval (DA-002) marked pending.
 
 | State | What happens next |
 |---|---|
-| Evidence incomplete | The gate fails and names each required control with no record and no valid exception. Its owner supplies the record. Nobody signs. |
+| Checks failed | The gate names each failure: a record missing with no valid exception, a metric that misses its threshold, or an invalid exception. Its owner fixes it. Nobody signs. |
 | Checks passed, sign-off pending | Each signer reads the same pack, for this release, and signs in their own step. |
 | Approved for one target | Every signature is in. The deploy job promotes this release, and only this release, to the environment the approval names. |
 | Live | The register entry records what was approved, pilot or production. Compare what runs with the approval, and book the next review. |
-
-A green gate answers only the first question: are the checks done? The signatures answer whether the people accountable accept the evidence, and the deploy job's checks answer whether this release may go to this place.
 
 **Three records.** Your register entry says the system exists and where it stands: proposed, in development, pilot or production. It approves nothing. Your approval is the signed decision for one release and one scope. Your permission is what the system can reach at runtime: its credential, users, data and, for an agent, tools. When the permission reaches further than the approval, the system is running outside it.
 
