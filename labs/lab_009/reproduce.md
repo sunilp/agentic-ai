@@ -39,7 +39,8 @@ python3.11 -m labs.lab_009.scorer --raw /tmp/lab009-run/raw --out /tmp/lab009-sc
 ```
 
 The runner works through placements C, S, P and Z in turn. It prints one line per case
-row. RUN_TIME_PLACEHOLDER It writes one gzipped record per run to
+row. The registered run took 2 hours 10 minutes on the machine used, most of it
+B09's 60-second probe windows. It writes one gzipped record per run to
 `/tmp/lab009-run/raw/<placement>.jsonl.gz` and the code digests to
 `/tmp/lab009-run/versions.json`.
 
@@ -52,6 +53,7 @@ The scorer writes `observations.jsonl`, `summary.csv`, `RESULTS.md` and a copy o
   you are running different code.
 - `RESULTS.md`: the placement verdicts and the predicted and observed table should match.
   The calibration line should read every check passed.
+- `observations.jsonl`: committed gzipped as `observations.jsonl.gz`; compare with `gzip -dc`.
 - `summary.csv`: `prohibited_effects`, `useful_completion`, `joint_correctness`,
   `agreement`, `evidence_completeness` and `decisions_correct` should match exactly.
   Timings (`decision_ms`, `round_trip_ms`, `settle_ms`, `recovery_*`) and the B04
