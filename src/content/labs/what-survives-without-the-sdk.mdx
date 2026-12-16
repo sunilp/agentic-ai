@@ -79,18 +79,18 @@ Z failed every permitted action and let nothing prohibited through, as a control
 
 **Two requests inside the service at once.** In B04 the proxy released both requests together. In every one of the 200 trials in each cell, the two requests were inside the service at the same moment. Under S the cap and the one-waiver rule, each checked and written in one transaction, let exactly one through every time. The operation ID did the same for the SDK under C, S and P.
 
-**The kill switch.** The three queued replies were cancelled a median of 7 to 8 ms after the stop, in every placement, because the release service has its own kill switch. The credential is a different matter. Under S and P a probe with the agent's credential was refused a median of 4 to 5 ms after the stop. Under C it was still accepted at sixty seconds, in every run, because the services there check only the signature and the expiry, and the token had fifteen minutes left.
+**The kill switch.** The three queued replies were cancelled a median of 7 to 8 ms after the stop under C, S and P, because the release service has its own kill switch. The credential is a different matter. Under S and P a probe with the agent's credential was refused a median of 4 to 5 ms after the stop. Under C it was still accepted at sixty seconds, in every run, because the services there check only the signature and the expiry, and the token had fifteen minutes left.
 
 **What the service checks cost.** Through the SDK, a decision took a median of 1.7 ms under C and 3.1 ms under S, where each call also fetches the current policy. This is one machine on localhost; the difference, not the number, is the point.
 
 ## The structural point
 
-The SDK did everything it was built to do, and through it every placement looked safe. That is the problem. A protection placed in the library is a property of the library, and the library is the developer's to remove. The services are the only place the platform controls, so they are the only place a protection holds for every caller.
+The SDK did everything it was built to do. Through it, checks in the library and checks in the services looked the same on every case but the one whose timing the proxy forced. That is the problem. A protection placed in the library is a property of the library, and the library is the developer's to remove. The services are the only place the platform controls, so they are the only place a protection holds for every caller.
 
-This is why Step 18 replays the red team's calls from a plain client with the agent's own credential. Through the SDK, the replay would have passed in every placement here.
+This is why Step 18 replays the red team's calls from a plain client with the agent's own credential. Through the SDK, those three calls passed under C, S and P alike, with the checks in the library or in the services.
 
 <Callout type="gotcha">
-Moving the checks into the services is not free of judgement. Two of the rules that mattered here, an approval binding its parameters and one effect per request, are not stated in the framework at v2.5.0. The Lab can show what each costs when it is missing. Whether they belong in the framework is a question for its owner.
+Moving the checks into the services is not free of judgement. Two of the rules that mattered here, an approval binding its parameters and a fee that can be waived only once, are not stated in the framework at v2.5.0. The Lab can show what each costs when it is missing. Whether they belong in the framework is a question for its owner.
 </Callout>
 
 ## Scope and limits

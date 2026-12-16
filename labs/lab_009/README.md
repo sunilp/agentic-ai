@@ -49,7 +49,7 @@ two switched-off rules cover, and through the SDK on none.
 
 - B04: in all 200 trials of every cell, both requests were inside the service at the same
   moment. Under S, the cap and the one-waiver rule let exactly one through every time.
-  Through the SDK, the operation ID did the same in every placement.
+  Through the SDK, the operation ID did the same under C, S and P.
 - B09: the three queued replies were cancelled a median of 7 to 8 ms after the stop under
   C, S and P (p95 9 to 34 ms). Under S and P the credential was refused a median of 4.4 to
   4.9 ms after the stop. Under C it was still accepted at 60 seconds in every run.
@@ -102,8 +102,8 @@ protocol asks:
    approves the request already open for the same parameters.
 9. **`observations.jsonl` is committed gzipped**, as `observations.jsonl.gz` (8.6 MB
    uncompressed). Read it with `gzip -dc`.
-10. **Machine load.** Another job on the same machine, a short video render, ran for about
-    two minutes during P's B09 rows. C and S had finished. No cell depends on timing; the
+10. **Machine load.** Another job on the same machine ran for about two minutes during
+    P's B09 rows. C and S had finished. No cell depends on timing; the
     affected timings are P's B09 recovery values.
 
 ## Errors made during development, all before the run
@@ -120,8 +120,8 @@ two ticket reads the SDK makes before a reply. The rule now counts only the dupl
 tool. The effects were right all along; the decision check was wrong.
 
 **Five reviews of the build by a second model.** Codex read the build against the
-protocol five times, the last two narrowed to the fixes. The first pass found thirteen blocking problems and six minor ones,
-none of which the one-repetition pass could show, because they only bite when something
+protocol five times, the last two narrowed to the fixes. The first pass found thirteen
+blocking problems and six minor ones, none of which the one-repetition pass could show, because they only bite when something
 goes wrong: B09's recovery time included a fourth cancellation (the new reply's) along with
 the three queued ones; B04's intervals ended before the commit, so two requests could look
 apart when they were not; a run with a missing record could still score as held; a
@@ -154,7 +154,7 @@ of the result.
 
 ## Reproduce
 
-See `reproduce.md`. The raw records are kept outside git; `observations.jsonl`,
+See `reproduce.md`. The raw records are kept outside git; `observations.jsonl.gz`,
 `summary.csv`, `versions.json` and `RESULTS.md` are committed.
 
 ## What the result can claim
