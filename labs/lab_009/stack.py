@@ -135,7 +135,8 @@ class Stack:
         return out
 
     def reset(self) -> None:
-        for svc in ("proxy", "release", "ticketing", "billing", "policy"):
+        # Ticketing first, so release never sees an old outbox row after its own reset.
+        for svc in ("ticketing", "billing", "policy", "release", "proxy"):
             if svc in self.procs:
                 self.admin(svc, "/_proxy/reset" if svc == "proxy" else "/admin/reset", {})
 
