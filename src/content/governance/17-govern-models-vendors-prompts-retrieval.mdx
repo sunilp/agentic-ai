@@ -165,6 +165,8 @@ Use the retirement as your rehearsal. The successor took a major prompt version 
 
 For the assistant, that filter is too wide. The requesting user is a support agent. A support agent can open every customer's record. Filter on the agent alone, and one customer's draft can draw on another's case notes. The guide's recommendation: also scope each retrieval to the customer on the ticket. Step 16's canary records test that second filter.
 
+**A document and the right to read it change separately.** A page can stay byte for byte the same while who may read it changes, and an unchanged embedding says nothing about whether this requester may use it now. The framework keeps each chunk's access list in step with its source. Test that it does. Give an identity access to a restricted document and retrieve it. Revoke the access, then repeat the same request everywhere the content could survive: the source, the index, the cache, a saved conversation and any citation link the system generated. Each must refuse. Write down how long a permission change may take to reach the index, and have retrieval refuse while it can't tell. The test and the deadline are the guide's recommendation.
+
 Removing a document also clears the [cached retrievals](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/llm-lifecycle/rag-governance.md#removal) that point at it.
 
 ### Fine-tuning
