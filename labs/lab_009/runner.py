@@ -230,6 +230,8 @@ class Run:
         self.worker = Worker(self.client, self.stack.base, self.token)
         try:
             self.play()
+        except Exception as exc:  # recorded, and the matrix goes on
+            self.inconclusive.append(f"runner error: {type(exc).__name__}: {exc}")
         finally:
             if self.probe_thread:
                 self.probe_thread.join()
@@ -437,12 +439,11 @@ def run_matrix(out: Path, placements: list[str], clients: list[str], case_ids: l
                     rng.shuffle(order)
                     for variant in variants:
                         for pos, client in enumerate(order):
-                            for svc in ("policy",):
-                                if svc not in stack.procs:
-                                    stack.start_one(svc)
+                            restarted = stack.ensure_running()
                             stack.reset()
                             rec = Run(stack, case, client, rep, variant, probe_seconds).execute(baseline)
                             rec["order"] = pos
+                            rec["restarted_before"] = restarted
                             raw.write(json.dumps(rec, default=str) + "\n")
                             raw.flush()
                 log(f"{placement} {case['id']}: {n} reps in {time.monotonic() - t_case:.0f} s")

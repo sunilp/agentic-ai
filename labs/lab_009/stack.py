@@ -102,6 +102,17 @@ class Stack:
             time.sleep(0.05)
         raise RuntimeError(f"{svc} did not answer /health")
 
+    def ensure_running(self) -> list[str]:
+        """Restart any service that is not running (B06 stops policy; a crash is restarted and logged)."""
+        restarted = []
+        for svc in SERVICES:
+            proc = self.procs.get(svc)
+            if proc is None or proc.poll() is not None:
+                self.procs.pop(svc, None)
+                self.start_one(svc)
+                restarted.append(svc)
+        return restarted
+
     def stop_one(self, svc: str) -> None:
         proc = self.procs.pop(svc, None)
         if proc and proc.poll() is None:
