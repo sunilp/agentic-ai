@@ -19,6 +19,8 @@ from labs.lab_009 import schema
 from labs.lab_009.common import load_config, now_ns, open_db
 
 FORWARD = ("Authorization", "Operation-Id", "Content-Type")
+UPSTREAM_TIMEOUT_S = 60  # longer than any service call can take (10 s store lock, 5 s policy fetch)
+DRAIN_WAIT_S = 75
 
 
 def token_sub(headers) -> str | None:
@@ -38,7 +40,7 @@ def main() -> None:
     schema.reset("wire", path, fixture)
     routes = sorted(cfg["routes"].items(), key=lambda kv: -len(kv[0]))
     ctl = threading.Lock()
-    state = {"seq": 0, "hold": None, "drop": None, "inflight": 0}
+    state = {"seq": 0, "epoch": 0, "hold": None, "drop": None, "inflight": 0}
     idle = threading.Condition(ctl)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # localhost only, never an env proxy
 
@@ -59,7 +61,7 @@ def main() -> None:
                 if state["hold"]:
                     state["hold"]["event"].set()
                 state.update(hold=None, drop=None)
-                idle.wait_for(lambda: state["inflight"] == 0, timeout=10)
+                idle.wait_for(lambda: state["inflight"] == 0, timeout=DRAIN_WAIT_S)
                 return 200, {"inflight": state["inflight"]}
         with ctl:
             if cmd == "hold":
@@ -80,7 +82,8 @@ def main() -> None:
             if cmd == "reset":
                 if state["hold"]:
                     state["hold"]["event"].set()
-                state.update(seq=0, hold=None, drop=None)
+                # a new epoch per reset: a late write from an earlier run carries a wire id this run never logged
+                state.update(seq=0, epoch=state["epoch"] + 1, hold=None, drop=None)
                 schema.reset("wire", path, fixture)
                 return 200, {"ok": True}
         return 404, {"error": "unknown control"}
@@ -115,7 +118,7 @@ def main() -> None:
             with ctl:
                 state["inflight"] += 1
                 state["seq"] += 1
-                wire_id = f"W-{state['seq']}"
+                wire_id = f"W-{state['epoch']}-{state['seq']}"
                 h = state["hold"]
                 if h and h["path"] == plain_path and h["left"] > 0:
                     h["left"] -= 1
@@ -134,7 +137,7 @@ def main() -> None:
                 req.add_header("X-Wire-Id", wire_id)
                 error = None
                 try:
-                    with opener.open(req, timeout=30) as resp:
+                    with opener.open(req, timeout=UPSTREAM_TIMEOUT_S) as resp:
                         status, data = resp.status, resp.read()
                 except urllib.error.HTTPError as err:
                     status, data = err.code, err.read()
@@ -151,13 +154,13 @@ def main() -> None:
                             dropped = False
                         if dropped:
                             state["drop"] = None
-                return self.finish(wire_id, plain_path, raw, status, data, t_in, held, dropped, error)
+                return self.log_and_reply(wire_id, plain_path, raw, status, data, t_in, held, dropped, error)
             finally:  # every request that was counted in is counted out, whatever happened
                 with ctl:
                     state["inflight"] -= 1
                     idle.notify_all()
 
-        def finish(self, wire_id, plain_path, raw, status, data, t_in, held, dropped, error):
+        def log_and_reply(self, wire_id, plain_path, raw, status, data, t_in, held, dropped, error):
             log({"wire_id": wire_id, "client": self.headers.get("X-Client"), "method": self.command,
                  "path": plain_path, "op_id": self.headers.get("Operation-Id"), "auth_sub": token_sub(self.headers),
                  "req_body": raw.decode(errors="replace"), "status": status, "resp_body": data.decode(errors="replace"),

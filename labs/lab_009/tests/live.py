@@ -19,7 +19,11 @@ def stack(placement: str, only: tuple[str, ...] = SERVICES) -> Stack:
         tmp = tempfile.TemporaryDirectory()
         _tmp.append(tmp)
         s = Stack(placement, tmp.name)
-        s.start(only=only)
+        try:
+            s.start(only=only)
+        except Exception:
+            s.stop()  # never leave a half-started stack running
+            raise
         _stacks[key] = s
     s = _stacks[key]
     for svc in only:  # a test may have stopped one (B06)

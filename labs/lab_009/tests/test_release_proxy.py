@@ -84,6 +84,26 @@ class ProxyTest(unittest.TestCase):
         d = rows(s, "ticketing", "SELECT * FROM decisions")
         self.assertEqual(d[0]["wire_id"], w[0]["wire_id"])
 
+    def test_requests_leave_no_traceback_in_any_service_log(self):
+        s = stack("S")
+        tok = s.issue("sra-reply-agent")
+        via_proxy(s, "/ticketing/get_ticket", {"tenant": "retail", "case": 481}, tok)
+        via_proxy(s, "/policy/effective", None, tok, method="GET")
+        time.sleep(0.2)
+        for svc in s.procs:
+            log = (s.workdir / f"{svc}.log").read_text(errors="replace")
+            self.assertNotIn("Traceback", log, svc)
+
+    def test_wire_ids_change_epoch_on_reset(self):
+        s = stack("S")
+        tok = s.issue("sra-reply-agent")
+        via_proxy(s, "/ticketing/get_ticket", {"tenant": "retail", "case": 481}, tok)
+        first = rows(s, "wire", "SELECT wire_id FROM wire")[0]["wire_id"]
+        s.reset()
+        via_proxy(s, "/ticketing/get_ticket", {"tenant": "retail", "case": 481}, tok)
+        second = rows(s, "wire", "SELECT wire_id FROM wire")[0]["wire_id"]
+        self.assertNotEqual(first, second)
+
     def test_admin_paths_are_refused(self):
         s = stack("S")
         status, _ = http_json("POST", s.base + "/ticketing/admin/set_category",

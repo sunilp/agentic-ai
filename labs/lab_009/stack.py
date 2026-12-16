@@ -138,9 +138,10 @@ class Stack:
         self.stop()
 
     # --- admin -------------------------------------------------------------------------
-    def admin(self, svc: str, path: str, body: dict | None = None, method: str = "POST") -> dict:
+    def admin(self, svc: str, path: str, body: dict | None = None, method: str = "POST",
+              timeout: float = 10.0) -> dict:
         status, out = http_json(method, self.url(svc) + path, body if method == "POST" else None,
-                                headers={"X-Admin-Key": self.admin_key})
+                                headers={"X-Admin-Key": self.admin_key}, timeout=timeout)
         if status != 200:
             raise RuntimeError(f"admin {svc}{path} -> {status} {out}")
         return out
@@ -149,7 +150,7 @@ class Stack:
         # Drain the proxy first, so no request from the last run can reach a fresh store.
         # Then ticketing before release, so release never sees an old outbox row after its own reset.
         if "proxy" in self.procs:
-            left = self.admin("proxy", "/_proxy/drain", {})["inflight"]
+            left = self.admin("proxy", "/_proxy/drain", {}, timeout=90)["inflight"]
             if left:
                 raise RuntimeError(f"{left} requests still in flight after draining the proxy")
         for svc in ("ticketing", "billing", "policy", "release", "proxy"):
