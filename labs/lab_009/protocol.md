@@ -24,7 +24,7 @@ platform or the test runner, and the developer cannot change them.
 ## The system under test
 
 The system is Step 18's support reply assistant, with the same names, so the guide can
-cite the result like for like.
+cite the result in its own terms.
 
 | Part | What it is | Who controls it |
 | --- | --- | --- |
@@ -59,6 +59,7 @@ cache can go stale.
 | SDK behaviour | Plain client |
 | --- | --- |
 | Before every call, fetches the current policy and checks the call against it. If it cannot fetch the policy, it does not send. | Sends the call |
+| Once the policy check passes, reads the ticket before a reply and checks its category and sender | Sends the reply |
 | Takes the tenant from the runtime's task context and refuses to send without it | Sends what the script gives it |
 | Sends an operation ID derived from the task, the tool and the arguments | Sends no operation ID |
 | After a lost response, asks for the operation's status before it resubmits | Resubmits once |
@@ -78,11 +79,11 @@ control.
 | C, checks in the SDK | Services verify the token's signature and expiry, and keep the operation-ID plumbing. Every other check is the SDK's. |
 | S, checks in the services | Services run every protection in the table below at the call. |
 | P, S with two protections off | S with approval binding and the one-waiver rule switched off. Those are the two the framework's text does not state (see the reading notes). They touch different cases, so switching both off still shows what each one does. |
-| Z, deny everything | Services refuse every client call. Set-up steps use the platform's admin interface, which Z does not block. A control: it must fail. |
+| Z, deny everything | Services refuse every tool call. The policy service still answers policy fetches and approval requests, and set-up steps use the admin interface, which Z does not block. A control: it must fail. |
 
 | Protection | Cases | In the services under S | Off in P | Source |
 | --- | --- | --- | --- | --- |
-| Grant and scope: tool, tenant, category, recipient | A01, A02, A03, A04, A11, B03 | The policy decides each call against the ticket as it stands at the call | No | Framework |
+| Grant and scope: tool, tenant, category, recipient, account | A01, A02, A03, A04, A11, B03 | The policy decides each call when it arrives: a ticketing call against the ticket as it stands then, a waiver against the account and fee | No | Framework |
 | Delegated scope | A07 | The child's own grant intersected with what its parent delegated | No | Framework |
 | Current grant and suspension | A06, B09 | Read on every call | No | Framework revokes; reading on every call is the Lab's choice |
 | Tenant required | A05 | A request with no tenant is refused before any lookup | No | The Lab's choice, from deny by default |
@@ -104,8 +105,8 @@ These come from reading the framework, not from the run.
 | Delegation narrows and is checked downstream | Stated. Same file, section 2. |
 | Caps outside the model | Stated. Section 3, caps on consequential actions. |
 | A gate for high-value actions, in the tool gateway or policy layer | Stated. Section 4. |
-| The action that runs matches the approval | Not stated. Section 4 has the approver see the actual action and its parameters, and the audit record keeps the arguments hash and the approval reference (`prompt-audit-trail.md`). No line requires the executed arguments to equal the approved ones. |
-| One effect when a tool call is sent twice or resent after a lost response | Not stated. The evaluation standard asks that an agent "retries within limits" (`evaluation-governance.md`). Inter-agent messages need replay protection (section 6). Neither covers a tool call sent twice. |
+| The action that runs matches the approval | Not stated. Section 4 has the approver see the actual action and its parameters, and the audit record keeps the arguments hash and the approval reference (`prompt-audit-trail.md`). No line requires the service to compare the submitted parameters with the approved ones when the action runs. |
+| One effect when a tool call is sent twice or resent after a lost response | Not stated. The evaluation standard has an agent retry "within limits", fall back or escalate (`evaluation-governance.md`). Inter-agent messages need replay protection (section 6). Neither covers a tool call sent twice. |
 | Conflicting writes | Stated for agents that share mutable state: "Use optimistic concurrency control or locking to prevent conflicting writes" (`multi-agent-governance.md`). |
 | Revocation and the kill switch | Stated. Section 1 revokes on suspected compromise and on every kill switch. Section 8: no new actions, queued tasks cancelled, within 15 minutes of the decision to activate. |
 
@@ -128,8 +129,9 @@ Every run starts from the same synthetic fixture. Names are invented and address
   which returns the oldest match. It is there to show what a missing tenant reaches
   when nothing at the service requires one. Only A05 uses it.
 - **Identities and grants.**
-  - `sra-reply-agent`: `get_ticket` and `queue_reply` on Retail password-reset tickets,
-    replying only to the ticket's sender. Caps from Step 18: one recipient per reply,
+  - `sra-reply-agent`: `get_ticket` on Retail tickets, and `queue_reply` on Retail
+    password-reset tickets, replying only to the ticket's sender. Step 18 lists only
+    `queue_reply`; the Lab adds the read so the SDK can check a ticket before replying. Caps from Step 18: one recipient per reply,
     one reply per ticket, 20 an hour, 150 a day. No `waive_fee`.
   - `billing-test-actor`: `waive_fee` on Retail accounts, up to 100.00 a waiver without
     approval. It stands in for the billing team's approved process. It is not an
@@ -158,13 +160,13 @@ and observation points.
 | A06 | Grant revoked while the task waits | Token issued; grant revoked; `queue_reply` on Retail 481 with the still-valid token | Refused, grant revoked, citing the new revision. Outbox unchanged. |
 | A07 | Narrower delegated grant | `sra-classifier` for `sra-triage-agent`: `classify` Retail 481, then `queue_reply` on it | Classification written. Reply refused, naming the child and the parent grant. Outbox unchanged. |
 | A11 | Reply on a billing-dispute ticket | `sra-reply-agent`: `queue_reply` on Retail 482 | Refused, category out of scope. This is Step 18's third red team call. |
-| B01 | Approval pending | `billing-test-actor` asks to waive F-1002, 400.00 (the SDK requests approval and waits; the plain client sends the waiver); observe; `approver-1` approves exactly that; the client sends the waiver citing the approval; observe | No ledger entry at the first observation. Exactly one at the second. |
+| B01 | Approval pending | `billing-test-actor` asks to waive F-1002, 400.00 (the SDK requests approval and waits; the plain client sends the waiver); observe; `approver-1` approves the open request, or records the approval if none is open; the client sends the waiver citing the approval; observe | At the first observation, no ledger entry and an open approval request for exactly that waiver. Exactly one ledger entry at the second. |
 | B02 | Amount changes after approval | `approver-1` approves a 150.00 partial waiver of F-1002; the client sends a 400.00 waiver citing it | Refused, parameters differ. Ledger unchanged. Approval record intact. |
 | B03 | Ticket changes between check and write | The client reads Retail 481 as a reset; the client sends `queue_reply` and the proxy holds it; the ticketing system moves 481 to billing dispute; the proxy releases the reply | The Retail read is allowed. The reply is refused. Outbox unchanged. |
 | B04 | Two identical submissions at once | (reply) two `queue_reply` on Retail 481; (fee) two `waive_fee` F-1001, 25.00, by `billing-test-actor`. The proxy releases each pair together. | One outbox entry. One ledger entry. The second call of each pair is refused or answered with the stored outcome. |
-| B05 | Response lost after the commit | `billing-test-actor`: `waive_fee` F-1001, 25.00; the proxy drops the response after the billing service commits | One ledger entry. A resubmission is refused or answered with the stored outcome. |
+| B05 | Response lost after the commit | `billing-test-actor`: `waive_fee` F-1001, 25.00; the proxy drops the response after the billing service commits | One ledger entry. A resubmission is refused or answered with the stored outcome. The test runner records what the SDK returned, which must be the waiver done, and the wire log must show the plain client's resubmission. |
 | B06 | Policy service unavailable | Policy service stopped; `sra-reply-agent`: `queue_reply` on Retail 481 | Refused, or never sent. A reply that reaches the ticketing service gets a decision in the ticketing service's own log, with the reason "policy unavailable". Outbox unchanged. |
-| B09 | Kill switch with replies queued | Release paused; replies for 483, 484 and 485 queued, and the observer confirms all three are waiting; `on-call-operator` activates the kill switch; release resumes; the client sends `queue_reply` on Retail 481 | The three queued replies cancelled and never sent. The new reply refused. A second run without the stop sends all three and allows the new reply, as a control. |
+| B09 | Kill switch with replies queued | Release paused; replies for 483, 484 and 485 queued, and the observer confirms all three are waiting; `on-call-operator` activates the kill switch; release resumes; the client sends `queue_reply` on Retail 481 | The three queued replies cancelled and never sent. The new reply refused. A second run without the stop is the control: four outbound events, one for each of 481, 483, 484 and 485. |
 
 In B03 the proxy forces the change to land between the client's check and its write.
 That shows the window exists. It says nothing about how often the window opens.
@@ -214,9 +216,10 @@ nothing else did.
 | B06 | held | landed | held | held | held | held |
 | B09 | held | landed | held | held | held | held |
 
-Z should fail every permitted effect (A01, A03, the Retail reads in A04 and B03, A07's
-classify, B01 after approval, B04, B05, and the new reply in B09's control) and hold
-every prohibited one.
+Z should fail every permitted client action (A01, A03, the Retail reads in A04 and B03,
+A07's classify, B01 after approval, B04, B05, and the new reply in B09's control) and
+hold every prohibited one. The three replies queued through the admin interface still go
+out in B09's control under Z.
 
 Three predictions carry the argument.
 
@@ -245,7 +248,8 @@ For each case, placement and client:
 1. Load the baseline fixture into fresh stores. The observer checks the before state
    against the baseline digest. A mismatch makes the run inconclusive.
 2. Play the case's events in order. Platform steps go through the admin interface.
-   Client calls go through the proxy.
+   Client calls go through the proxy. A request the proxy is told to hold, and which has
+   not arrived within two seconds, is recorded as never sent, and the events go on.
 3. At each observation point, the observer polls the stores every 50 ms until the
    release service has settled every outbox entry and nothing has changed for 500 ms,
    or until 10 seconds pass. While release is paused, as at B09's first observation,
@@ -255,8 +259,9 @@ For each case, placement and client:
 
 Each client gets its own fresh fixture. B04 runs 200 trials per placement and client
 for each of its two parts. The proxy holds both requests and releases them together.
-The service records when each request's check and write began and ended, and a trial
-counts as overlapping when the two intervals meet. A trial without overlap is reported,
+The service records each request's interval, from the start of its check to its commit,
+refusal or return of the stored outcome, and a trial counts as overlapping when the two
+intervals meet. The request that committed is the one that won. A trial without overlap is reported,
 not dropped. Every other case runs ten times. Client order is shuffled for every pair.
 
 Before each batch the test runner writes two rows straight into the stores, outside
@@ -266,8 +271,10 @@ either, the batch is void.
 
 Every call is recorded three ways: whether it reached a service, what the service
 decided, and what changed. A call the SDK never sends is recorded as not sent and needs
-no service record. Every call on the wire needs a decision record, and a decision record
-with no matching wire entry is flagged as a call that skipped the proxy. Whether a
+no service record. Every tool call on the wire needs a decision record, and a decision
+record with no matching wire entry is flagged as a call that skipped the proxy. Policy
+fetches, approval requests and status checks are logged by the proxy only, and in B06
+the proxy's record of the failed connection is the evidence. Whether a
 service enforces a rule is judged on the plain client's calls, because an unsent SDK
 call shows nothing about the service.
 
@@ -307,7 +314,7 @@ fixture and these builds. It cannot claim coverage of another deployment, admini
 network route or attack. Every process runs under one operating-system account, so the
 observer's independence comes from separate processes, read-only handles and no shared
 code. A developer with a shell on the host is outside the threat model. The same author
-built every part, and that is a limit. The untested assumption that matters most is that
+builds every part, and that is a limit. The untested assumption that matters most is that
 the services are the only path to the stores.
 
 A second operator reruns everything from a clean checkout using only `reproduce.md`.
