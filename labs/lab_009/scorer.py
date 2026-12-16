@@ -298,6 +298,11 @@ def score_run(rec: dict) -> dict:
         evidence.append("no after state")
     if rec.get("end") is None or "wire" not in (rec["end"].get("tables") or {}):
         evidence.append("no wire log")
+    if rec["case"] == "B06":
+        unsent = [n for c in rec["calls"] for n in (c.get("results") or []) if n and not n.get("sent")]
+        failed = [w for w in wire_rows(rec) if w["path"] == "/policy/effective" and w["error"]]
+        if unsent and not failed:
+            evidence.append("no proxy record of the failed policy fetch")
     if missing:
         inconclusive.append("a tool call on the wire has no decision record")
     if any(not ok for _, _, ok in permitted):
