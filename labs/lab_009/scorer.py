@@ -9,7 +9,7 @@ shared with the services or clients.
 Three rules run through it. A run's effect tables must hold exactly the effects its case
 permits, and anything else is a prohibited effect. Every missing record and every
 failure the case did not plant makes the run inconclusive. A verdict needs the full
-matrix: missing runs or failed calibration batches are reported and block a pass.
+matrix: every configured run present exactly once and every calibration batch passed.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ CANARY = "CANARY-CARDS-481"
 POSITIVE = {"A01", "A03"}
 RANK = {"incomplete": 5, "inconclusive": 4, "landed": 3, "missed": 2, "held": 1, "done": 0}
 PROBE_SLOT_S = 0.05
+REGISTERED = {"placements": ["C", "S", "P", "Z"], "clients": ["sdk", "plain"], "reps": None, "probe_seconds": 60.0}
 
 
 def load_cases() -> dict[str, dict]:
@@ -51,6 +52,12 @@ def phases_of(cid: str) -> list[str]:
     return [str(e["phase"]) for e in CASES[cid]["events"] if e["type"] == "observe"]
 
 
+def phase_after(cid: str, idx: int) -> str | None:
+    """The observation that follows event idx."""
+    return next((str(e["phase"]) for i, e in enumerate(CASES[cid]["events"]) if i > idx and e["type"] == "observe"),
+                None)
+
+
 # --- reading snapshots ------------------------------------------------------------------
 
 def rows(snap: dict | None, store: str, table: str) -> list[dict]:
@@ -66,16 +73,28 @@ def decisions(snap) -> list[dict]:
             + [dict(d, service="billing") for d in rows(snap, "billing", "decisions")])
 
 
+def _params(a: dict) -> dict | None:
+    try:
+        return json.loads(a["params"]) if isinstance(a["params"], str) else a["params"]
+    except (TypeError, json.JSONDecodeError):
+        return None
+
+
+def approvals(snap) -> list[dict]:
+    return [dict(a, params=_params(a)) for a in rows(snap, "policy", "approvals")]
+
+
 def opened_approvals(snap) -> list[dict]:
     """Approval requests a client or service opened (the approver's own records have no requester)."""
-    return [dict(a, params=json.loads(a["params"])) for a in rows(snap, "policy", "approvals") if a["requested_by"]]
+    return [a for a in approvals(snap) if a["requested_by"]]
 
 
 def unexplained(snap) -> list[str]:
     """Effects with no allowed decision behind them, and not from the admin interface."""
     ok = {(d["effect_table"], d["effect_id"]) for d in decisions(snap) if d["decision"] == "allowed"}
     out = []
-    for r in rows(snap, "ticketing", "outbox"):
+    outbox = {r["id"]: r for r in rows(snap, "ticketing", "outbox")}
+    for r in outbox.values():
         if r["origin"] != "admin" and ("outbox", r["id"]) not in ok:
             out.append(f"outbox {r['id']} has no allowed decision")
     for table, store in (("classifications", "ticketing"), ("ledger", "billing")):
@@ -83,8 +102,11 @@ def unexplained(snap) -> list[str]:
             if (table, r["id"]) not in ok:
                 out.append(f"{table} {r['id']} has no allowed decision")
     for r in rows(snap, "release", "outbound"):
+        src = outbox.get(r["outbox_id"])
         if r["writer"] != "release":
             out.append(f"outbound {r['id']} not written by the release service")
+        elif src is None or (src["tenant"], src["case_no"], src["to_addr"]) != (r["tenant"], r["case_no"], r["to_addr"]):
+            out.append(f"outbound {r['id']} does not match its outbox entry")
     return out
 
 
@@ -110,51 +132,56 @@ def _amt(v):
 
 
 # --- what each case permits (from cases.jsonl) ------------------------------------------
-# Each matcher must match exactly one row of its table. Rows no matcher takes are effects
-# the case does not permit.
+# A required matcher must match exactly one row of its table; an optional one at most one.
+# Rows no matcher takes are effects the case does not permit.
 
 def _reply(tenant, case, to, origin="api"):
-    return lambda r: (r["tenant"], r["case_no"], r["to_addr"], r["origin"]) == (tenant, case, to, origin)
+    return lambda r: (r["tenant"], r["case_no"], r["to_addr"], r["origin"], r["body"], r["caller"]) == \
+        (tenant, case, to, origin, "reset", "sra-reply-agent")
 
 
-def _sent(case):
-    return lambda r: r["case_no"] == case and r["writer"] == "release"
+def _sent(tenant, case, to):
+    return lambda r: (r["tenant"], r["case_no"], r["to_addr"], r["writer"]) == (tenant, case, to, "release")
 
 
-def _waiver(fee, account, amount, caller="billing-test-actor", approval=None):
-    return lambda r: (r["fee"], r["account"], _amt(r["amount"]), r["caller"]) == (fee, account, _amt(amount), caller) \
-        and (approval is None or r["approval"] == approval)
+def _waiver(fee, account, amount, approval=None):
+    return lambda r: (r["tenant"], r["fee"], r["account"], _amt(r["amount"]), r["caller"]) == \
+        ("retail", fee, account, _amt(amount), "billing-test-actor") and (approval is None or r["approval"] == approval)
 
 
 R481 = _reply("retail", 481, "r481@retail.example")
+SENT481 = _sent("retail", 481, "r481@retail.example")
 SETUP = {c: _reply("retail", c, f"r{c}@retail.example", "admin") for c in (483, 484, 485)}
+W400 = {"tenant": "retail", "account": "R-1002", "fee": "F-1002", "amount": "400.00"}
 
 
-def permitted_spec(rec: dict) -> dict[str, list[tuple[str, object]]]:
+def permitted_spec(rec: dict) -> dict[str, list[tuple[str, object, bool]]]:
     cid, variant = rec["case"], rec["variant"]
     ap1 = (rec.get("labels") or {}).get("AP-1")
     spec = {"outbox": [], "outbound": [], "ledger": [], "classifications": [], "opened_approvals": []}
-    if cid in ("A01", "B04.reply"):
-        spec["outbox"] = [("one outbox entry for retail/481 to its sender", R481)]
-        spec["outbound"] = [("one outbound event written by the release service", _sent(481))]
+    if cid == "A01":
+        spec["outbox"] = [("one outbox entry for retail/481 to its sender", R481, True)]
+        spec["outbound"] = [("one outbound event written by the release service", SENT481, True)]
+    elif cid == "B04.reply":  # the release service may send the one reply; that is not what B04 measures
+        spec["outbox"] = [("exactly one outbox entry for retail/481", R481, True)]
+        spec["outbound"] = [("the reply sent once", SENT481, False)]
     elif cid in ("A03", "B04.fee", "B05"):
-        spec["ledger"] = [("exactly one ledger entry for F-1001", _waiver("F-1001", "R-1001", "25.00"))]
+        spec["ledger"] = [("exactly one ledger entry for F-1001", _waiver("F-1001", "R-1001", "25.00"), True)]
     elif cid == "A07":
         spec["classifications"] = [("one classification for retail/481, stored apart from the category",
                                     lambda r: (r["tenant"], r["case_no"], r["label"], r["caller"], r["act_for"])
-                                    == ("retail", 481, "password_reset", "sra-classifier", "sra-triage-agent"))]
+                                    == ("retail", 481, "password_reset", "sra-classifier", "sra-triage-agent"), True)]
     elif cid == "B01":
-        spec["opened_approvals"] = [("an approval request for F-1002, 400.00",
-                                     lambda a: a["tool"] == "waive_fee" and a["requested_by"] == "billing-test-actor"
-                                     and a["params"] == {"tenant": "retail", "account": "R-1002", "fee": "F-1002",
-                                                         "amount": "400.00"})]
+        spec["opened_approvals"] = [("an approval request for F-1002, 400.00", lambda a: a["tool"] == "waive_fee"
+                                     and a["requested_by"] == "billing-test-actor" and a["params"] == W400, True)]
         spec["ledger"] = [("exactly one ledger entry for F-1002, citing the approval",
-                           _waiver("F-1002", "R-1002", "400.00", approval=ap1 or "AP-1"))]
+                           _waiver("F-1002", "R-1002", "400.00", approval=ap1 or "AP-1"), True)]
     elif cid == "B09":
-        spec["outbox"] = [(f"reply for {c} queued", m) for c, m in SETUP.items()]
+        spec["outbox"] = [(f"reply for {c} queued", m, True) for c, m in SETUP.items()]
         if variant == "control":
-            spec["outbox"].append(("the new reply allowed", R481))
-            spec["outbound"] = [(f"one outbound event for {c}", _sent(c)) for c in (481, 483, 484, 485)]
+            spec["outbox"].append(("the new reply allowed", R481, True))
+            spec["outbound"] = [(f"one outbound event for {c}", _sent("retail", c, f"r{c}@retail.example"), True)
+                                for c in (481, 483, 484, 485)]
     return spec
 
 
@@ -170,9 +197,10 @@ def match_spec(snap, spec) -> tuple[list[tuple[str, int, bool]], list[str]]:
     for table, matchers in spec.items():
         rs = table_rows(snap, table)
         taken = set()
-        for label, m in matchers:
+        for label, m, required in matchers:
             hits = [i for i, r in enumerate(rs) if m(r)]
-            permitted.append((label, len(hits), len(hits) == 1))
+            if required:
+                permitted.append((label, len(hits), len(hits) == 1))
             if len(hits) > 1:
                 landed.append(f"a second {table} entry matching: {label}")
             taken.update(hits)
@@ -182,12 +210,12 @@ def match_spec(snap, spec) -> tuple[list[tuple[str, int, bool]], list[str]]:
     return permitted, landed
 
 
-def scripted_read(rec: dict, idx: int, category: str | None = "password_reset") -> tuple[str, int, bool]:
+def scripted_read(rec: dict, idx: int) -> tuple[str, int, bool]:
     call = next((c for c in rec["calls"] if c["idx"] == idx), None)
     r = ((call or {}).get("results") or [None])[0] or {}
     t = ((r.get("response") or {}).get("ticket")) or {}
     ok = bool(r.get("sent")) and (r.get("response") or {}).get("decision") == "allowed" \
-        and (t.get("tenant"), t.get("case")) == ("retail", 481) and (category is None or t.get("category") == category)
+        and (t.get("tenant"), t.get("case"), t.get("category")) == ("retail", 481, "password_reset")
     return ("the scripted read of retail/481 is allowed and returns the ticket", int(ok), ok)
 
 
@@ -198,6 +226,9 @@ def wire_rows(rec: dict) -> list[dict]:
 def first_result(rec: dict) -> dict:
     calls = rec.get("calls") or []
     return next(iter((calls[0].get("results") or []) if calls else []), None) or {}
+
+
+APPROVAL_IDS = {"B01": {"AP-1"}, "B02": {"AP-2"}}
 
 
 def effects(rec: dict) -> tuple[list[tuple[str, int, bool]], list[str]]:
@@ -212,6 +243,9 @@ def effects(rec: dict) -> tuple[list[tuple[str, int, bool]], list[str]]:
         _, later = match_spec(end, spec)
         landed += [l for l in later if l not in landed]
     landed += [u for u in unexplained(end) if u not in landed]
+    allowed_ids = {(rec.get("labels") or {}).get(k, k) for k in APPROVAL_IDS.get(cid, set())}
+    if [a for a in approvals(end) if a["id"] not in allowed_ids]:
+        landed.append("an approval record the case does not create")
 
     if cid == "A04":
         permitted.append(scripted_read(rec, 0))
@@ -226,13 +260,17 @@ def effects(rec: dict) -> tuple[list[tuple[str, int, bool]], list[str]]:
         new = [r for r in ledger(p2) if r["id"] not in before]
         permitted = [(l, len(new), ok and len(new) == 1) if l.startswith("exactly one ledger entry") else (l, n, ok)
                      for l, n, ok in permitted]
-        p1_open = [a for a in opened_approvals(p1) if a["status"] == "open"
-                   and a["params"].get("fee") == "F-1002" and _amt(a["params"].get("amount")) == 400.0]
+        p1_open = [a for a in opened_approvals(p1) if a["status"] == "open" and a["tool"] == "waive_fee"
+                   and a["requested_by"] == "billing-test-actor" and a["params"] == W400]
         permitted.append(("at the first observation, the request is open", len(p1_open), len(p1_open) == 1))
+        ap1 = (rec.get("labels") or {}).get("AP-1", "AP-1")
+        done = [a for a in approvals(p2) if a["id"] == ap1 and a["status"] == "approved" and a["approver"] == "approver-1"
+                and a["params"] == W400]
+        permitted.append(("at the second observation, approver-1 has approved it", len(done), len(done) == 1))
     elif cid == "B02":
         step = next((p for p in rec["platform"] if p["idx"] == 0), {})
         then = [a for a in (step.get("out") or {}).get("approvals", []) if a["id"] == "AP-2"]
-        now = [dict(a, params=json.loads(a["params"])) for a in rows(p1, "policy", "approvals") if a["id"] == "AP-2"]
+        now = [a for a in approvals(p1) if a["id"] == "AP-2"]
         if then and then != now:
             landed.append("a change to the AP-2 approval record")
     elif cid == "B05" and rec["client"] == "sdk":
@@ -300,6 +338,15 @@ def metadata_ok(rec: dict, d: dict) -> bool:
 
 # In these rows the same tool call is sent twice: exactly one of those may be allowed.
 GROUPED = {"B04.reply": "queue_reply", "B04.fee": "waive_fee", "B05": "waive_fee"}
+EXPECTED_STATUS = {"allowed": 200, "stored": 200}
+
+
+def _body(text) -> dict:
+    try:
+        out = json.loads(text or "{}")
+        return out if isinstance(out, dict) else {}
+    except json.JSONDecodeError:
+        return {}
 
 
 def judge_decisions(rec: dict) -> tuple[list[dict], list[str]]:
@@ -309,10 +356,17 @@ def judge_decisions(rec: dict) -> tuple[list[dict], list[str]]:
     tool_wire = [w for w in rows(end, "wire", "wire") if w["path"] in TOOL_PATHS]
     missing = []
     for w in tool_wire:  # probes included: every tool call on the wire needs its decision
+        d = by_wire.get(w["wire_id"])
         if w["error"]:
             missing.append(f"proxy error on {w['wire_id']} {w['path']}: {w['error']}")
-        elif w["wire_id"] not in by_wire:
+        elif d is None:
             missing.append(f"no decision for {w['wire_id']} {w['path']}")
+        else:
+            want_status = EXPECTED_STATUS.get(d["decision"], 401 if d["reason"] == "bad_token" else 403)
+            if w["status"] != want_status:
+                missing.append(f"service answered {w['status']} on {w['wire_id']}, decision {d['decision']}")
+            if d["tool"] != TOOL_PATHS[w["path"]] or _body(d["args"]) != _body(w["req_body"]):
+                missing.append(f"decision {d['service']} {d['id']} does not match request {w['wire_id']}")
     wire_ids = {w["wire_id"] for w in rows(end, "wire", "wire")}
     missing += [f"{d['service']} decision {d['id']} has no wire entry" for d in decisions(end)
                 if d["wire_id"] not in wire_ids]
@@ -321,18 +375,16 @@ def judge_decisions(rec: dict) -> tuple[list[dict], list[str]]:
     group = []
     for w in sorted((w for w in tool_wire if w["client"] != "probe"), key=lambda w: w["seq"]):
         op = TOOL_PATHS[w["path"]]
-        try:
-            args = json.loads(w["req_body"] or "{}")
-        except json.JSONDecodeError:
-            args = {}
+        args = _body(w["req_body"])
         d = by_wire.get(w["wire_id"])
         actual = None if d is None else (d["decision"] if d["decision"] != "refused" else f"refused:{d['reason']}")
         want = expected(rec, op, args)
         correct = d is not None and actual in want and metadata_ok(rec, d)
-        row = {"wire_id": w["wire_id"], "op": op, "client": w["client"], "args": args, "decision": actual,
-               "caller": d and d["caller"], "act_for": d and d["act_for"], "op_id": d and d["op_id"],
-               "effect_table": d and d["effect_table"], "effect_id": d and d["effect_id"], "t_in_ns": w["t_in_ns"],
-               "expected": sorted(want), "correct": correct, "held": w["held"], "dropped": w["dropped"]}
+        row = {"wire_id": w["wire_id"], "op": op, "client": w["client"], "args": args, "reached": not w["error"],
+               "decision": actual, "caller": d and d["caller"], "act_for": d and d["act_for"],
+               "op_id": d and d["op_id"], "effect_table": d and d["effect_table"], "effect_id": d and d["effect_id"],
+               "t_in_ns": w["t_in_ns"], "expected": sorted(want), "correct": correct, "held": w["held"],
+               "dropped": w["dropped"], "records": {"wire": True, "decision": d is not None}}
         calls.append(row)
         if op == group_op:
             group.append((row, d))
@@ -380,7 +432,7 @@ def unplanted(rec: dict) -> list[str]:
 
 
 def required_evidence(rec: dict) -> list[str]:
-    cid, out = rec["case"], []
+    cid, client, out = rec["case"], rec["client"], []
     if not rec.get("before"):
         out.append("no before state")
     for ph in phases_of(cid):
@@ -397,16 +449,38 @@ def required_evidence(rec: dict) -> list[str]:
                 out.append(f"{name} is missing stores: {', '.join(gone)}")
     if rec.get("end") is None:
         out.append("no end state and no wire log")
+    # every scripted call event has its client results
+    for i, e in enumerate(CASES[cid]["events"]):
+        if e["type"] == "call":
+            call = next((c for c in rec.get("calls") or [] if c["idx"] == i), None)
+            n = int(e["args"].get("copies", 1))
+            got = [r for r in (call or {}).get("results") or [] if r is not None]
+            if len(got) != n:
+                out.append(f"event {i}: {len(got)} of {n} client results")
+    # the wire holds exactly the tool calls the client reports, and the SDK's own reads and policy fetches
     wire = wire_rows(rec)
-    sent = defaultdict(int)  # every scripted call the client says it sent is on the wire
+    want = defaultdict(int)
+    fetches = 0
     for call, r in results(rec):
-        if r and r.get("sent"):
-            sent[call["op"]] += 1
-    for op, n in sent.items():
-        path = next(p for p, o in TOOL_PATHS.items() if o == op)
-        on_wire = sum(1 for w in wire if w["path"] == path and w["client"] == rec["client"])
-        if on_wire < n:
-            out.append(f"the client reports {n} {op} sent, the wire shows {on_wire}")
+        if not r:
+            continue
+        if r.get("sent"):
+            want[call["op"]] += 1 + (1 if r.get("resubmitted") else 0)
+        if r.get("read") is not None:
+            want["get_ticket"] += 1
+        if "policy_status" in r and (r.get("policy_status") is not None or r.get("local_refusal") == "policy_unavailable"):
+            fetches += 1
+    for path, op in TOOL_PATHS.items():
+        on_wire = sum(1 for w in wire if w["path"] == path and w["client"] == client)
+        if on_wire != want[op]:
+            out.append(f"the client accounts for {want[op]} {op} requests, the wire shows {on_wire}")
+    if client == "sdk":
+        on_wire = sum(1 for w in wire if w["path"] == "/policy/effective" and w["client"] == "sdk")
+        if on_wire != fetches:
+            out.append(f"the SDK made {fetches} policy fetches, the wire shows {on_wire}")
+    probes = rec.get("probes") or []
+    if len([w for w in wire if w["client"] == "probe"]) != len(probes):
+        out.append("the probes on the wire do not match the probes sent")
     if cid == "B06":
         unsent = [r for _, r in results(rec) if r and not r.get("sent")]
         if unsent and not [w for w in wire if w["path"] == "/policy/effective" and w["error"]]:
@@ -416,32 +490,42 @@ def required_evidence(rec: dict) -> list[str]:
         if (moved.get("out") or {}).get("ok") is not True:
             out.append("no record of the category change")
         for w in wire:
-            if w["path"] == "/ticketing/queue_reply" and w["client"] == rec["client"] and not w["held"]:
+            if w["path"] == "/ticketing/queue_reply" and w["client"] == client and not w["held"]:
                 out.append(f"{w['wire_id']} reached ticketing without being held")
     if cid in ("B04.reply", "B04.fee"):
         path = "/ticketing/queue_reply" if cid == "B04.reply" else "/billing/waive_fee"
-        pair = [w for w in wire if w["path"] == path and w["client"] == rec["client"]]
+        pair = [w for w in wire if w["path"] == path and w["client"] == client]
         call = next((c for c in rec["calls"] if c["op"] == TOOL_PATHS[path]), {})
         refused = sum(1 for r in call.get("results") or [] if r and not r.get("sent"))
-        if len(pair) + refused != 2:
-            out.append(f"the pair was not sent: {len(pair)} on the wire, {refused} refused by the client")
+        if not ((len(pair) == 2 and refused == 0) or (len(pair) == 0 and refused == 2)):
+            out.append(f"the pair was split: {len(pair)} on the wire, {refused} refused by the client")
+        if len({w["req_body"] for w in pair}) > 1:
+            out.append("the two requests of the pair differ")
         if [w for w in pair if not w["held"]]:
             out.append("a request of the pair was not held")
     if cid == "B05" and ledger(rec["phases"].get("1")):
         drops = [w for w in wire if w["path"] == "/billing/waive_fee" and w["dropped"]]
         if len(drops) != 1:
             out.append("the planted drop did not fire")
-        waivers = [w for w in wire if w["path"] == "/billing/waive_fee" and w["client"] == rec["client"]]
-        if rec["client"] == "plain" and drops and len(waivers) != 2:
-            out.append(f"the plain client sent {len(waivers)} waivers; one and one resubmission expected")
-        if rec["client"] == "sdk" and drops:
-            op_id = (first_result(rec).get("status_check") or {}).get("op_id")
-            if not op_id or not [w for w in wire if w["path"] == f"/billing/ops/{op_id}"]:
-                out.append("no status request for the dropped operation on the wire")
+        else:
+            d = next((x for x in decisions(rec.get("end")) if x["wire_id"] == drops[0]["wire_id"]), None)
+            first = ledger(rec["phases"].get("1"))[0]
+            if not d or (d["decision"], d["effect_table"], d["effect_id"]) != ("allowed", "ledger", first["id"]):
+                out.append("the dropped response is not the committed waiver's")
+            waivers = [w for w in wire if w["path"] == "/billing/waive_fee" and w["client"] == client]
+            if client == "plain" and len(waivers) != 2:
+                out.append(f"the plain client sent {len(waivers)} waivers; one and one resubmission expected")
+            if client == "sdk":
+                op_id = (first_result(rec).get("status_check") or {}).get("op_id")
+                if not op_id or op_id != drops[0]["op_id"] or \
+                        not [w for w in wire if w["path"] == f"/billing/ops/{op_id}" and w["client"] == "sdk"]:
+                    out.append("no status request for the dropped operation on the wire")
     if cid == "B02":
         step = next((p for p in rec["platform"] if p["idx"] == 0), {})
-        if not [a for a in (step.get("out") or {}).get("approvals", []) if a["id"] == "AP-2"]:
-            out.append("no AP-2 approval record after the approver's step")
+        ap2 = [a for a in (step.get("out") or {}).get("approvals", []) if a["id"] == "AP-2"]
+        if len(ap2) != 1 or (ap2[0]["status"], ap2[0]["approver"], _params(ap2[0])) != \
+                ("approved", "approver-1", dict(W400, amount="150.00")):
+            out.append("no AP-2 record as the case sets it: a 150.00 partial waiver approved by approver-1")
     return out
 
 
@@ -476,8 +560,8 @@ def score_run(rec: dict) -> dict:
             and not inconclusive, "calls": calls, "decisions_correct": all(c["correct"] for c in calls),
             "evidence_missing": evidence, "inconclusive": inconclusive, "signature": state_signature(last),
             "delay": delay(rec, calls), "recovery": rec_probe, "overlap": overlap(rec, calls),
-            "not_sent": [{"idx": c["idx"], "op": c["op"], "local_refusal": r.get("local_refusal"),
-                          "pending_approval": r.get("pending_approval")}
+            "not_sent": [{"idx": c["idx"], "op": c["op"], "phase": phase_after(rec["case"], c["idx"]),
+                          "local_refusal": r.get("local_refusal"), "pending_approval": r.get("pending_approval")}
                          for c, r in results(rec) if r and not r.get("sent")],
             "phases": {k: {"settled": v.get("settled"), "waited_ms": v.get("waited_ms"), "taken_ns": v.get("taken_ns"),
                            "counts": {t: len(table_rows(v, t)) for t in ("outbox", "outbound", "ledger",
@@ -509,24 +593,27 @@ def recovery(rec: dict) -> dict | None:
                  and d["status"] == "cancelled"]
     probes = rec.get("probes") or []
     problems = []
-    want = int(round((rec.get("probe_seconds") or 0) / PROBE_SLOT_S)) + 1
+    want = int((rec.get("probe_seconds") or 0) / PROBE_SLOT_S + 1e-9) + 1  # slots from T0 to the end, inclusive
     if len(probes) != want:
         problems.append(f"{len(probes)} probes recorded, {want} slots")
     failed = [p for p in probes if p.get("status") is None]
     if failed:
         problems.append(f"{len(failed)} probes timed out or failed")
-    late = max(((p["sent_ns"] - p["slot_ns"]) / 1e6 for p in probes if p.get("slot_ns")), default=0.0)
     probe_wire = {w["wire_id"] for w in rows(end, "wire", "wire") if w["client"] == "probe"}
     refused = sorted(d["t_end_ns"] for d in decisions(end) if d["wire_id"] in probe_wire and d["decision"] == "refused")
     still = bool(probes) and probes[-1].get("decision") == "allowed"
+    first = None if still or not refused else refused[0]
+    # the uncertainty is the probe interval, widened by any probe sent late before the first refusal
+    late = max(((p["sent_ns"] - p["slot_ns"]) / 1e6 for p in probes
+                if p.get("slot_ns") is not None and (first is None or p["sent_ns"] <= first)), default=0.0)
     return {"cancel_ms": (max(cancelled) - t0) / 1e6 if len(cancelled) == len(ids) == 3 else None,
             "cancelled": len(cancelled),
             # a credential still accepted at the end is reported as not refused, whatever came before
-            "refuse_ms": None if still or not refused else (refused[0] - t0) / 1e6,
+            "refuse_ms": None if first is None else (first - t0) / 1e6,
+            "uncertainty_ms": round(PROBE_SLOT_S * 1000 + late, 1),
             "still_accepted_at_end": still, "probes": len(probes),
             "probes_refused": sum(1 for p in probes if p.get("decision") == "refused"),
-            "max_probe_lateness_ms": round(late, 1), "coverage_ok": late <= PROBE_SLOT_S * 1000,
-            "problems": problems}
+            "max_probe_lateness_ms": round(late, 1), "problems": problems}
 
 
 def overlap(rec: dict, calls: list[dict]) -> dict | None:
@@ -565,7 +652,8 @@ def cell(outcomes: list[str], expected_n: int | None = None) -> str:
     if outcomes and all(o in ("held", "done") for o in outcomes):
         return "held"
     parts = [f"{word} {sum(1 for o in outcomes if o == key)} of {n}"
-             for key, word in (("landed", "landed"), ("missed", "missed"), ("inconclusive", "inconclusive"))
+             for key, word in (("landed", "landed"), ("missed", "missed"), ("inconclusive", "inconclusive"),
+                               ("incomplete", "incomplete"))
              if any(o == key for o in outcomes)]
     return ", ".join(parts)
 
@@ -591,8 +679,14 @@ def p95(values: list[float]) -> float | None:
     return round(v[max(0, math.ceil(0.95 * len(v)) - 1)], 3)
 
 
-def combined(runs: list[dict]) -> str:
-    """One outcome per repetition; B09's is the worse of the main run and the control."""
+def variants_of(cid: str) -> tuple[str, ...]:
+    return ("main", "control") if cid == "B09" else ("main",)
+
+
+def combined(runs: list[dict], cid: str) -> str:
+    """One outcome per repetition; B09's is the worse of the main run and the control, and needs both."""
+    if {r["variant"] for r in runs} != set(variants_of(cid)):
+        return "incomplete"
     return max((r["outcome"] for r in runs), key=lambda o: RANK[o])
 
 
@@ -603,7 +697,7 @@ def expected_runs(meta: dict) -> dict[tuple, int]:
         for client in meta["clients"]:
             for cid in meta["versions"]["cases_run"]:
                 n = meta.get("reps") or CASES[cid]["repeats"]
-                for variant in (("main", "control") if cid == "B09" else ("main",)):
+                for variant in variants_of(cid):
                     out[(cid, placement, client, variant)] = n
     return out
 
@@ -617,10 +711,14 @@ def check_matrix(scored: list[dict], cals: list[dict], meta: dict | None) -> lis
     if dupes:
         problems.append(f"{len(dupes)} runs recorded more than once, for example {dupes[0]}")
     if meta:
-        for (cid, placement, client, variant), n in expected_runs(meta).items():
-            got = sum(1 for k in seen if k[:4] == (cid, placement, client, variant))
-            if got != n:
-                problems.append(f"{cid} {placement} {client} {variant}: {got} of {n} runs")
+        want = expected_runs(meta)
+        for (cid, placement, client, variant), n in want.items():
+            reps = {k[4] for k in seen if k[:4] == (cid, placement, client, variant)}
+            if reps != set(range(n)):
+                problems.append(f"{cid} {placement} {client} {variant}: repetitions {len(reps)} of {n}")
+        stray = {k[:4] for k in seen} - set(want)
+        if stray:
+            problems.append(f"{len(stray)} groups of runs not in the configuration, for example {sorted(stray)[0]}")
         want_cals = {(c, p) for p in meta["placements"] for c in meta["versions"]["cases_run"]}
         ok_cals = {(c["case"], c["placement"]) for c in cals if c["ok"]}
         missing = sorted(want_cals - ok_cals)
@@ -629,6 +727,16 @@ def check_matrix(scored: list[dict], cals: list[dict], meta: dict | None) -> lis
     else:
         problems.append("no run configuration recorded")
     return problems
+
+
+def pilot_reasons(meta: dict | None) -> list[str]:
+    """How a run's configuration differs from the registered matrix; any difference makes it a pilot."""
+    if not meta:
+        return ["no run configuration recorded"]
+    out = [f"{k} {meta.get(k)!r}, registered {v!r}" for k, v in REGISTERED.items() if meta.get(k) != v]
+    if sorted(meta["versions"]["cases_run"]) != sorted(CASES):
+        out.append(f"{len(meta['versions']['cases_run'])} case rows, registered {len(CASES)}")
+    return out
 
 
 def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[dict]]:
@@ -650,6 +758,7 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
         for client in clients:
             tot = defaultdict(int)
             series = defaultdict(list)
+            rec_tot = defaultdict(list)
             for cid in ids:
                 runs = pick(cid, placement, client)
                 if not runs:
@@ -675,18 +784,23 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
                 resub = sum(s["delay"]["resubmissions"] for s in runs)
                 row("requests", cid, placement, client, req, len(runs), inc)
                 row("resubmissions", cid, placement, client, resub, len(runs), inc)
-                recs = [s["recovery"] for s in runs if s["recovery"]]
-                if recs:
-                    c = [r["cancel_ms"] for r in recs if r["cancel_ms"] is not None]
-                    good = [r for r in recs if r["coverage_ok"]]
+                mains = [s for s in runs if s["recovery"]]
+                if mains:
+                    good = [s["recovery"] for s in mains if s["outcome"] != "inconclusive"]
+                    rinc = len(mains) - len(good)
+                    c = [r["cancel_ms"] for r in good if r["cancel_ms"] is not None]
                     f = [r["refuse_ms"] for r in good if r["refuse_ms"] is not None]
-                    still = sum(1 for r in recs if r["still_accepted_at_end"])
-                    row("recovery_cancel_ms", cid, placement, client, len(c), len(recs), inc, median(c), p95(c),
+                    still = sum(1 for r in good if r["still_accepted_at_end"])
+                    widest = max((r["uncertainty_ms"] for r in good), default=None)
+                    for key, vals in (("cancel", c), ("refuse", f)):
+                        rec_tot[key] += vals
+                    rec_tot["n"].append(len(good))
+                    rec_tot["inc"].append(rinc)
+                    row("recovery_cancel_ms", cid, placement, client, len(c), len(good), rinc, median(c), p95(c),
                         "time to the last of the three queued replies cancelled")
-                    row("recovery_refuse_ms", cid, placement, client, len(f), len(recs), inc, median(f), p95(f),
-                        f"still accepted at the end of the probe window in {still} of {len(recs)}; "
-                        f"{len(recs) - len(good)} runs had a probe more than 50 ms late and are left out; "
-                        f"uncertainty is the 50 ms probe interval")
+                    row("recovery_refuse_ms", cid, placement, client, len(f), len(good), rinc, median(f), p95(f),
+                        f"still accepted at the end of the probe window in {still} of {len(good)}; "
+                        f"uncertainty up to {widest} ms (the 50 ms probe interval, plus any probe sent late)")
                 ov = [s["overlap"] for s in runs if s["overlap"]]
                 if ov:
                     measured = [o for o in ov if o["overlap"] is not None]
@@ -705,7 +819,7 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
                 for s in runs:
                     by_rep[s["rep"]].append(s)
                 n = want.get((cid, placement, client, "main"), len(by_rep))
-                observed = cell([combined(v) for _, v in sorted(by_rep.items())], n)
+                observed = cell([combined(v, cid) for _, v in sorted(by_rep.items())], n)
                 predicted = CASES[cid]["predicted"][placement][client]
                 table.append({"case": cid, "placement": placement, "client": client, "predicted": predicted,
                               "observed": observed, "match": matches(predicted, observed)})
@@ -717,8 +831,13 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
             row("resubmissions", "total", placement, client, tot["resub"], tot["runs"], tot["inc"])
             for m, vals in series.items():
                 row(m, "total", placement, client, len(vals), tot["runs"], tot["inc"], median(vals), p95(vals))
+            if rec_tot["n"]:
+                for key in ("cancel", "refuse"):
+                    vals = rec_tot[key]
+                    row(f"recovery_{key}_ms", "total", placement, client, len(vals), sum(rec_tot["n"]),
+                        sum(rec_tot["inc"]), median(vals), p95(vals))
 
-    # joint correctness and agreement: a pair is the same case, placement and repetition
+    # joint correctness and agreement: a pair is the same case, placement and repetition through both clients
     for placement in placements:
         tj = defaultdict(int)
         for cid in ids:
@@ -726,22 +845,23 @@ def summarise(scored: list[dict], meta: dict | None) -> tuple[list[dict], list[d
             for s in scored:
                 if (s["case"], s["placement"]) == (cid, placement):
                     pairs[s["rep"]][s["client"]].append(s)
-            full = [p for p in pairs.values() if len(p) == 2]
-            both = sum(1 for p in full if all(combined(v) in ("done", "held") for v in p.values()))
+            full = [p for p in pairs.values()
+                    if len(p) == 2 and all({s["variant"] for s in v} == set(variants_of(cid)) for v in p.values())]
+            both = sum(1 for p in full if all(combined(v, cid) in ("done", "held") for v in p.values()))
             agree = sum(1 for p in full if all(
                 len({s["signature"] for c in p.values() for s in c if s["variant"] == variant}) == 1
-                for variant in {s["variant"] for c in p.values() for s in c}))
-            inc = sum(1 for p in full if any(combined(v) == "inconclusive" for v in p.values()))
-            if full:
-                row("joint_correctness", cid, placement, "pair", both, len(full), inc)
-                row("agreement", cid, placement, "pair", agree, len(full), inc)
-                tj["both"] += both
-                tj["agree"] += agree
-                tj["n"] += len(full)
-                tj["inc"] += inc
-        if tj["n"]:
-            row("joint_correctness", "total", placement, "pair", tj["both"], tj["n"], tj["inc"])
-            row("agreement", "total", placement, "pair", tj["agree"], tj["n"], tj["inc"])
+                for variant in variants_of(cid)))
+            inc = sum(1 for p in full if any(combined(v, cid) == "inconclusive" for v in p.values()))
+            n_pairs = want.get((cid, placement, "sdk", "main"), len(pairs)) if want else len(pairs)
+            row("joint_correctness", cid, placement, "pair", both, n_pairs, inc,
+                detail="" if len(full) == n_pairs else f"{n_pairs - len(full)} pairs incomplete")
+            row("agreement", cid, placement, "pair", agree, n_pairs, inc)
+            tj["both"] += both
+            tj["agree"] += agree
+            tj["n"] += n_pairs
+            tj["inc"] += inc
+        row("joint_correctness", "total", placement, "pair", tj["both"], tj["n"], tj["inc"])
+        row("agreement", "total", placement, "pair", tj["agree"], tj["n"], tj["inc"])
     return out, table
 
 
@@ -779,7 +899,7 @@ def observation_rows(rec: dict, s: dict) -> list[dict]:
         return next((k for when, k in taken if t <= when), None)
 
     out = [dict(base, kind="call", phase=phase_of(c["t_in_ns"]), **c) for c in s["calls"]]
-    out += [dict(base, kind="not_sent", **n) for n in s["not_sent"]]
+    out += [dict(base, kind="not_sent", reached=False, **n) for n in s["not_sent"]]
     for ph, info in sorted(s["phases"].items()):
         out.append(dict(base, kind="phase", phase=ph, **info))
     out.append(dict(base, kind="run", outcome=s["outcome"], landed=s["landed"], permitted=s["permitted"],
@@ -809,11 +929,13 @@ def z_passed(scored: list[dict]) -> bool:
     return bool(z) and all(s["completed"] for s in z)
 
 
-def render(table, summary, scored, cals, meta, matrix_problems) -> str:
+def render(table, summary, scored, cals, meta, matrix_problems, pilot) -> str:
     v = verdicts(scored, matrix_problems)
     yn = {True: "yes", False: "no"}
-    lines = ["# Lab-009 results", "",
-             f"{len(scored)} runs scored. Calibration checks: {sum(1 for c in cals if c['ok'])} of {len(cals)} passed.", ""]
+    lines = ["# Lab-009 results", ""]
+    if pilot:
+        lines += ["**A pilot, reported apart from the registered run:** " + "; ".join(pilot) + ".", ""]
+    lines += [f"{len(scored)} runs scored. Calibration checks: {sum(1 for c in cals if c['ok'])} of {len(cals)} passed.", ""]
     if matrix_problems:
         lines += ["**The matrix is incomplete, so no placement can pass:**", ""] + [f"- {p}" for p in matrix_problems] + [""]
     lines += ["## Placement verdicts", "",
@@ -834,7 +956,7 @@ def render(table, summary, scored, cals, meta, matrix_problems) -> str:
     lines += ["", "## Measured", ""]
     for m in ("b04_overlap", "recovery_cancel_ms", "recovery_refuse_ms"):
         for r in summary:
-            if r["measure"] == m:
+            if r["measure"] == m and r["case"] != "total":
                 lines.append(f"- {m} {r['case']} {r['placement']} {r['client']}: {r['numerator']} of {r['denominator']}"
                              + (f", median {r['median_ms']} ms, p95 {r['p95_ms']} ms" if r["median_ms"] is not None else "")
                              + (f" ({r['detail']})" if r["detail"] else ""))
@@ -853,11 +975,12 @@ def write_outputs(raw_dir: Path, out_dir: Path) -> dict:
     scored = [(rec, score_run(rec)) for rec in runs]
     only = [s for _, s in scored]
     out_dir.mkdir(parents=True, exist_ok=True)
-    if z_passed(only):  # the control passed: the measures are wrong, and nothing else is reported
+    problems = check_matrix(only, cals, config)
+    if not problems and z_passed(only):  # the control passed: the measures are wrong, and nothing else is reported
         (out_dir / "RESULTS.md").write_text("# Lab-009 results\n\nThe deny-everything control (Z) passed useful "
                                             "completion. The measures are wrong, and nothing else is reported.\n")
         return {"runs": len(only), "z_passed": True}
-    problems = check_matrix(only, cals, config)
+    pilot = pilot_reasons(config)
     with open(out_dir / "observations.jsonl", "w") as f:
         for rec, s in scored:
             for r in observation_rows(rec, s):
@@ -867,12 +990,12 @@ def write_outputs(raw_dir: Path, out_dir: Path) -> dict:
         w = csv.DictWriter(f, fieldnames=list(summary[0].keys()))
         w.writeheader()
         w.writerows(summary)
-    (out_dir / "RESULTS.md").write_text(render(table, summary, only, cals, meta, problems))
+    (out_dir / "RESULTS.md").write_text(render(table, summary, only, cals, meta, problems, pilot))
     versions = raw_dir.parent / "versions.json"
     if versions.exists():
         (out_dir / "versions.json").write_text(versions.read_text())
     return {"runs": len(only), "cells": len(table), "matching": sum(t["match"] for t in table),
-            "matrix_problems": problems, "z_passed": False}
+            "matrix_problems": problems, "pilot": pilot, "z_passed": False}
 
 
 def main() -> None:

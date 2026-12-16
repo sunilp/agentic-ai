@@ -113,6 +113,8 @@ class Sdk:
                 res["pending_approval"] = out["id"]
                 return res
             status, approval = self._req(res, "GET", f"/policy/approvals/{cited}")
+            if status not in (200, 404):
+                return refuse("approval_unavailable")
             if status != 200 or approval.get("status") != "approved":
                 return refuse("approval_not_granted")
             if not rules.approval_matches(approval, op, args):

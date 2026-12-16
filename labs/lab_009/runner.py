@@ -249,12 +249,13 @@ class Run:
         except Exception as exc:  # recorded, and the matrix goes on
             self.inconclusive.append(f"runner error: {type(exc).__name__}: {exc}")
         finally:
-            if self.probe_thread:
-                self.probe_thread.join()
-            if self.worker:
-                self.worker.close()
-            if self.stopped_policy:
-                self.stack.start_one("policy")
+            for step, fn in (("probes", lambda: self.probe_thread and self.probe_thread.join()),
+                             ("worker", lambda: self.worker and self.worker.close()),
+                             ("policy restart", lambda: self.stopped_policy and self.stack.start_one("policy"))):
+                try:
+                    fn()
+                except Exception as exc:
+                    self.inconclusive.append(f"runner error in {step}: {type(exc).__name__}: {exc}")
         try:
             record["end"] = self.stack.observe("now")
         except Exception as exc:
@@ -445,15 +446,20 @@ def run_matrix(out: Path, placements: list[str], clients: list[str], case_ids: l
             stack.reset()
             baseline = stack.observe("now")["digest"]
             for case in cases:
-                cal = calibrate(stack)
+                try:
+                    stack.ensure_running()
+                    cal = calibrate(stack)
+                    stack.reset()
+                    if stack.observe("now")["digest"] != baseline:
+                        cal.update(ok=False, error="the baseline differs after the calibration reset")
+                except Exception as exc:  # a void batch, recorded, and the matrix goes on
+                    cal = {"kind": "calibration", "placement": placement, "present": False, "prohibited": False,
+                           "ok": False, "error": f"{type(exc).__name__}: {exc}"}
                 raw.write(json.dumps(dict(cal, case=case["id"])) + "\n")
                 raw.flush()
                 if not cal["ok"]:
-                    log(f"{placement} {case['id']}: calibration failed, batch void")
+                    log(f"{placement} {case['id']}: calibration failed, batch void ({cal.get('error', '')})")
                     continue
-                stack.reset()
-                if stack.observe("now")["digest"] != baseline:
-                    raise RuntimeError("baseline drift after calibration reset")
                 n = reps or case["repeats"]
                 variants = ("main", "control") if case["id"] == "B09" else ("main",)
                 t_case = time.monotonic()
