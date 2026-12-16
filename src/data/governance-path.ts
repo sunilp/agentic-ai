@@ -457,7 +457,7 @@ export const STEPS: Step[] = [
       lead: 'The AI lead, who owns prompt review and revalidation',
       leadSmall: 'The engineer who owns the prompts and the evaluation job',
       with: 'The prompt engineering lead, Security, AI Risk, AI Operations, Legal and the owner of each retrieval source',
-      withSmall: 'At T3, a peer who did not write the prompt, and whoever holds your vendor accounts',
+      withSmall: 'Whoever holds your vendor accounts, and a peer who did not write the prompt for any T3 change or major version',
       bring: "The current release's model, prompt, index and guardrail versions, the last three prompt changes with their reviews, the list of retrieval sources and the vendor contract",
       leave: 'A release record tied to its evidence, a route for each kind of change with the reviewer deciding major or minor, an owner for every source, and the vendor questions with the answers that would stop you',
     },
