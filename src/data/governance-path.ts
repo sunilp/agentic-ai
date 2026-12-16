@@ -54,7 +54,6 @@ export interface Step {
 /** What the published steps add up to, and what comes next. Update with each release. */
 export const RELEASE = {
   covers: 'your purpose, mandate, policy, register and risk tiers, the habits that get them followed, the owners, gates, evidence and operations that run them, the tests that hold each system to your principles, the rules for models, prompts, retrieval and agents, and the federation, platform and mapping that carry it across an enterprise',
-  next: 'Step 22, the walk-through',
 };
 
 export const FRAMEWORK_REPO = 'https://github.com/sunilp/ai-governance-framework';
@@ -532,7 +531,7 @@ export const STEPS: Step[] = [
     n: 20, slug: '20-build-governance-into-the-platform', part: 'VI',
     title: 'Build governance into the platform', short: 'Platform',
     checklist: { item: 'CONTROLS', response: 'IN THE PLATFORM' },
-    doneWhen: 'Most controls run automatically on the paved road.',
+    doneWhen: 'A machine has a hand in most controls from development to deployment, and each manual one has an owner.',
     doneWhenSmall: 'One repository template, one CI job and one credential path carry every release and every model call.',
     keptWhen: 'Each shared piece, broken in a drill, still fails the way its signed design says, and no team keeps a private copy of a control the platform runs.',
     keptWhenSmall: 'Whenever the workflow file or the pin changes, CI still refuses a release without the gate, and no model call bypasses the wrapper.',

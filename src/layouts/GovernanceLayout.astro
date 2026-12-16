@@ -101,7 +101,7 @@ const meanwhile = nextPartRelated.flatMap((id) => architecture.filter((a) => a.i
       {atFrontier && (
         <section class="gov-sofar" aria-labelledby="so-far">
           <h2 id="so-far">What you have so far</h2>
-          <p>Steps {soFar[0].n} to {soFar[soFar.length - 1].n} set {RELEASE.covers}. That is a foundation you can use now. {RELEASE.next} is next.</p>
+          <p>Steps {soFar[0].n} to {soFar[soFar.length - 1].n} set {RELEASE.covers}. That is a foundation you can use now. Step {next!.n}, {next!.short}, is next.</p>
           <ol>
             {soFar.map((s) => (
               <li>
