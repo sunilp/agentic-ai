@@ -4,7 +4,7 @@ from govkit import Svg, INK, GREY, BRICK, TINT
 
 ALT = ('The narrow waist. Above it, every team\'s AI systems. Below it, models, data and production. '
        'In the waist, five shared pieces, each with what it sees and two controls it enforces. '
-       'Gateway: every model call; PM-006 the stop, DE-004 guardrails. '
+       'Gateway: every model call on your accounts; PM-006 the stop, DE-004 guardrails. '
        'Registry: every system; RA-006 entry first, GV-006 inventory reconciled. '
        'Policy gate: every release; DA-003 gates passed, DA-001 evidence checklist. '
        'Evaluation service: every suite run; EV-001 to EV-009 release suites, PM-004 live scoring. '
@@ -22,7 +22,7 @@ W_Y0, W_Y1 = 92, 258
 
 # Five pieces inside the waist.
 PIECES = [
-    ('GATEWAY', 'every model call', [('PM-006', 'the stop'), ('DE-004', 'guardrails')]),
+    ('GATEWAY', 'your model calls', [('PM-006', 'the stop'), ('DE-004', 'guardrails')]),
     ('REGISTRY', 'every system', [('RA-006', 'entry first'), ('GV-006', 'reconciled')]),
     ('POLICY GATE', 'every release', [('DA-003', 'gates passed'), ('DA-001', 'checklist')]),
     ('EVAL SERVICE', 'every suite run', [('EV-001 to EV-009', 'release suites'), ('PM-004', 'live scoring')]),
