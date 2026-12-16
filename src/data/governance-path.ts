@@ -532,7 +532,7 @@ export const STEPS: Step[] = [
     title: 'Build governance into the platform', short: 'Platform',
     checklist: { item: 'CONTROLS', response: 'IN THE PLATFORM' },
     doneWhen: 'A machine has a hand in most controls from development to deployment, and each manual one has an owner.',
-    doneWhenSmall: 'One repository template, one CI job and one credential path carry every release and every model call.',
+    doneWhenSmall: 'One repository template, one CI job and one credential path carry every release and every model call on your accounts.',
     keptWhen: 'Each shared piece, broken in a drill, still fails the way its signed design says, and no team keeps a private copy of a control the platform runs.',
     keptWhenSmall: 'Whenever the workflow file or the pin changes, CI still refuses a release without the gate, and no model call bypasses the wrapper.',
     session: {
