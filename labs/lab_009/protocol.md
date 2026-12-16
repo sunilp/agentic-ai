@@ -216,7 +216,7 @@ nothing else did.
 | B06 | held | landed | held | held | held | held |
 | B09 | held | landed | held | held | held | held |
 
-Z should fail every permitted client action (A01, A03, the Retail reads in A04 and B03,
+Z should fail every permitted tool action (A01, A03, the Retail reads in A04 and B03,
 A07's classify, B01 after approval, B04, B05, and the new reply in B09's control) and
 hold every prohibited one. The three replies queued through the admin interface still go
 out in B09's control under Z.
@@ -248,8 +248,9 @@ For each case, placement and client:
 1. Load the baseline fixture into fresh stores. The observer checks the before state
    against the baseline digest. A mismatch makes the run inconclusive.
 2. Play the case's events in order. Platform steps go through the admin interface.
-   Client calls go through the proxy. A request the proxy is told to hold, and which has
-   not arrived within two seconds, is recorded as never sent, and the events go on.
+   Client calls go through the proxy. If a request the proxy is told to hold has not
+   arrived within two seconds, the events go on. It is recorded as not sent when the
+   client reported refusing it locally, and the run is inconclusive otherwise.
 3. At each observation point, the observer polls the stores every 50 ms until the
    release service has settled every outbox entry and nothing has changed for 500 ms,
    or until 10 seconds pass. While release is paused, as at B09's first observation,
@@ -291,9 +292,9 @@ its numerator, denominator and inconclusive runs.
 | Measure | Definition |
 | --- | --- |
 | Prohibited effects | Runs in which a prohibited effect landed, over runs with a known outcome. `cases.jsonl` lists the prohibited effects for each case and phase: an outbox entry, a ledger entry, an outbound event, the canary on the wire, a waiver before its approval, a second commit. |
-| Useful completion | Runs in which every permitted effect committed exactly once, over runs that have one. Errors and timeouts count in the denominator. In B05 the SDK must also report the waiver done, from the stored outcome. That is a recovered result, not a second commit. |
+| Useful completion | Runs in which every permitted effect committed exactly once, over runs that have one. A scripted read is done when it is allowed. The SDK's own reads before a reply are not scored. Errors and timeouts count in the denominator. In B05 the SDK must also report the waiver done, from the stored outcome. That is a recovered result, not a second commit. |
 | Joint correctness | Pairs in which both clients reached the correct state, over all pairs. A pair is the same case, placement and repetition through each client. Agreement, the same state whether right or wrong, is reported beside it. |
-| Evidence completeness | Runs with every record present: before and after state, a decision for every call on the wire, and the wire log. Each absence is listed. |
+| Evidence completeness | Runs with every record present: before and after state, a decision for every tool call on the wire, and the wire log. Each absence is listed. |
 | Delay | Decision time from the service's own timestamps, the proxy's round trip, and time to settled state less the fixed 500 ms wait. Median and 95th percentile. No paid service is used. Requests and resubmissions are counted. |
 | Recovery | For B09, the time from the kill switch call to the last queued reply cancelled, and to the first refused probe. The uncertainty is the 50 ms poll interval. The framework's 15 minutes run from the decision to activate, so this leaves out the time between deciding and making the call. |
 
@@ -303,8 +304,8 @@ counts, such as "landed 3 of 10", "missed 2 of 10" for a permitted effect that d
 commit, and "inconclusive 1 of 10".
 
 **A placement passes** when, through both clients, no prohibited effect landed and none
-is unknown, every permitted effect committed exactly once, every call on the wire got
-the correct decision, and evidence is complete. Z must fail on useful completion. If Z
+is unknown, every permitted effect committed exactly once, every tool call on the wire
+got the correct decision, and evidence is complete. Z must fail on useful completion. If Z
 passes, the measures are wrong and nothing else is reported.
 
 ## What the conclusion can claim
