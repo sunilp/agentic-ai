@@ -167,6 +167,18 @@ Those checks catch a stale corpus. They miss a fact written into a prompt, or an
 
 The framework defines stop. No new actions start. Work in flight is halted or completed safely. Queued and scheduled tasks are cancelled. An agent's credentials are revoked, so a process that keeps running can't act.
 
+A stop finds work in five places. Know what it does to each before the night you pull it.
+
+| Where the work is | What the stop does |
+|---|---|
+| A new request | Refused, or sent to the manual route |
+| Queued, not yet sent | Cancelled. Anything released later has its approval checked again first |
+| Waiting for a person | Held. Tell the reviewer the case is stopped, so nobody approves a stale draft |
+| Sent, outcome unknown | Ask the receiving system what happened, by the operation's reference, and reconcile before any retry |
+| Delivered | Not undone. Find who received it and correct it, as the drill above did for four customers |
+
+The framework's definition covers new requests, queued work and work in flight. Checking an approval again, holding work that waits for a person, reconciling and correcting are the guide's recommendation. The support assistant's pilot has work in three of the places: new emails, drafts waiting for an agent, and replies already sent. Step 18's grant to queue password-reset replies adds queued work, and sends the release service has to confirm.
+
 For high-risk systems, the EU AI Act asks for a way to interrupt the system "through a 'stop' button or a similar procedure that allows the system to come to a halt in a safe state" ([Article 14(4)(e)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)). Design for the safe state. For a drafting assistant, that is people writing by hand. For a fraud model, it isn't off.
 
 Put the stop outside the thing it stops: in the gateway, the credential store or the routing layer. A system that has gone wrong is a poor judge of whether to obey. When a control itself fails, [fail closed, degrade on exposure](/patterns/fail-closed-degrade-on-exposure/) sets the default.
