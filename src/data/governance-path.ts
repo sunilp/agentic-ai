@@ -94,7 +94,7 @@ export const STEPS: Step[] = [
       lead: 'Whoever is standing governance up',
       with: 'Your sponsor',
       bring: 'The name of whoever could stop a model from shipping today',
-      leave: 'One agreed paragraph: decisions, owners, evidence, and why it speeds delivery',
+      leave: 'One agreed paragraph on decisions, owners, evidence, why governance speeds delivery and what harm would make you pause',
     },
     restsOn: [], patterns: [],
     deepDive: ['decisions, owners, evidence', 'what governance is not'],

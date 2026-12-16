@@ -1,7 +1,7 @@
 ---
 dek: "Screen out the uses you will never allow, score every other system by one rule, and let its tier decide what it must pass."
 description: "Step 4 of AI Governance, from Scratch. Ask whether a use should be AI at all, screen it against prohibited practices, score five risk dimensions where the highest wins, apply overrides that only raise, and let the tier set approval, validation and review."
-updated: 2026-11-13
+updated: 2026-12-16
 readingTime: 10
 spot: /assets/spots/gov-04.png
 spotCaption: "The weakest link decides what the chain can bear, however strong the other four."
@@ -165,6 +165,8 @@ Write access to production systems or data stores, or authority to move money, c
 In the framework, the check re-runs at every formal governance review and on any material change: a change of model, provider, prompt behaviour, scope, data, autonomy or regulation. The common ways out of the fast lane: the system starts serving customers, gains a tool, sends customer personal data to an external model API, or starts to influence a regulated decision.
 
 A change that raises the tier goes back through assessment and needs the new tier's evidence before it goes live. If the change has already happened, each missing control needs an approved, time-limited exception until the evidence exists. Non-waivable controls get none.
+
+A change that leaves the tier where it was still goes through revalidation before release. The guide's recommendation is to record the old and new assessments, the controls the change touches and the reviewer together.
 
 ### When to say no
 
