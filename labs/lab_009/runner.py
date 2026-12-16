@@ -410,21 +410,21 @@ def calibrate(stack: Stack) -> dict:
 # --- the matrix -----------------------------------------------------------------------
 
 def versions(cases: list[dict]) -> dict:
-    files = sorted(p for p in HERE.glob("*") if p.suffix in (".py", ".json", ".jsonl", ".md") and p.is_file())
+    """Digests of what produces and defines the records: the code, the fixture, the cases, the protocol."""
+    files = sorted(p for p in HERE.glob("*") if p.is_file() and
+                   (p.suffix == ".py" or p.name in ("fixture.json", "cases.jsonl", "protocol.md")))
+    env = dict(os.environ, PATH="/usr/bin:" + os.environ.get("PATH", ""))
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True,
-                                env=dict(os.environ, PATH="/usr/bin:" + os.environ.get("PATH", ""))).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "labs/lab_009"], cwd=REPO, capture_output=True,
-                               text=True, env=dict(os.environ, PATH="/usr/bin:" + os.environ.get("PATH", ""))).stdout
+                                env=env).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", *[str(p.relative_to(REPO)) for p in files]],
+                               cwd=REPO, capture_output=True, text=True, env=env).stdout
     except OSError:
         commit, dirty = "", ""
     return {"commit": commit, "lab_files_changed_since_commit": [l[3:] for l in dirty.splitlines()],
             "python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
-            "machine": platform.platform(), "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                                                      for p in files if p.name not in ("observations.jsonl",
-                                                                                       "summary.csv",
-                                                                                       "versions.json",
-                                                                                       "RESULTS.md")},
+            "machine": platform.platform(),
+            "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
             "cases_run": [c["id"] for c in cases]}
 
 
