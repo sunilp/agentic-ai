@@ -98,6 +98,7 @@ Moving the checks into the services is not free of judgement. Two of the rules t
 - **Fifteen cases, one fixture, one machine, these builds.** The result says which placement held for these, not for another deployment, administrator, network route or attack.
 - **The outcome was designed, and the run checks the build.** The predictions follow from where each check lives. What the run measures is whether the build matches them, how often two requests meet in the service, how long the kill switch takes, and what the checks cost.
 - **One author built every part**, the services, the clients and the observer. The observer's independence comes from separate processes, read-only handles and no shared code, under one operating-system account. The assumption that matters most, and is not tested, is that the services are the only path to the stores.
+- **Not yet rerun by a second operator.** The protocol asks for a rerun from a clean checkout using only `reproduce.md`. It has not happened yet. When it does, its setup changes and any disagreement will be published beside this run.
 - **No model runs.** The calls are scripted. The assumption, untested here, is that a model would change which calls are proposed and not where they are checked.
 
 ## What we got wrong

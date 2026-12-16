@@ -111,7 +111,8 @@ protocol asks:
 10. **Machine load.** Another job on the same machine ran for about two minutes during
     P's B09 rows. C and S had finished. The forced orderings in B03 and B04 are set by the
     proxy, not by speed. Any effect is on the timings measured in those two minutes, all
-    in P's B09 rows.
+    in P's B09 rows. Scoring a copy of each finished placement's records, a few seconds
+    of work each time, also ran while S, P and Z were starting.
 
 ## Errors made during development, all before the run
 
@@ -167,7 +168,10 @@ See `reproduce.md`. The raw records are kept outside git; `observations.jsonl.gz
 
 ## What the result can claim
 
-The limits in the protocol hold as written. The Lab can say which placement held for
+The limits in the protocol hold as written. One step the protocol asks for has not
+happened yet: a second operator rerunning everything from a clean checkout using only
+`reproduce.md`. When it happens, its setup changes and any disagreement will be published
+beside this run. The Lab can say which placement held for
 these fifteen cases, these identities, this fixture and these builds. It does not cover
 another deployment, administrator, network route or attack. Every process runs under one
 operating-system account, so the observer's independence comes from separate processes,
