@@ -159,7 +159,7 @@ The guide's recommendations: a full drill for each T1 system at least once a yea
 
 The framework [watches three kinds](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/llm-lifecycle/monitoring.md#drift-detection-for-llms): changes in what people ask, in what the system says, and in the model the vendor serves you. A canary of fixed queries, run daily at T1, catches the last.
 
-A fourth kind starts outside your system. The world moves. A fee changes, and the same question now has a different right answer. Your quality metrics show it late. The framework's pipeline health checks came from its own worked example, a bank's customer service chatbot, where a refresh job failed silently and left outdated fee schedules in the corpus for two weeks.
+A fourth kind starts outside your system. The world moves. A fee changes, and the same question now has a different right answer. Your quality metrics show it late. The framework's pipeline health checks came from its own worked example, a bank's customer service chatbot. A refresh job failed silently and left outdated fee schedules in its corpus for two weeks.
 
 Those checks catch a stale corpus. They miss a fact written into a prompt, or an evaluation case that still expects last month's answer. The framework re-runs the full suite on any model, provider or prompt change. The guide's recommendation adds a trigger: a change to a source your system speaks from. Its owner tells the system owner, and the suite runs with its expected answers checked.
 
