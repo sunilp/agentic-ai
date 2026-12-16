@@ -98,9 +98,9 @@ Step 20 built the controls into the platform. This step points every rule you an
 
 ## One mapping from every rule to its evidence
 
-1. **Decide what applies, system by system.** For each register entry, record where it is used and sold, whose data it touches and what role you play. Under the EU AI Act, roles attach to each [system](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/eu-ai-act-mapping.md#working-out-the-role), and control RA-008 records the role at intake and on each material change. Give every source one of three answers, applies, does not apply or undecided, with the reason and who decided. Mapping is not legal advice. Compliance and counsel make the call, and the framework makes Compliance the owner of RA-008 and of RV-004, regulatory change.
+1. **Decide what applies, system by system.** For each register entry, record where it is used and sold, whose data it touches and what role you play. Under the EU AI Act, roles attach to each [system](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/eu-ai-act-mapping.md#working-out-the-role), and control RA-008 records the role at intake and on each material change. Give every source one of three answers, applies, does not apply or undecided, with the reason and who decided. The guide's recommendation adds the jurisdiction and the date to look again. Mapping is not legal advice. Compliance and counsel make the call, and the framework makes Compliance the owner of RA-008 and of RV-004, regulatory change.
 2. **Label every source by its force.** A statute binds. Supervisory guidance shows how a supervisor examines the firms it addresses. A standard is chosen, and binds once you certify against it or sign a contract that names it. The NIST AI RMF is voluntary. A customer commitment binds through the contract. Keep the label on every row.
-3. **Map the smallest obligation to a control and its evidence.** "EU AI Act: covered" tells an auditor nothing. Break each duty down until a row is checkable. Article 4 asks providers and deployers to support the AI literacy of the staff who operate their systems. As a row, that is this system's operators, control GV-002, and a training record for each named reviewer. Use the framework's control IDs. Its mappings already do this for the EU AI Act, ISO/IEC 42001, the NIST AI RMF and twelve jurisdictions. A row is a pointer, not a verdict. It says where the evidence for a duty sits. Whether that evidence meets the duty is a judgement, a legal one for a law. So the guide recommends that each row also records its jurisdiction, who reviewed it and when it is looked at again.
+3. **Map the smallest obligation to a control and its evidence.** "EU AI Act: covered" tells an auditor nothing. Break each duty down until a row is checkable. Article 4 asks providers and deployers to support the AI literacy of the staff who operate their systems. As a row, that is this system's operators, control GV-002, and a training record for each named reviewer. Use the framework's control IDs. Its mappings already do this for the EU AI Act, ISO/IEC 42001, the NIST AI RMF and twelve jurisdictions.
 4. **Keep each piece of evidence once.** A record says what it describes: system, model, prompt, index and dataset versions, date and author. It also says what would make it stale. Every asker gets a link, never a copy.
 5. **Write every gap down with an owner.** The framework marks its own holes "No control yet (gap)". The guide counts an undecided question as a gap too, with an owner, an interim answer and a date to look again. It never drifts into "not applicable".
 6. **Treat a change in the rules as a controlled change.** Under RV-004, Compliance assesses each regulatory change. The AI Risk Committee hears it at its next meeting, or sooner when the change is material. The framework's [protocol](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/compliance/regulatory-change-monitoring.md#impact-assessment-protocol) walks from what changed to the systems it touches, by ID, and on to controls and an owner. RV-003 revalidates those systems. Your own changes count too. A new market can bring a new rule.
@@ -130,16 +130,16 @@ Now look at what you wrote. A row with a control ID and a name beside it is a ma
 <RunningExample>
 The company sells subscriptions to customers in the EU and runs the assistant, built on a vendor model, under its own name. All of it is illustrative, including the legal calls, which Compliance made with counsel. Its applicability record for `support-reply-assistant-v0.1`, abridged:
 
-| Source | Where | Force | Applies? | Answered by |
-|---|---|---|---|---|
-| EU AI Act, Art. 4 | EU | Law | Yes. Provider and deployer | GV-002: every reviewing agent trained before their first review (Step 9) |
-| EU AI Act, Art. 50(1) | EU | Law | To password-reset replies released automatically (Step 18). Not to drafts an agent sends | DE-006: the notice on each released reply that an AI assistant wrote and sent it |
-| EU AI Act, Art. 50(2) | EU | Law | Yes. It generates text | DE-007: the mark on every reply. Edited drafts: gap |
-| EU AI Act, high-risk rules | EU | Law | No. Not an Annex III use | |
-| GDPR | EU | Law | Yes. Personal data | RA-005: the full DPIA |
-| ISO/IEC 42001 | International | Standard, chosen | Yes. Certification under way | EV-001 and others |
-| NIST AI RMF | US | Framework, voluntary | Adopted for risk reports | EV-001 and others |
-| SR 26-2 | US | Supervisory guidance | No. Not a bank, and GenAI is out of its scope | |
+| Source | Force | Applies? | Answered by |
+|---|---|---|---|
+| EU AI Act, Art. 4 | Law | Yes. Provider and deployer | GV-002: every reviewing agent trained before their first review (Step 9) |
+| EU AI Act, Art. 50(1) | Law | To password-reset replies released automatically (Step 18). Not to drafts an agent sends | DE-006: the notice on each released reply that an AI assistant wrote and sent it |
+| EU AI Act, Art. 50(2) | Law | Yes. It generates text | DE-007: the mark on every reply. Edited drafts: gap |
+| EU AI Act, high-risk rules | Law | No. Not an Annex III use | |
+| GDPR | Law | Yes. Personal data | RA-005: the full DPIA |
+| ISO/IEC 42001 | Standard, chosen | Yes. Certification under way | EV-001 and others |
+| NIST AI RMF | Framework, voluntary | Adopted for risk reports | EV-001 and others |
+| SR 26-2 | Supervisory guidance | No. Not a bank, and GenAI is out of its scope | |
 
 The Art. 50(1) line rests on the Commission's guidelines, which put a reply a person properly reviews and sends outside direct interaction. Guidelines aren't law. And "properly" needs proof, so Step 15's planted-error drill is evidence for this row too.
 
