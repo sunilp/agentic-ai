@@ -1,7 +1,7 @@
 ---
 dek: "When groups differ in base rates, no model can level every fairness metric. Choose the one that guards the people your system decides about, write down what it costs, and have someone else sign it."
 description: "Step 13 of AI Governance, from Scratch. Work one credit example to see why equal error rates, equal predictive value and equal selection rates cannot all hold when base rates differ, read what the impossibility results prove, have the business owner choose the metric that gates before the run, write down its cost, have the second line sign it, and test an LLM for bias with counterfactual pairs."
-updated: 2026-11-14
+updated: 2026-12-16
 readingTime: 10
 spot: /assets/spots/gov-13.png
 spotCaption: "No flat map keeps every distance true, so the mapmaker chooses."
@@ -161,6 +161,8 @@ bias_evaluation:
 ```
 
 The cost sits beside it. The team gave up identical drafts, which a script can compare. A reply may match the customer's English. So two people judge every pair.
+
+They weighed a third fix and turned it down: send any email the model reads poorly to an agent who writes by hand. A person writing each of those replies might miss fewer entitlements. But the longer wait for a hand-written reply would fall on the customers the model reads poorly, many of them writing in a second language. Routing to a person can be the safe choice and still an unequal one. Had the team chosen it, the fairness test would have had to measure time to reply by group, not only what the reply said. They kept everyone on the same queue and fixed the draft instead.
 </RunningExample>
 
 ## Who chooses and who signs at each size

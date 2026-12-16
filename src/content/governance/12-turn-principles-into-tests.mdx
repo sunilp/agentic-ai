@@ -1,7 +1,7 @@
 ---
 dek: "Give each principle in your policy a commitment a test can fail, a threshold where one fits, one owner and a row in the evidence pack. Then let the impact assessment and the people closest to the system change what you build."
 description: "Step 12 of AI Governance, from Scratch. Take each principle in your AI policy, write a commitment a test can fail, set its threshold, name the one person who hears first when it fails and give its result a row in the evidence pack. Run the impact assessment before development, decide in advance what would make its answer no, and record the stakeholder input that changed the system."
-updated: 2026-11-14
+updated: 2026-12-16
 readingTime: 9
 spot: /assets/spots/gov-12.png
 spotCaption: "The wall is true when the plumb line says so."
@@ -74,6 +74,8 @@ Read the top row from the left. Each box needs the one before it, and a principl
 You have built one chain already. Step 10 did it for reliability and safety: a claim set before the run, a suite sized to the tier, a pass on the bound, the AI lead and Model Risk Management, the evaluation report. This step does the same for every other line.
 
 **Four kinds of test.** A query checks accountability and proportionality against the register and the pack. An evaluation runs fairness, reliability, security and privacy on cases. A drill tests oversight and transparency. You plant a known-wrong draft in the review queue, a control the framework already lists under [reviewer fatigue](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/responsible-ai/human-in-loop-patterns.md#reviewer-fatigue-mitigation), or you send a test complaint and watch where it lands. A review covers lawful use and continual improvement. Someone checks a record against a rule and signs.
+
+**Look where the breach would happen.** A test that reads only the final answer misses a failure that happened earlier. The leak test fails the moment another customer's record reaches the model, whether or not the draft repeats it. So check what retrieval returned and what the prompt carried, then the draft and anything that kept a copy. Step 16 builds that test. Accountability works the same way. Take one sent reply from the log and rebuild who asked for it, who approved it, what changed and which version of the policy applied. If your records can't name all four between them, your accountability test has a hole. Both checks are the guide's recommendation.
 
 **Numbers only where they fit.** A rate needs a cap and a bound. A drill needs a bar set before it runs. Some rows take no number. Whether each law that applies has a control is a yes or a no, and Compliance signs it. Don't invent a percentage to look measured.
 

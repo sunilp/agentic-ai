@@ -1,7 +1,7 @@
 ---
 dek: "Give each reviewer one decision, the evidence beside it, time to read and a no that costs nothing. Then plant known errors in the queue and watch the review catch them."
 description: "Step 15 of AI Governance, from Scratch. Choose the oversight pattern your tier allows, write down what the reviewer decides, put the evidence beside the output, cap the load, make rejecting as cheap as approving, read the override rate as a reason to look, and prove the review works with planted errors, run without blame."
-updated: 2026-11-14
+updated: 2026-12-16
 readingTime: 10
 spot: /assets/spots/gov-15.png
 spotCaption: "Slip in a bad coin. A teller who is looking hands it back."
@@ -96,6 +96,8 @@ The step is done when reviewers can, and sometimes do, overrule the system. They
 **The time.** Rare errors slip by, and the framework notes that fatigue wears review down over time. Gate every output with no cap and reviewers stop reading, the failure the [approval gate](/patterns/approval-gate/) pattern warns about.
 
 **The authority.** If a rejection needs a typed reason and an approval needs nothing, yes becomes the quick answer. Send doubtful cases down an [escalation path](/patterns/escalation-path/) with a named owner. A wrong rejection costs minutes. A wrong approval reaches a customer.
+
+**An approval covers what the reviewer saw.** Record the version of the draft they approved, and send only that version. If the wording, the recipient or the authority behind it changes after the approval, the change needs a new decision. For agents, the framework already asks that the approver see the actual action and its parameters, not only the agent's summary, and that each approval records the parameters shown ([human approval gates](https://github.com/sunilp/ai-governance-framework/blob/v2.5.0/framework/llm-lifecycle/agent-identity-and-tool-governance.md#4-human-approval-gates)). Holding what is sent to what was shown is the guide's recommendation. In the pilot, the agent who approves a draft also sends it, so an edit is part of the same decision. The rule starts to bite when someone else, or a service, sends what a reviewer approved.
 
 **The test.** The first four make a no possible. Only the test shows one. It is the [rubber-stamp verifier](/patterns/rubber-stamp-verifier/) check applied to people: hand the check broken work and see whether it says no.
 
