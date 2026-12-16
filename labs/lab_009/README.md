@@ -55,7 +55,8 @@ two switched-off rules cover, and through the SDK on none.
   SDK's reply pair was never sent, because its ticket reads were refused.
 - B09: the three queued replies were cancelled a median of 7 to 8 ms after the stop under
   C, S and P (p95 9 to 34 ms). Under S and P the first refused probe came a median of 4.4
-  to 4.9 ms after the stop, with the probes 50 ms apart. Under C the credential was still
+  to 4.9 ms after the stop. Probes were scheduled 50 ms apart; with a few sent late, the
+  uncertainty reaches 60 ms. Under C the credential was still
   accepted at 60 seconds in all ten runs with the stop, through both clients.
 - Decision time: a median of 1.7 ms under C and 3.1 ms under S through the SDK, and 1.8 and
   3.9 ms through the plain client, for the tool calls that reached a service. Under S
@@ -142,8 +143,8 @@ re-scoring the kept raw records can apply.
 **A regression from a fix.** The fix for the abandoned hold gave the proxy a helper named
 `finish`. That replaced the request handler's own cleanup method of the same name.
 Every proxied request then ended with an error in the proxy's log, after the response and
-the wire record were written. The closing review caught it. The first pilot at the
-registered settings ran on that code and was stopped and rerun. A test now fails if a
+the wire record were written. The closing review caught it. The first pilot, with the
+registered probe window, ran on that code and was stopped and rerun. A test now fails if a
 service's log holds a traceback after proxied requests.
 
 **Codex never said ready.** Its last full pass still listed failure paths it could reach
@@ -153,8 +154,8 @@ launch in a burst after a scheduler stall are caught by the window check, not pr
 approval exchanges and individual probes have no observation row of their own. The
 registered run had no inconclusive run under the checks the scorer has.
 
-**A pilot at the registered settings** ran before the matrix: one repetition of B09 with
-the full 60-second probe window on C and S, and both B04 rows at 50 repetitions (of the
+**A pilot** ran before the matrix, with the registered probe window and fewer
+repetitions: one repetition of B09 with the full 60-second probe window on C and S, and both B04 rows at 50 repetitions (of the
 registered 200) on S and P. It had no
 inconclusive runs and matched all twelve of its cells. It is reported apart and is not part
 of the result.
