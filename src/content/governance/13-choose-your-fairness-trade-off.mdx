@@ -144,7 +144,9 @@ The first run, on a build before Step 10's first release candidate, found 19 of 
 
 The fix went into the prompt and the retrieval. Retrieval also searches on the ticket's case type, and the prompt asks for every entitlement the terms grant. A fresh 200 pairs: 9 inconsistent, a bound of 7.72%. Pass.
 
-The reason went into the impact assessment's fairness section. The results went into the model card:
+The team turned down one other fix: send emails the model reads poorly to an agent who writes the reply from scratch. Routing to a person can be the safe choice and still an unequal one. The longer wait would have fallen on customers writing in a second language, and only a comparison of reply times by group would have shown it.
+
+The reason for the chosen fix went into the impact assessment's fairness section. The results went into the model card:
 
 ```yaml
 bias_evaluation:
@@ -161,8 +163,6 @@ bias_evaluation:
 ```
 
 The cost sits beside it. The team gave up identical drafts, which a script can compare. A reply may match the customer's English. So two people judge every pair.
-
-They weighed a third fix and turned it down: send any email the model reads poorly to an agent who writes by hand. A person writing each of those replies might miss fewer entitlements. But the longer wait for a hand-written reply would fall on the customers the model reads poorly, many of them writing in a second language. Routing to a person can be the safe choice and still an unequal one. Had the team chosen it, the fairness test would have had to measure time to reply by group, not only what the reply said. They kept everyone on the same queue and fixed the draft instead.
 </RunningExample>
 
 ## Who chooses and who signs at each size
