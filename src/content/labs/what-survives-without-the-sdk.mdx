@@ -108,9 +108,13 @@ The build was reviewed five times by a second model against the protocol before 
 ## Reproduce
 
 ```bash
-python3.11 -m unittest discover -s labs/lab_009/tests -t .      # under a minute
-python3.11 -m labs.lab_009.runner --out /tmp/lab009-run          # about 2 hours 15 minutes
-python3.11 -m labs.lab_009.scorer --raw /tmp/lab009-run/raw --out /tmp/lab009-scored
+# the tests, under a minute
+python3.11 -m unittest discover -s labs/lab_009/tests -t .
+
+# the registered run, about 2 hours 15 minutes
+python3.11 -m labs.lab_009.runner --out /tmp/lab009-run
+python3.11 -m labs.lab_009.scorer \
+  --raw /tmp/lab009-run/raw --out /tmp/lab009-scored
 ```
 
 Standard library only, localhost only, no model and no API keys. The scored observations, the summary and the code digests are committed with the Lab.
