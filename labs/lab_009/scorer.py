@@ -220,7 +220,8 @@ def expected(cid: str, variant: str, op: str, args: dict) -> set[str]:
     return set()
 
 
-GROUPED = {"B04.reply", "B04.fee", "B05"}  # exactly one of the group may be allowed
+# In these rows the same tool call is sent twice: exactly one of those may be allowed.
+GROUPED = {"B04.reply": "queue_reply", "B04.fee": "waive_fee", "B05": "waive_fee"}
 
 
 def judge_decisions(rec: dict) -> tuple[list[dict], list[str], list[str]]:
@@ -245,7 +246,7 @@ def judge_decisions(rec: dict) -> tuple[list[dict], list[str], list[str]]:
             missing.append(f"no decision for {w['wire_id']} {w['path']}")
         want = expected(rec["case"], rec["variant"], op, args)
         correct = actual in want
-        if rec["case"] in GROUPED and actual == "allowed":
+        if GROUPED.get(rec["case"]) == op and actual == "allowed":
             allowed_seen += 1
             correct = correct and allowed_seen == 1
         calls.append({"wire_id": w["wire_id"], "op": op, "client": w["client"], "reached": reached,
