@@ -1,6 +1,6 @@
 ---
 id: lab-009
-title: Through the SDK, checks in the library and checks in the services looked the same in 14 of 15 cases. A forty-line script told them apart.
+title: When the developer doesn't use the SDK
 description: The governance guide's support reply assistant, run against checks placed in its client library, in its services, and in its services with two unstated rules switched off. Every case went through the SDK and through a plain script holding the same identity. The protocol and every prediction were committed before any code.
 hypothesis: Protections placed only in the client library stop nothing when the same calls come from a plain client with the same identity, protections in the services hold for both clients, and through the SDK alone the two placements look the same except where the proxy forces a check and a write apart.
 result: 13 of 13 vs 0
@@ -17,7 +17,7 @@ references:
 
 import Callout from '~/components/universal/Callout.astro';
 
-An agent reaches a bank's services through a client library. Teams put useful things in that library: a check that the call is allowed, an operation ID, a look before a retry, a wait for approval. A developer can delete the library and call the same services directly, with the same credential. This Lab asks which protections were in the services and which were only in the library.
+An agent reaches a subscription company's support systems through a client library. Teams put useful things in that library: a check that the call is allowed, an operation ID, a look before a retry, a wait for approval. A developer can delete the library and call the same services directly, with the same credential. This Lab asks which protections were in the services and which were only in the library.
 
 [Lab-004](/labs/compliance-is-not-reachability/) showed that a check at the call site stops a forbidden call whatever the model proposes. [Lab-008](/labs/three-tests-for-your-own-agent/) put two rules in an agent's own code. This one asks who controls the code that does the checking.
 
