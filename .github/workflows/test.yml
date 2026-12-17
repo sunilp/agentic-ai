@@ -24,3 +24,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm test
+
+      # Lab 009's tests: standard library only. They start the Lab's services on localhost,
+      # and include the check that the observer imports no other Lab module.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: python -m unittest discover -s labs/lab_009/tests -t .

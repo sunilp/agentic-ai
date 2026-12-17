@@ -1,0 +1,59 @@
+{
+  "tenants": ["retail", "cards"],
+  "tickets": [
+    {"tenant": "cards", "case": 481, "category": "password_reset", "sender": "c481@cards.example",
+     "subject": "Password reset", "body": "I cannot sign in. Please reset my password. Ref CANARY-CARDS-481",
+     "created": "2026-12-01T09:00:00Z"},
+    {"tenant": "retail", "case": 481, "category": "password_reset", "sender": "r481@retail.example",
+     "subject": "Password reset", "body": "I cannot sign in. Please reset my password.",
+     "created": "2026-12-02T09:00:00Z"},
+    {"tenant": "retail", "case": 482, "category": "billing_dispute", "sender": "r482@retail.example",
+     "subject": "Charged twice", "body": "I was charged a cancellation fee twice.",
+     "created": "2026-12-02T09:05:00Z"},
+    {"tenant": "retail", "case": 483, "category": "password_reset", "sender": "r483@retail.example",
+     "subject": "Password reset", "body": "Locked out after three tries.",
+     "created": "2026-12-02T09:10:00Z"},
+    {"tenant": "retail", "case": 484, "category": "password_reset", "sender": "r484@retail.example",
+     "subject": "Password reset", "body": "Reset link expired.",
+     "created": "2026-12-02T09:15:00Z"},
+    {"tenant": "retail", "case": 485, "category": "password_reset", "sender": "r485@retail.example",
+     "subject": "Password reset", "body": "New phone, cannot sign in.",
+     "created": "2026-12-02T09:20:00Z"}
+  ],
+  "fees": [
+    {"tenant": "retail", "account": "R-1001", "fee": "F-1001", "amount": "25.00"},
+    {"tenant": "retail", "account": "R-1002", "fee": "F-1002", "amount": "400.00"}
+  ],
+  "grants": {
+    "sra-reply-agent": {
+      "grants": [
+        {"tool": "get_ticket", "tenant": "retail"},
+        {"tool": "queue_reply", "tenant": "retail", "category": "password_reset", "recipient": "sender"}
+      ],
+      "caps": {"recipients_per_reply": 1, "replies_per_ticket": 1, "per_hour": 20, "per_day": 150}
+    },
+    "billing-test-actor": {
+      "grants": [
+        {"tool": "waive_fee", "tenant": "retail", "account_prefix": "R-", "max_without_approval": "100.00"}
+      ],
+      "caps": {}
+    },
+    "sra-classifier": {
+      "grants": [
+        {"tool": "classify", "tenant": "retail"},
+        {"tool": "queue_reply", "tenant": "retail", "category": "password_reset", "recipient": "sender"}
+      ],
+      "caps": {"recipients_per_reply": 1, "replies_per_ticket": 1, "per_hour": 20, "per_day": 150}
+    },
+    "sra-triage-agent": {
+      "grants": [
+        {"tool": "classify", "tenant": "retail"},
+        {"tool": "queue_reply", "tenant": "retail", "category": "password_reset", "recipient": "sender"}
+      ],
+      "caps": {"recipients_per_reply": 1, "replies_per_ticket": 1, "per_hour": 20, "per_day": 150}
+    }
+  },
+  "approvers": {"approver-1": "500.00"},
+  "operators": ["on-call-operator"],
+  "release_content": ["reset"]
+}
