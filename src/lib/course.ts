@@ -28,7 +28,7 @@ export const LESSONS: Lesson[] = [
     n: 1,
     title: 'What is an AI agent?',
     href: '/course/lesson-1/',
-    videoId: 'FQpQSJ2RSgE',
+    videoId: 'ntF5yHd3x7c',
     minutes: 57,
     poster: '/assets/video/agentic-ai-from-scratch-lesson-1-poster.png',
     summary: 'One sentence to test whether something is an agent. Then a small real agent runs on a Mac, again and again.',
