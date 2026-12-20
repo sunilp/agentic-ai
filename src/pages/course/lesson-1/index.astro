@@ -1,0 +1,283 @@
+---
+/**
+ * /course/lesson-1/: lesson 1 of "Agentic AI from Scratch".
+ * Chapter times are from the video description. Every count in the two tables is
+ * copied from RESULTS.md and RESULTS-emails.md in the course repo's lesson-01 folder.
+ */
+import PageLayout from '~/layouts/PageLayout.astro';
+import Container from '~/components/layout/Container.astro';
+import Reader from '~/components/layout/Reader.astro';
+import Breadcrumb from '~/components/universal/Breadcrumb.astro';
+import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import YouTube from '~/components/universal/YouTube.astro';
+import { COURSE_TITLE, COURSE_REPO, lessonByN, watchUrl, type Chapter } from '~/lib/course';
+
+const lesson = lessonByN(1);
+const blob = `${COURSE_REPO}/blob/main/lesson-01`;
+
+const chapters: Chapter[] = [
+  { at: '0:00', title: 'What is an AI agent?' },
+  { at: '2:25', title: 'Is this real, outside a demo?' },
+  { at: '5:55', title: 'Why learn this now?' },
+  { at: '8:30', title: 'What this course is for' },
+  { at: '9:06', title: 'A short history, from 1966' },
+  { at: '14:11', title: 'Sitting 1: what a language model does' },
+  { at: '17:46', title: 'Tools: you play the tool' },
+  { at: '21:16', title: 'Sitting 2: the loop, and how it stops' },
+  { at: '26:10', title: 'Three shapes: reply, workflow, agent' },
+  { at: '30:36', title: 'When to use an agent' },
+  { at: '34:33', title: 'Sitting 3, on the Mac: a real agent runs' },
+  { at: '36:06', title: 'One refund check, done three ways' },
+  { at: '39:23', title: 'Does it do the same thing every time?' },
+  { at: '42:19', title: 'A messier job: five refund emails' },
+  { at: '49:02', title: 'Ten runs of each email' },
+  { at: '51:09', title: 'The real trade' },
+  { at: '52:17', title: 'Draw it without looking' },
+  { at: '54:29', title: 'So, what is an AI agent?' },
+];
+
+const sittings = [
+  { name: 'Sitting 1', needs: 'pen and paper', at: '14:11', covers: 'What a language model does. Then tools, where you play the tool.' },
+  { name: 'Sitting 2', needs: 'pen and paper', at: '21:16', covers: 'The loop, and how it stops. The three shapes: reply, workflow, agent. When to use an agent.' },
+  { name: 'Sitting 3', needs: 'on a Mac', at: '34:33', covers: 'A real agent runs. One refund check, done three ways. Then a messier job: five refund emails, ten runs of each.' },
+];
+
+// RESULTS.md, register page there: runs that said yes, of 10.
+const refund = [
+  { model: 'llama3.2:3b', reply: 8, workflow: 10, agent: 4 },
+  { model: 'qwen2.5:7b', reply: 0, workflow: 10, agent: 10 },
+  { model: 'gemma4:12b', reply: 0, workflow: 10, agent: 10 },
+  { model: 'qwen3.8:27b', reply: 0, workflow: 10, agent: 10 },
+];
+
+// RESULTS-emails.md: runs that were right, of 50, and the agent's model calls per run.
+const emails = [
+  { model: 'llama3.2:3b', workflow: 20, agent: 3, calls: '2.5' },
+  { model: 'qwen2.5:7b', workflow: 20, agent: 44, calls: '4.1' },
+  { model: 'gemma4:12b', workflow: 20, agent: 50, calls: '4.4' },
+  { model: 'qwen3.8:27b', workflow: 20, agent: 50, calls: '2.5' },
+];
+---
+
+<PageLayout
+  title={`${lesson.title} Lesson 1 of ${COURSE_TITLE}`}
+  description="Lesson 1 of a free video course that goes from beginner to advanced. It starts from zero and needs no code. With the video, the chapters, the code and what the saved runs showed."
+  ogImage={lesson.poster}
+>
+  <Container maxWidth="920px">
+    <Breadcrumb items={[{ label: 'Course', href: '/course/' }, { label: 'Lesson 1' }]} />
+    <ArticleHeader
+      rubric={`${COURSE_TITLE} · Lesson 1`}
+      title={lesson.title}
+      dek="Lots of products are called an agent. This lesson gives you one sentence to test whether something really is one. Then you watch a small real agent run on a Mac, again and again, and see where it beats plain code and where it does not."
+      byline={[`${lesson.minutes} min`, 'Three sittings', 'Free']}
+    />
+
+    <YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson 1`} poster={lesson.poster} eager />
+    <p class="lesson-links">
+      <a href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
+      <a href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
+    </p>
+  </Container>
+
+  <Reader>
+    <article class="prose lesson-body">
+      <h2 id="after">After this lesson</h2>
+      <p>You will be able to:</p>
+      <ul>
+        <li>Tell whether something called an agent really is one, and explain it to anyone.</li>
+        <li>Sort a job into one of three shapes: a reply, a workflow or an agent.</li>
+        <li>Draw the three shapes, and the agent's loop with its five words: instructions, model, tools, loop, limits.</li>
+        <li>Say when you should not use an agent, and what one costs when you do.</li>
+        <li>Ask four questions of any product that says it has an agent inside. Who chooses the next step, the model or the code? What is it allowed to do: suggest, or act? What stops it? How many times was it run?</li>
+        <li>Replay a saved run of a real agent on your own computer, with nothing but Python.</li>
+      </ul>
+
+      <h2 id="sittings">Three sittings</h2>
+      <p>
+        The lesson runs {lesson.minutes} minutes. It opens with the question, some real cases and a short history.
+        Then it comes in three sittings. Pause wherever it says to, and come back.
+      </p>
+      <ol class="sittings">
+        {sittings.map((s) => (
+          <li>
+            <p class="sittings__head">
+              <b>{s.name}</b>
+              <span>{s.needs}</span>
+              <a href={watchUrl(lesson.videoId, s.at)} target="_blank" rel="noopener" aria-label={`${s.name} starts at ${s.at} on YouTube`}>from {s.at}</a>
+            </p>
+            <p class="sittings__covers">{s.covers}</p>
+          </li>
+        ))}
+      </ol>
+
+      <h2 id="chapters">Chapters</h2>
+      <ol class="chapters">
+        {chapters.map((c) => (
+          <li>
+            <a href={watchUrl(lesson.videoId, c.at)} target="_blank" rel="noopener">
+              <span class="chapters__at">{c.at}</span>
+              <span class="chapters__title">{c.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <h2 id="definition">The definition</h2>
+      <p>This is the definition the whole course uses, as the lesson says it:</p>
+      <blockquote>
+        <p>An AI agent is a program where an AI model decides the next step, asks a tool to do it, looks at the result, and decides again, until the job is done.</p>
+      </blockquote>
+      <p>Later in the lesson it grows by one phrase: &ldquo;inside limits that your code sets.&rdquo;</p>
+      <p>The lesson sorts everything into three shapes:</p>
+      <ul>
+        <li><b>A reply.</b> A question goes in, the model writes, an answer comes out. There are no steps, so nobody chooses any.</li>
+        <li><b>A workflow.</b> There are steps, and code chooses every one.</li>
+        <li><b>An agent.</b> After every result, the model chooses the next step.</li>
+      </ul>
+      <p>One test sorts all three. After the model writes, does its writing choose what runs next?</p>
+
+      <h2 id="code">The code</h2>
+      <p>
+        The code from sitting 3 is in the <a href={lesson.codeUrl} target="_blank" rel="noopener">lesson-01 folder</a> of the
+        course repo. It is two small jobs, each done three ways: as a reply, as a workflow and as an agent.
+        <code>refund.py</code> is one refund check. <code>emails.py</code> is five refund emails. Each is under 300 lines, with no libraries.
+      </p>
+      <h3>What you need</h3>
+      <ul>
+        <li>Python 3.9 or later. Nothing to install with pip.</li>
+        <li>To replay the saved runs: nothing else.</li>
+        <li>To run a model yourself: <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> and one small model. It is free and needs no key.</li>
+      </ul>
+      <h3>Replay a saved run</h3>
+      <p>Every run is saved in the repo. From the lesson-01 folder, replay one and you see the steps it took, with no model:</p>
+      <pre><code>python3 refund.py agent --replay runs/qwen2.5-7b/agent-01.jsonl
+python3 emails.py agent email-3 --replay runs-emails/qwen2.5-7b/agent-email-3-01.jsonl</code></pre>
+      <h3>Run it with a model on your computer</h3>
+      <p>Install Ollama, then:</p>
+      <pre><code>ollama pull llama3.2:3b
+python3 refund.py agent --model llama3.2:3b</code></pre>
+      <p>Your result can differ from mine. That is part of the lesson.</p>
+
+      <h2 id="runs">What the saved runs showed</h2>
+      <p>
+        Every count here is read from the saved runs: ten runs of each design on each of four free local models,
+        and for the emails, ten runs of each email. It is not a ranking of models. The shops, orders and emails are made up. The runs are real.
+      </p>
+
+      <h3>One refund check</h3>
+      <p>
+        A $310.00 refund has one approver's signature. Does it need a second one? The current policy says
+        above $247.50, so the right answer is yes. Every step to it can be written down in advance, so this is a workflow's job.
+      </p>
+      <div class="runs" tabindex="0" role="region" aria-label="Table, scrolls sideways on a narrow screen">
+        <table>
+          <caption>Runs that said yes, of 10</caption>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Reply</th><th scope="col">Workflow</th><th scope="col">Agent</th></tr>
+          </thead>
+          <tbody>
+            {refund.map((r) => (
+              <tr><th scope="row">{r.model}</th><td>{r.reply}</td><td>{r.workflow}</td><td>{r.agent}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The reply was handed the old policy page, which says $500.00, and it can only work from what it is handed.
+        Its eight yes answers on llama3.2:3b were not insight: that model said 310 is more than 500.
+        The workflow said yes in every run, with one model call each. The agent used between 1.0 and 3.2 model
+        calls per run. On llama3.2:3b it read no page in any of its 10 runs.
+      </p>
+
+      <h3>Five refund emails</h3>
+      <p>
+        Two emails are ordinary returns. The other three are a double charge, a lost parcel, and a damaged item
+        with no order number. The workflow was written for an ordinary return, on purpose.
+      </p>
+      <div class="runs" tabindex="0" role="region" aria-label="Table, scrolls sideways on a narrow screen">
+        <table>
+          <caption>Runs that were right, of 50</caption>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">Workflow</th><th scope="col">Agent</th><th scope="col">Agent, model calls per run</th></tr>
+          </thead>
+          <tbody>
+            {emails.map((r) => (
+              <tr><th scope="row">{r.model}</th><td>{r.workflow}</td><td>{r.agent}</td><td>{r.calls}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        In the workflow, code decides, so its row is the same on every model: right on the two ordinary returns,
+        wrong on the double charge, and the other two emails held for a person. It made 0.6 model calls per run.
+        The reply is left out of this table. It gets the email and the rules but not the shop's records, so it
+        cannot know a price or a delivery date.
+      </p>
+      <p>
+        That is the trade the lesson ends on. A workflow covers the cases somebody wrote steps for. An agent works
+        the steps out as it goes, with more model calls and a result that depends on the model.
+      </p>
+      <p>
+        The full tables are in the repo:
+        <a href={`${blob}/RESULTS.md`} target="_blank" rel="noopener">the refund check</a> and
+        <a href={`${blob}/RESULTS-emails.md`} target="_blank" rel="noopener">the five emails</a>.
+      </p>
+
+      <h2 id="next">Next</h2>
+      <p>Lesson 2: you build this agent yourself, one line at a time.</p>
+      <p><a href="/course/">All lessons in the course</a></p>
+    </article>
+  </Reader>
+</PageLayout>
+
+<style>
+  .lesson-links {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6);
+    margin: calc(var(--space-3) * -1) 0 var(--space-5); font-family: var(--font-body); font-size: 18px;
+  }
+  .lesson-links a {
+    color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick);
+    text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  }
+  .lesson-links a:hover { color: var(--brick); }
+
+  .lesson-body { margin-bottom: var(--space-8); }
+  .lesson-body h2:first-child { margin-top: var(--space-5); }
+
+  .sittings { list-style: none; margin: 0 0 var(--space-4); padding: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .sittings li { margin: 0; padding: var(--space-3) 0; }
+  .sittings li + li { border-top: 1px solid var(--fg-faint); }
+  .sittings__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin: 0; }
+  .sittings__head b { font-family: var(--font-display); font-weight: 500; font-size: 20px; }
+  .sittings__head span { font-style: italic; color: var(--fg-light); }
+  .sittings__head a { margin-left: auto; font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.04em; white-space: nowrap; }
+  .sittings__covers { margin: 2px 0 0; color: #3c3c3a; }
+
+  .chapters { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+  .chapters li { margin: 0; }
+  .chapters li + li { border-top: 1px solid var(--fg-faint); }
+  .chapters a { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: var(--space-3); align-items: baseline; padding: 7px 0; text-decoration: none; }
+  .chapters__at { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.04em; color: var(--brick); }
+  .chapters a:hover .chapters__title { color: var(--brick); }
+
+  .lesson-body li b { font-family: var(--font-display); font-weight: 500; }
+
+  .lesson-body blockquote p { margin: 0; font-size: 22px; line-height: 1.45; }
+
+  .lesson-body pre { margin: 0 0 var(--space-4); }
+
+  .runs { overflow-x: auto; margin: 0 0 var(--space-4); }
+  .runs:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+  .runs table { margin: 0; width: 100%; }
+  .runs caption { caption-side: top; text-align: left; font-style: italic; font-size: 17px; color: var(--fg-light); padding-bottom: var(--space-2); }
+  .runs td { text-align: right; font-family: var(--font-mono); font-size: 14.5px; }
+  .runs thead th { text-align: right; }
+  .runs thead th:first-child { text-align: left; }
+  .runs tbody th { text-align: left; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 13.5px; white-space: nowrap; }
+
+  @media (max-width: 560px) {
+    .sittings__head a { margin-left: 0; }
+    .runs th, .runs td { padding: var(--space-2); }
+  }
+</style>

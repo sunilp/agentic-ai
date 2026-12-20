@@ -30,7 +30,10 @@ const paths: { name: string; who: string; items: Item[] }[] = [
   {
     name: 'New to agents',
     who: 'You have seen the hype. You want to know what is real, and how to think about it.',
-    items: [chapter('00a'), chapter('00b'), chapter('00c'), chapter('01')],
+    items: [
+      chapter('00a'), chapter('00b'), chapter('00c'), chapter('01'),
+      { id: 'Video', title: 'Agentic AI from Scratch', href: '/course/', note: 'free course' },
+    ],
   },
   {
     name: 'Building an agent',
