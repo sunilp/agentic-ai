@@ -1,0 +1,13 @@
+---
+import { upcomingTime, type Lesson } from './_lessons';
+
+interface Props {
+  lesson: Lesson;
+  text: string;
+}
+
+const { lesson, text } = Astro.props;
+const time = upcomingTime(lesson);
+---
+
+{time ? `${text.replace(/\.$/, '')}. Out ${time}.` : <a href={lesson.href}>{text}</a>}

@@ -1,7 +1,7 @@
 ---
 import type { Chapter } from '~/lib/course';
 import Lesson from '../_Lesson.astro';
-import { second, third as lesson, type Question } from '../_lessons';
+import { second, third as lesson } from '../_lessons';
 
 const chapters: Chapter[] = [
   { at: '0:00', title: 'One question, six thousand pages' },
@@ -30,58 +30,6 @@ const sittings = [
   { name: 'Sitting 4', at: '1:08:28', covers: 'Compare three ways to give a model your pages. Try each on 60, 600 and 6,000 pages. Which would you take?' },
 ];
 
-const questions: Question[] = [
-  {
-    question: 'Why did word search miss the page that tells the locked-out customer how long to wait?',
-    options: [
-      'It shared only common words with the question',
-      'It shared no words with the question',
-      'It matched "login" but missed "locked"',
-    ],
-    answer: 'B',
-    explanation: 'The customer said "locked out" and the page said the account was paused. Word search needed a matching word.',
-  },
-  {
-    question: 'The search-then-write workflow finds five passages, but none answers the question. Who can choose to search again?',
-    options: [
-      'The model that writes the answer',
-      'The code that picked the passages',
-      'Nobody in this workflow',
-    ],
-    answer: 'C',
-    explanation: 'The code searches once and sends the passages to the model. The model\'s only job here is to write the answer.',
-  },
-  {
-    question: 'The citation check says "line found". What has it proved?',
-    options: [
-      'The quoted words appear in the named passage',
-      'The quoted words answer the customer\'s question',
-      'The model\'s conclusion follows from the quote',
-    ],
-    answer: 'A',
-    explanation: 'The model copied the shipping rule exactly and still got the yes or no wrong.',
-  },
-  {
-    question: 'Search brings back two different limits for free shipping. What tells the agent which one is current?',
-    options: [
-      'Which policy came first in the search',
-      'Which version the policy register lists as current',
-      'Which policy the model can quote word for word',
-    ],
-    answer: 'B',
-    explanation: 'Search put the old policy first. The agent searched again for the register and found which version applies.',
-  },
-  {
-    question: 'The passage about refund timing is in seventh place. Which results could a reranker use to move it into the first five?',
-    options: [
-      'Just the first result',
-      'The first five results',
-      'The first twenty results',
-    ],
-    answer: 'C',
-    explanation: 'A reranker can only move passages it gets to read. The first twenty include the passage in seventh place.',
-  },
-];
 ---
 
 <Lesson
@@ -90,7 +38,6 @@ const questions: Question[] = [
   dek="A customer writes one line. She is locked out of her login. The help centre has six thousand pages, and one sentence answers her. How does an agent find that sentence, and how do you know it read it?"
   sittings={sittings}
   chapters={chapters}
-  questions={questions}
   previous={second}
 >
   <h2 id="build">What you build</h2>

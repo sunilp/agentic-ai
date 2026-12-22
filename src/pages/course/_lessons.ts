@@ -1,11 +1,31 @@
-import { COURSE_REPO, lessonByN, type Lesson } from '~/lib/course';
+import { COURSE_REPO, lessonByN, type Lesson as BaseLesson } from '~/lib/course';
 import poster2 from './lesson-2/_poster.webp';
 import poster3 from './lesson-3/_poster.webp';
+
+export type Lesson = BaseLesson & { releaseAt?: string };
+
+export function isOut(lesson: Lesson) {
+  return !lesson.releaseAt || new Date(lesson.releaseAt) <= new Date();
+}
+
+const releaseFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+export function upcomingTime(lesson: Lesson) {
+  if (!lesson.releaseAt || isOut(lesson)) return null;
+  return `${releaseFormat.format(new Date(lesson.releaseAt))} IST`;
+}
 
 export const first: Lesson = { ...lessonByN(1), videoId: '3ZSdMGGbaEU' };
 
 export const second: Lesson = {
   n: 2,
+  releaseAt: '2026-12-22T16:00:00Z',
   title: 'Build Your First AI Agent in Plain Python',
   href: '/course/lesson-2/',
   videoId: 'yEXJWx_VItA',
@@ -17,6 +37,7 @@ export const second: Lesson = {
 
 export const third: Lesson = {
   n: 3,
+  releaseAt: '2026-12-23T16:00:00Z',
   title: 'How an Agent Finds What It Needs (RAG and Beyond)',
   href: '/course/lesson-3/',
   videoId: 'cIJZxRxGhoE',

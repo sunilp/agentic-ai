@@ -5,8 +5,9 @@ import Reader from '~/components/layout/Reader.astro';
 import Breadcrumb from '~/components/universal/Breadcrumb.astro';
 import ArticleHeader from '~/components/universal/ArticleHeader.astro';
 import YouTube from '~/components/universal/YouTube.astro';
-import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter, type Lesson } from '~/lib/course';
-import type { Question } from './_lessons';
+import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
+import LessonLink from './_LessonLink.astro';
+import { upcomingTime, type Lesson } from './_lessons';
 
 interface Props {
   lesson: Lesson;
@@ -14,11 +15,11 @@ interface Props {
   dek: string;
   sittings: { name: string; needs?: string; at: string; covers: string }[];
   chapters: Chapter[];
-  questions?: Question[];
   previous?: Lesson;
 }
 
-const { lesson, description, dek, sittings, chapters, questions, previous } = Astro.props;
+const { lesson, description, dek, sittings, chapters, previous } = Astro.props;
+const time = upcomingTime(lesson);
 const label = `Lesson ${lesson.n}`;
 const sittingTitle = sittings.length === 3 ? 'Three sittings' : 'Four sittings';
 const sheet = `${COURSE_REPO}/blob/main/lesson-${String(lesson.n).padStart(2, '0')}/practice-sheet.pdf`;
@@ -46,7 +47,14 @@ function chapterUrl(at: string) {
       byline={[`${lesson.minutes} min`, sittingTitle, 'Free']}
     />
 
-    <YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager />
+    {time ? (
+      <>
+        <img src={lesson.poster} alt={lesson.title} style="width: 100%; height: auto;" />
+        <p>This lesson is out {time}.</p>
+      </>
+    ) : (
+      <YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager />
+    )}
     <p class="lesson-links">
       <a href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
       <a href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
@@ -86,30 +94,11 @@ function chapterUrl(at: string) {
       </ol>
 
       <slot name="afterChapters" />
-      {questions && (
-        <>
-          <h2 id="check">Check yourself</h2>
-          <ol class="quiz">
-            {questions.map((q) => (
-              <li>
-                <p>{q.question}</p>
-                <ol type="A">
-                  {q.options.map((option) => <li>{option}</li>)}
-                </ol>
-                <details>
-                  <summary>Show answer</summary>
-                  <p><b>{q.answer}.</b> {q.explanation}</p>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
 
       {previous && (
         <>
           <h2 id="previous">Previous</h2>
-          <p><a href={previous.href}>Lesson {previous.n}: {previous.title}</a></p>
+          <p><LessonLink lesson={previous} text={`Lesson ${previous.n}: ${previous.title}`} /></p>
         </>
       )}
       <h2 id="next">Next</h2>
@@ -150,11 +139,6 @@ function chapterUrl(at: string) {
   .chapters a:hover .chapters__title { color: var(--brick); }
 
   .chapters--long { --time-width: 66px; }
-  .quiz > li { margin-bottom: var(--space-5); }
-  .quiz p, .quiz ol { margin-bottom: var(--space-2); }
-  .quiz summary { cursor: pointer; font-style: italic; }
-  .quiz summary::marker, .quiz summary:hover { color: var(--brick); }
-  .quiz details p { margin-top: var(--space-2); }
 
   @media (max-width: 560px) {
     .sittings__head a { margin-left: 0; }

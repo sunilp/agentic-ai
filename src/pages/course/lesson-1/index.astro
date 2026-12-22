@@ -5,6 +5,7 @@
  * copied from RESULTS.md and RESULTS-emails.md in the course repo's lesson-01 folder.
  */
 import { COURSE_REPO, type Chapter } from '~/lib/course';
+import LessonLink from '../_LessonLink.astro';
 import Lesson from '../_Lesson.astro';
 import { first as lesson, second } from '../_lessons';
 
@@ -180,7 +181,7 @@ python3 refund.py agent --model llama3.2:3b</code></pre>
     </p>
   </Fragment>
 
-  <a slot="next" href={second.href}>Lesson 2: you build this agent yourself, one line at a time.</a>
+  <LessonLink slot="next" lesson={second} text="Lesson 2: you build this agent yourself, one line at a time." />
 </Lesson>
 
 <style>
