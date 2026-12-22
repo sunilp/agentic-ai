@@ -4,7 +4,7 @@
 
 svg       diagrams that use the old brick, changed in place. Running it twice changes nothing.
           Colours only: a sentence that names the old colour has to be changed by hand.
-pictures  recoloured copies of the engravings and Signal banners in public/assets/recoloured/.
+pictures  recoloured copies of the engravings, Signal banners and drawings in public/assets/recoloured/.
           Always made from the untouched original, which share pictures still use.
 """
 import pathlib
@@ -66,6 +66,17 @@ def pictures():
         im.save(to, quality=84, method=6)
         small.mkdir(exist_ok=True)
         im.resize((360, round(im.height * 360 / im.width)), Image.LANCZOS).save(small / f'{f.stem}.webp', quality=82, method=6)
+        done += 1
+    # Drawings inside an article, at twice the width of the text. An article names the copy itself.
+    drawings = ASSETS / 'recoloured/illustrations'
+    drawings.mkdir(exist_ok=True)
+    articles = ''.join(f.read_text() for f in (ASSETS.parents[1] / 'src/content').rglob('*.mdx'))
+    for f in sorted((ASSETS / 'illustrations').glob('*.png')):
+        if f'illustrations/{f.stem}.' not in articles:
+            continue
+        im = recolour(Image.open(f))
+        im = im.resize((1400, round(im.height * 1400 / im.width)), Image.LANCZOS) if im.width > 1400 else im
+        im.save(drawings / f'{f.stem}.webp', quality=80, method=6)
         done += 1
     print(f'{done} pictures made')
 

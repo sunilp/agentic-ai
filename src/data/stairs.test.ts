@@ -54,7 +54,7 @@ describe('waiting', () => {
     expect(waiting(8, 9).title).toBe('Lesson 9 is coming');
   });
   it('says so when the course is complete, and does not promise more', () => {
-    expect(waiting(9, 9).title).toBe('All nine lessons are here');
+    expect(waiting(9, 9).title).toBe('That is all nine lessons');
     expect(waiting(9, 9).line).not.toMatch(/coming|next/i);
   });
 });

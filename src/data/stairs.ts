@@ -52,9 +52,8 @@ export function climb(lesson: number): Flight {
   };
 }
 
-/** The film goes a little under the stone on every side, so no gap shows. */
-export function filmBox({ opening: [left, top, width, height] }: Stone): string {
-  const under = 0.7;
+/** The film goes a little under the stone on every side, so no gap shows. `under` is how much, in percent. */
+export function filmBox({ opening: [left, top, width, height] }: Stone, under = 0.7): string {
   return `left: ${(left - under).toFixed(2)}%; top: ${(top - under).toFixed(2)}%; width: ${(width + 2 * under).toFixed(2)}%; height: ${(height + 2 * under).toFixed(2)}%`;
 }
 
@@ -63,7 +62,7 @@ const word = (n: number) => WORDS[n] ?? String(n);
 
 /** What the queue at the foot of the stairs is waiting for. */
 export function waiting(lessons: number, planned: number): { title: string; line: string } {
-  if (lessons >= planned) return { title: `All ${word(lessons)} lessons are here`, line: 'Start with the first, or go on from where you stopped.' };
+  if (lessons >= planned) return { title: `That is all ${word(lessons)} lessons`, line: 'Start with the first, or go on from where you stopped.' };
   const total = `${word(planned)[0].toUpperCase()}${word(planned).slice(1)} lessons in all.`;
   return {
     title: lessons + 1 === planned ? `Lesson ${planned} is coming` : `Lessons ${lessons + 1} to ${planned} are coming`,

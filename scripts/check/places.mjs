@@ -249,7 +249,7 @@ const staircase = async (page) => {
       before = { right, src: stone.currentSrc.replace(/-\d+\.webp/, ''), foot };
     });
     const queue = document.querySelector('.queue'), floor = queue?.querySelector('.queue__landing');
-    if (!floor || !/Lessons? \d.* coming|lessons are here/.test(queue.innerText)) faults.push('nobody waits for the next lesson');
+    if (!floor || !/Lessons? \d.* coming|That is all/.test(queue.innerText)) faults.push('nobody waits for the next lesson');
     else {
       const people = [...queue.querySelectorAll('.queue__people img')].filter((p) => p.offsetWidth), at = people.map(box), top = box(floor).top;
       if (people.length < 4) faults.push(`${people.length} people in the queue`);
@@ -267,7 +267,7 @@ const filmWall = async (page, info) => {
     const film = document.querySelector('.film-wall__film').getBoundingClientRect(), wall = document.querySelector('.film-wall').getBoundingClientRect();
     return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), playing: !!document.querySelector('.film-wall iframe'), out: !!document.querySelector('.film-wall a') };
   });
-  const faults = await page.evaluate(() => fill(document.querySelector('.film-wall__film'), document.querySelector('.film-wall__stone')));
+  const faults = await page.evaluate(() => fill(document.querySelector('.film-wall__film'), document.querySelector('.film-wall__stone'), 0.005));
   if (!(await read()).out) return faults;
   await page.click('.film-wall a');
   const on = await read();
