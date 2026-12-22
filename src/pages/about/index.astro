@@ -1,5 +1,6 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
+import { AUTHOR, PUBLISHER } from '~/lib/structured-data';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
@@ -8,6 +9,7 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 <PageLayout
   title="About — Agent Engineering Lab"
   description="Agent Engineering Lab is a working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, and Lab Notes, grounded in evidence."
+  own={{ '@type': 'AboutPage', name: 'About', mainEntity: { ...PUBLISHER, founder: AUTHOR } }}
 >
   <ReadingPage vine={false}>
     <ReadingHead slot="head" title="Agent Engineering Lab" dek="A working publication on building agent systems that survive contact with reality." />

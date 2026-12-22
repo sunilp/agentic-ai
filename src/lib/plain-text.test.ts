@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { fullText, plainText, sitemapWithDates } from './plain-text';
+
+const URL_ = 'https://agenticlab.sunilprakash.com/recipes/one/';
+const page = (main: string, head = '') => `<!doctype html><html><head><title>One</title><link rel="canonical" href="${URL_}">${head}</head><body><header>Menu</header><main>${main}</main><footer>Foot</footer></body></html>`;
+const text = (main: string) => plainText(page(main))!.markdown;
+
+describe('the plain text of a page', () => {
+  it('starts with the title and says where it comes from', () => {
+    expect(text('<h1>One</h1><p>Words.</p>')).toBe(`# One\n\nSource: ${URL_}\n\nWords.\n`);
+  });
+  it('leaves out what is around the page and what only decorates it', () => {
+    const got = text('<h1>One</h1><nav>Steps</nav><div class="vine" aria-hidden="true">leaf</div><script>x()</script><button>Copy</button><aside class="reading__rail">All 22</aside><p>Words.</p><section class="next-piece">Walk on</section><aside class="book-end">Buy</aside>');
+    expect(got).toBe(`# One\n\nSource: ${URL_}\n\nWords.\n`);
+  });
+  it('keeps tables', () => {
+    expect(text('<h1>One</h1><table><thead><tr><th>Setup</th><th>Passed</th></tr></thead><tbody><tr><td>Workflow</td><td>23</td></tr></tbody></table>')).toMatch(/\| Setup\s+\| Passed \|\n\| -+ \| -+ \|\n\| Workflow \| 23\s+\|/);
+  });
+  it('keeps code as it was, with its language, also when it holds angle brackets', () => {
+    const got = text('<h1>One</h1><pre class="astro-code" data-language="python"><code><span class="line"><span>def f(x: list</span><span>&lt;int&gt;):</span></span>\n<span class="line">    return x</span></code></pre>');
+    expect(got).toContain('```python\ndef f(x: list<int>):\n    return x\n```');
+  });
+  it('makes every link and picture work from anywhere', () => {
+    const got = text('<h1>One</h1><p><a href="/patterns/">Patterns</a>, <a href="#two">below</a> and <a href="https://example.com/">out</a>.</p><img src="/a.png" alt="A gate"><img src="/b.png" alt="">');
+    expect(got).toContain('[Patterns](https://agenticlab.sunilprakash.com/patterns/)');
+    expect(got).toContain(`[below](${URL_}#two)`);
+    expect(got).toContain('[out](https://example.com/)');
+    expect(got).toContain('![A gate](https://agenticlab.sunilprakash.com/a.png)');
+    expect(got).not.toContain('b.png');
+  });
+  it('says what a drawing shows', () => {
+    expect(text('<h1>One</h1><figure><svg role="img" aria-label="Two agents and a gate"><text>x</text></svg><figcaption>The gate</figcaption></figure><svg><text>y</text></svg>')).toContain('Diagram: Two agents and a gate\n\nThe gate');
+  });
+  it('keeps what is folded away', () => {
+    expect(text('<h1>One</h1><details><summary>Answer</summary><p>B, because.</p></details>')).toMatch(/Answer[\s\S]*B, because\./);
+  });
+  it('keeps each fact with its name', () => {
+    expect(text('<h1>One</h1><dl><div><dt>Kind</dt><dd>Pattern</dd></div><div><dt>Layer</dt><dd><a href="/x/">Control</a></dd></div></dl>'))
+      .toContain('- **Kind:** Pattern\n- **Layer:** [Control](https://agenticlab.sunilprakash.com/x/)');
+    expect(text('<h1>One</h1><dl><dt>Kind</dt><dd>Pattern</dd><dt>Layer</dt><dd>Control</dd></dl>')).toContain('- **Kind:** Pattern\n- **Layer:** Control');
+  });
+  it('sets links apart that only a style keeps apart, and names one that holds only a picture', () => {
+    const got = text('<h1>One</h1><p><a href="/a/">A</a><a href="/b/">B</a></p><p><a href="/c/" aria-label="Play the lesson"><img src="/p.png" alt=""></a><a href="/d/"><img src="/p.png" alt=""></a></p>');
+    expect(got).toContain('/a/) [B](');
+    expect(got).toContain('[Play the lesson](');
+    expect(got).not.toContain('[](');
+  });
+  it('knows when the page last changed, if the page says so', () => {
+    expect(plainText(page('<h1>One</h1>', '<script type="application/ld+json">{"@type":"Article","dateModified":"2026-11-10T00:00:00.000Z"}</script>'))!.modified).toBe('2026-11-10');
+    expect(plainText(page('<h1>One</h1>'))!.modified).toBeUndefined();
+  });
+  it('skips hidden pages and pages that only send you on', () => {
+    expect(plainText(page('<h1>One</h1>', '<meta name="robots" content="noindex">'))).toBeUndefined();
+    expect(plainText('<!doctype html><title>Go</title><meta http-equiv="refresh" content="0;url=/x/">')).toBeUndefined();
+  });
+});
+
+describe('the sitemap', () => {
+  const entry = (path: string) => `<url><loc>https://agenticlab.sunilprakash.com${path}</loc></url>`;
+  it('gets a date where a page has one', () => {
+    expect(sitemapWithDates(entry('/a/') + entry('/b/'), new Map([['https://agenticlab.sunilprakash.com/a/', '2026-11-10']])))
+      .toBe('<url><loc>https://agenticlab.sunilprakash.com/a/</loc><lastmod>2026-11-10</lastmod></url>' + entry('/b/'));
+  });
+});
+
+describe('the full text', () => {
+  it('puts the pages under their sections, in the order given', () => {
+    const p = (path: string) => ({ url: `https://agenticlab.sunilprakash.com${path}`, title: path, markdown: `# ${path}\n` });
+    const got = fullText([p('/labs/b/'), p('/labs/'), p('/course/lesson-1/'), p('/book/01/'), p('/labs/a/')], [['Labs', '/labs/'], ['Course', '/course/']]);
+    expect(got.match(/^#+ .*$/gm)).toEqual(['# Agent Engineering Lab, full text', '# /labs/b/', '# /labs/a/', '# /course/lesson-1/']);
+    expect(got).toContain('LABS');
+  });
+});

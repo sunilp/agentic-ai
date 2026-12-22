@@ -108,10 +108,44 @@ export const inspect = (dist) => {
   return faults;
 };
 
+/** The words a reader gets from a page: not menus, drawings, or what is only for a hand. Kept apart from src/lib/plain-text.ts, which it checks. */
+const AROUND = ['reading__rail', 'section-anchors', 'gov-bar', 'next-piece', 'book-end', 'progress-reader'];
+const spoken = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+function* wordsOf(node) {
+  if (node.nodeName === '#text') yield* spoken(node.value);
+  if (['nav', 'script', 'style', 'template', 'button', 'svg'].includes(node.tagName) || attr(node, 'aria-hidden') === 'true') return;
+  if (attr(node, 'class')?.split(/\s+/).some((c) => AROUND.includes(c))) return;
+  for (const child of node.childNodes ?? []) yield* wordsOf(child);
+}
+
+/** What programs read: facts about every page, its text as Markdown without losing any, and an index that knows it. */
+export const forMachines = (dist) => {
+  const read = (file) => (existsSync(join(dist, file)) ? readFileSync(join(dist, file), 'utf8') : '');
+  const index = read('llms.txt');
+  const faults = [];
+  for (const file of filesIn(dist).filter((f) => f.endsWith('index.html'))) {
+    const nodes = [...walk(parse(read(file)))];
+    if (isRedirect(nodes) || nodes.some((n) => attr(n, 'name') === 'robots' && attr(n, 'content')?.includes('noindex'))) continue;
+    const path = file.replace(/index\.html$/, '');
+    const say = (what) => faults.push(`${path}: ${what}`);
+    const facts = nodes.filter((n) => attr(n, 'type') === 'application/ld+json').map((n) => n.childNodes[0]?.value ?? '');
+    if (!facts.length) say('no structured data');
+    else try { facts.forEach((f) => JSON.parse(f)); } catch { say('structured data that does not parse'); }
+    const main = nodes.find((n) => n.tagName === 'main');
+    const words = main ? [...wordsOf(main)].length : 0;
+    const plain = spoken(read(file.replace(/html$/, 'md'))).length;
+    if (plain < words * 0.9) say(`its plain text holds ${plain} of ${words} words`);
+    if (!index.includes(`(${SITE}${path})`)) say('not in llms.txt');
+  }
+  const there = new Set(filesIn(dist));
+  for (const [, path] of index.matchAll(/\(https:\/\/agenticlab\.sunilprakash\.com(\/[^)]*)\)/g)) if (!there.has(path.endsWith('/') ? `${path}index.html` : path)) faults.push(`llms.txt: ${path} leads nowhere`);
+  return faults;
+};
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dist = process.argv[2] ?? 'dist';
   if (!existsSync(dist) || !statSync(dist).isDirectory()) throw new Error(`${dist} is not there. Run pnpm build first.`);
-  const faults = inspect(dist);
+  const faults = [...inspect(dist), ...forMachines(dist)];
   oldLabels(dist).forEach((l) => console.log(`${l} (fine in a title or a summary)`));
   faults.forEach((f) => console.log(f));
   console.log(faults.length ? `${faults.length} faults` : 'the built site is sound');

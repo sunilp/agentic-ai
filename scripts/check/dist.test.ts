@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { inspect, oldLabels } from './dist.mjs';
+import { forMachines, inspect, oldLabels } from './dist.mjs';
 
 const made: string[] = [];
 /** A small built site: a home page and one more page, with `extra` files on top. */
@@ -106,4 +106,24 @@ describe('the built-site check', () => {
   it('says so when there is nothing to check', () => {
     expect(() => inspect(mkdtempSync(join(tmpdir(), 'empty-')))).toThrow(/no pages/);
   });
+});
+
+describe('what programs read', () => {
+  const canonical = `<link rel="canonical" href="${SITE}/">`;
+  const schema = '<script type="application/ld+json">{"@type":"WebSite"}</script>';
+  const long = 'word '.repeat(120);
+  const pages = (home: string, head: string, extra: Record<string, string> = {}) => site(`<h1>Home</h1><p>${home}</p>`, { 'book/index.html': '<!doctype html><meta http-equiv="refresh" content="0;url=/">', 'index.md': `# Home\n\n${home}`, 'llms.txt': `- [Home](${SITE}/)`, ...extra }, head);
+
+  it('passes a page with its facts, its plain text and a place in llms.txt', () =>
+    expect(forMachines(pages(long, canonical + schema))).toEqual([]));
+  it.each([
+    ['no structured data', pages.bind(null, long, canonical), 'no structured data'],
+    ['broken structured data', pages.bind(null, long, `${canonical}<script type="application/ld+json">{"@type"</script>`), 'structured data that does not parse'],
+    ['no plain text', pages.bind(null, long, canonical + schema, { 'index.md': '' }), 'its plain text holds 0 of 121 words'],
+    ['plain text with half missing', pages.bind(null, long, canonical + schema, { 'index.md': 'word '.repeat(60) }), 'its plain text holds 60 of 121 words'],
+    ['a page llms.txt forgot', pages.bind(null, long, canonical + schema, { 'llms.txt': 'nothing' }), 'not in llms.txt'],
+  ])('finds %s', (_, make, fault) => expect(forMachines(make())).toEqual([`/: ${fault}`]));
+  it('leaves hidden pages alone', () => expect(forMachines(pages(long, '<meta name="robots" content="noindex">', { 'llms.txt': '' }))).toEqual([]));
+  it('finds an address in llms.txt that leads nowhere', () =>
+    expect(forMachines(pages(long, canonical + schema, { 'llms.txt': `[a](${SITE}/) [b](${SITE}/gone/)` }))).toEqual(['llms.txt: /gone/ leads nowhere']));
 });

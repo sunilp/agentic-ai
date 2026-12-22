@@ -2,13 +2,17 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 import { STEPS, stepByN } from '~/data/governance-path';
 import { byLayer, bySlug, ENTRIES, type Layer } from '~/data/pattern-language';
+import { isFree } from '~/lib/book';
+import { COURSE_TITLE } from '~/lib/course';
+import { byStanding, standing } from '~/lib/evidence';
+import { lessons, upcoming } from './course/_lessons';
 
 // Generated llms.txt: a curated, link-first index of the Lab for LLMs and
 // answer engines. Built from the content collections so it never goes stale.
 export async function GET(context: APIContext) {
   const base = (context.site?.toString() ?? 'https://agenticlab.sunilprakash.com/').replace(/\/$/, '');
 
-  const [chapters, fieldNotes, signal, recipes, labs, architecture, patternEssays, governanceEssays] = await Promise.all([
+  const [chapters, fieldNotes, signal, recipes, labs, architecture, patternEssays, governanceEssays, evidence, projects] = await Promise.all([
     getCollection('chapters'),
     getCollection('fieldNotes'),
     getCollection('signal'),
@@ -17,6 +21,8 @@ export async function GET(context: APIContext) {
     getCollection('architecture'),
     getCollection('patterns'),
     getCollection('governance'),
+    getCollection('evidence'),
+    getCollection('projects'),
   ]);
 
   const byDateDesc = (a: any, b: any) =>
@@ -36,8 +42,11 @@ export async function GET(context: APIContext) {
     .join('\n');
   const ch = [...chapters]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map((e) => `- [${e.data.title}](${base}/book/${e.id}/): ${e.data.description ?? ''}`)
+    .map((e) => `- [${e.data.title}](${base}/book/${e.id}/)${isFree(e) ? '' : ' (preview)'}: ${e.data.description ?? ''}`)
     .join('\n');
+  const course = lessons.map((l) => `- [Lesson ${l.n}: ${l.title}](${base}${l.href})${upcoming(l) ? ' (not out yet)' : ''}: ${l.summary}`).join('\n');
+  const ev = [...evidence].sort(byStanding).map((e) => `- [${e.data.title}](${base}/evidence/${e.id}/) (${standing(e.data)}): ${e.data.description}`).join('\n');
+  const pr = [...projects].sort((a, b) => a.data.title.localeCompare(b.data.title)).map((e) => `- [${e.data.title}](${base}/projects/${e.id}/): ${e.data.tagline}`).join('\n');
 
   // Essays exist for both patterns and anti-patterns (~26 total); link only entries
   // that have a published page, same guard as /patterns/index.astro.
@@ -79,28 +88,29 @@ export async function GET(context: APIContext) {
 
   const body = `# Agent Engineering Lab
 
-> A working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, Lab Notes, and Architecture blueprints, grounded in evidence. Written by Sunil Prakash.
+> A working publication on building AI agents that hold up in production, by Sunil Prakash. It has a book, a catalogue of named patterns, a 22-step AI governance guide, architecture blueprints, experiments with published results, and a free video course.
 
-- Site: ${base}/
-- Full text for ingestion: ${base}/llms-full.txt
+- [The site](${base}/)
+- One page as Markdown: add index.md to its address, for example ${base}/governance/index.md
+- Governance, blueprints, patterns, field notes, signals, recipes, labs, evidence and course in one file: ${base}/llms-full.txt
 - RSS: ${base}/rss.xml
 - The book, "Agentic AI for Serious Engineers" (the canonical reference): https://www.amazon.com/dp/B0GVG6848F
 
 ## What this is
 
-The Lab is a layered editorial system. The book is the canonical reference. Four ongoing streams sit alongside it: Field Notes are observations from inside the work, Signals are commentary on the discourse around agent engineering, Recipes are buildable-in-an-afternoon walkthroughs with verified code, and Lab Notes are empirical experiments with measured results. Evidence, Patterns, and Projects are reference material.
+The Lab is a layered editorial system. The book is the canonical reference. Four ongoing streams sit alongside it: Field Notes are observations from inside the work, Signals are commentary on the discourse around agent engineering, Recipes are buildable-in-an-afternoon walkthroughs with verified code, and Lab Notes are empirical experiments with measured results. Evidence, Patterns, and Projects are reference material. A free video course teaches the same ground from the beginning.
 
 ## AI governance, from scratch
 
 One opinionated path from no AI governance to running it across many teams, built on the open AI governance framework (https://github.com/sunilp/ai-governance-framework, v2.5.0). Every step rests only on earlier steps.
 ${governance}
 
-Index: ${base}/governance/
+[All steps](${base}/governance/)
 
 ## Architecture blueprints
 ${arch}
 
-Index: ${base}/architecture/
+[All blueprints](${base}/architecture/)
 
 ## Patterns
 ${patterns}
@@ -110,39 +120,60 @@ ${patterns}
 Named failures, not recommendations. Each one names the pattern that replaces it.
 ${antiPatterns}
 
-Index: ${base}/patterns/
+[The whole catalogue](${base}/patterns/)
 
 ## Field Notes
 ${fn}
 
-Index: ${base}/field-notes/
+[All field notes](${base}/field-notes/)
 
 ## Signals
 ${sg}
 
-Index: ${base}/signal/
+[All signals](${base}/signal/)
 
 ## Recipes
 ${rc}
 
-Index: ${base}/recipes/
+[All recipes](${base}/recipes/)
 
 ## Lab Notes
 ${lab}
 
-Index: ${base}/labs/
+[All labs](${base}/labs/)
+
+## Evidence
+${ev}
+
+[All the evidence](${base}/evidence/)
+
+## Course
+
+${COURSE_TITLE}, a free video course.
+${course}
+
+[The course](${base}/course/)
 
 ## The book
 
+Chapters marked preview are complete only in the book.
 ${ch}
+
+[About the book](${base}/book/)
+
+## Projects from the book
+${pr}
+
+[All projects](${base}/projects/)
 
 ## Navigation
 
-- Home: ${base}/
-- About: ${base}/about/
-- Start here: ${base}/start/
-- Manifesto: ${base}/manifesto/
-- Patterns: ${base}/patterns/
+- [Start here](${base}/start/)
+- [Topics](${base}/topics/): the same work, sorted by question
+- [Glossary](${base}/glossary/)
+- [Videos](${base}/videos/)
+- [Manifesto](${base}/manifesto/)
+- [About](${base}/about/)
 
 ## Voice and audience
 

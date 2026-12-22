@@ -35,6 +35,7 @@ const all = { href: '/labs/', label: 'See all labs' };
 <PageLayout
   title={`${d.title} — Lab Report`}
   description={d.description}
+  articleData={{ section: 'Lab Notes', headline: d.title, publishedTime: d.date.toISOString() }}
 >
   <ReadingPage>
     <ReadingHead

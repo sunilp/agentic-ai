@@ -30,6 +30,7 @@ const all = { href: '/evidence/', label: 'See all the evidence' };
 <PageLayout
   title={`${d.title} — Evidence`}
   description={d.description}
+  articleData={{ section: 'Evidence', headline: d.title, modifiedTime: d.corrected?.toISOString(), isWithdrawn: d.status === 'withdrawn' }}
 >
   <ReadingPage>
     <ReadingHead

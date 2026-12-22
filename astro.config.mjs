@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 import sitemap from '@astrojs/sitemap';
+import { plainTextFiles } from './src/integrations/plain-text';
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,6 +26,7 @@ export default defineConfig({
     mdx(),
     svelte(),
     sitemap({ filter: (page) => !page.endsWith('/bench/') }), // hidden, see src/pages/bench
+    plainTextFiles(), // after the sitemap, which it adds dates to
   ],
   vite: {
     build: {
