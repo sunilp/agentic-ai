@@ -26,7 +26,7 @@ The system has four layers, each responsible for a distinct concern. The diagram
 **Agent loop.** The orchestration layer comes in three configurations, each built in a different chapter:
 
 1. **Workflow** (`src/ch03/workflow.py`): Fixed pipeline. Retrieve, build context, answer. One model call. Deterministic control flow.
-2. **Single agent** (`src/ch03/agent.py`): Up to 5 steps. It can call the tools you register, such as another search, and it flags weak answers for a person.
+2. **Single agent** (`src/ch03/agent.py`): A budget of 5 steps. It can call the tools you register, such as another search, and it flags weak answers for a person.
 3. **Multi-agent** (`src/ch04_multiagent/`): A retriever finds the passages, a reasoner writes the answer from them, and a verifier checks the answer against its sources. If the verifier objects, the reasoner tries again with the objection in hand.
 
 **Response pipeline.** The single agent gives its answer a confidence, based on how relevant the passages were and on whether the answer cites a source. Below 0.6 it returns the answer with a flag that says a person should look. A stricter version would check that every citation points at a document in the index, and ask again when one does not.
@@ -36,7 +36,7 @@ The system has four layers, each responsible for a distinct concern. The diagram
 This project is built twice to demonstrate the core architectural tradeoff:
 
 1. **Workflow** (`src/ch03/workflow.py`): Fixed pipeline. Retrieve, build context, answer. One model call. Deterministic.
-2. **Agent** (`src/ch03/agent.py`): Up to 5 steps. It can call the tools you register. One model call or several.
+2. **Agent** (`src/ch03/agent.py`): A budget of 5 steps. It can call the tools you register. One model call or several.
 
 `ComparisonRunner` in `src/ch03/compare.py` runs both on the same questions and prints tokens, time, confidence and flags side by side. It gives the agent no tools, so register a search tool there if you want the agent to search again.
 

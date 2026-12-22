@@ -12,7 +12,7 @@ Each `.jsonl` file is one setup, with one answer on each line: the question, the
 
 ## Why there are two copies
 
-The first scorer read a `[source:` marker inside inline code as a citation, so it failed answers that only explained how citations are written. The second scorer leaves out markers inside code. No model was called again. `RESCORE.md` lists each score that changed: one in the main run and five in the repeats, all for the single agent, and all from wrong to right. The evidence page uses the second scores.
+The first scorer read a `[source:` marker inside inline code as a citation, so it failed answers that only explained how citations are written. The second scorer leaves out markers inside code. No model was called again. `RESCORE.md` lists each score that changed: one in the main run and five in the repeats, all for the single agent, and all from fail to pass. The evidence page uses the second scores.
 
 ## Check the scores
 

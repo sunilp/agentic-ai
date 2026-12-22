@@ -168,12 +168,19 @@ def main() -> int:
     wrong = 0
     for run, (setups, times) in RUNS.items():
         print(run)
+        files = {path.stem for path in (HERE / run).glob("*.jsonl")}
+        if files != {*setups, "verifier_recall"} and files != {*setups}:
+            wrong += 1
+            print(f"  the files are {sorted(files)}")
         for setup in setups:
             records = lines(HERE / run / f"{setup}.jsonl")
             expected = sorted((q, n) for q in questions for n in range(times))
             if sorted((r["case_id"], r["repeat"]) for r in records) != expected:
                 wrong += 1
                 print(f"  {setup}: an answer is missing or there twice")
+            if any(r["arm"] != setup for r in records):
+                wrong += 1
+                print(f"  {setup}: an answer from another setup")
             passed = 0
             for record in records:
                 question = questions[record["case_id"]]
