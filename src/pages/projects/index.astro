@@ -23,7 +23,7 @@ const entries = (await getCollection('projects')).sort((a, b) => a.data.title.lo
     </header>
 
     {entries.length === 0 ? (
-      <p style="color: var(--fg-light); font-style: italic;">No projects yet.</p>
+      <p style="color: var(--soft); font-style: italic;">No projects yet.</p>
     ) : (
       <MagazineGrid cols={3}>
         {entries.map((e) => (
@@ -50,9 +50,9 @@ const entries = (await getCollection('projects')).sort((a, b) => a.data.title.lo
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-5);
-    background: var(--paper);
-    color: var(--fg);
-    border: 1px solid var(--fg-faint);
+    background: var(--page);
+    color: var(--ink);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
@@ -65,12 +65,12 @@ const entries = (await getCollection('projects')).sort((a, b) => a.data.title.lo
   .proj-card__name {
     font-family: var(--font-display);
     font-size: var(--display-3);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-snug);
   }
 
   .proj-card__tagline {
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-2);
     line-height: var(--lh-snug);
     margin: 0;
@@ -78,12 +78,12 @@ const entries = (await getCollection('projects')).sort((a, b) => a.data.title.lo
   }
 
   .proj-card__stats {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--fg-light);
+    color: var(--soft);
     display: flex;
     gap: var(--space-2);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
     padding-top: var(--space-3);
   }
 </style>

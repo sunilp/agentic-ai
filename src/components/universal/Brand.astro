@@ -1,6 +1,6 @@
 ---
 /**
- * Brand — typographic wordmark, Fraunces 900 italic, "Lab" in brick.
+ * Brand — typographic wordmark, the name in Marcellus.
  * The ring-gate logo mark lives in the favicon + footer colophon, not here.
  */
 interface Props {
@@ -14,17 +14,16 @@ const { size = 'md' } = Astro.props;
 </a>
 
 <style>
-  .brand { display: inline-flex; align-items: baseline; color: var(--fg); text-decoration: none; }
+  .brand { display: inline-flex; align-items: baseline; color: var(--ink); text-decoration: none; }
 
   .brand__title {
     font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 900;
+    font-weight: 400;
     letter-spacing: -0.01em;
     line-height: 1;
   }
 
-  .brand__accent { color: var(--brick); }
+  .brand__accent { color: var(--accent); }
 
   .brand--sm .brand__title { font-size: 19px; }
   .brand--md .brand__title { font-size: 24px; }

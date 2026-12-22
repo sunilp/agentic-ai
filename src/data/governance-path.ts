@@ -382,7 +382,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 14, slug: '14-explain-disclose-allow-appeal', part: 'IV',
-    title: 'Explain, disclose and allow appeal', short: 'Explain · appeal',
+    title: 'Explain, disclose and allow appeal', short: 'Explain and appeal',
     checklist: { item: 'EXPLANATION, APPEAL', response: 'AVAILABLE' },
     doneWhen: 'An affected person can find out, and contest the outcome.',
     keptWhen: 'At each formal review the request log shows every contest answered by someone who could change the outcome, and a planted contest still reaches the decider after any change to the channel or the label.',
@@ -425,7 +425,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 16, slug: '16-bound-reliability-safety-privacy', part: 'IV',
-    title: 'Bound reliability, safety and privacy', short: 'Safety · privacy',
+    title: 'Bound reliability, safety and privacy', short: 'Safety and privacy',
     checklist: { item: 'LIMITS', response: 'TESTED PER TIER' },
     doneWhen: 'Hallucination, abuse and leak limits are tested per tier.',
     doneWhenSmall: 'Your wrong-output, abuse and leak limits are committed before the evaluation job, and each has judged a run.',
@@ -447,7 +447,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 17, slug: '17-govern-models-vendors-prompts-retrieval', part: 'V',
-    title: 'Govern models, vendors, prompts and retrieval', short: 'Models · prompts · RAG',
+    title: 'Govern models, vendors, prompts and retrieval', short: 'Models, prompts, RAG',
     checklist: { item: 'MODELS, PROMPTS', response: 'VERSIONED · REVIEWED' },
     doneWhen: 'Prompts and model versions are reviewed and versioned like code.',
     doneWhenSmall: 'Every prompt change goes through a pull request that runs the suite and gets the review its tier requires.',
@@ -474,7 +474,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 18, slug: '18-agents-identity-and-bounded-authority', part: 'V',
-    title: 'Give agents identity and bounded authority', short: 'Agent identity · authority',
+    title: 'Give agents identity and bounded authority', short: 'Agent identity, authority',
     checklist: { item: 'AGENT AUTHORITY', response: 'GRANTED · BOUNDED' },
     doneWhen: "No agent can call a tool it wasn't granted.",
     doneWhenSmall: 'Every agent runs on its own identity, and an ungranted call through your tool proxy is refused and logged.',

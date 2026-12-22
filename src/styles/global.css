@@ -1,11 +1,10 @@
 /* Global stylesheet — imports tokens + reset, sets baseline element styles. */
 
-/* Self-hosted fonts (fontsource). Fraunces carries opsz+wght axes. */
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource-variable/fraunces/opsz-italic.css';
-@import '@fontsource/eb-garamond/400.css';
-@import '@fontsource/eb-garamond/500.css';
-@import '@fontsource/eb-garamond/400-italic.css';
+/* Self-hosted fonts (fontsource). */
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource/marcellus/latin-ext-400.css';
+@import '@fontsource-variable/albert-sans/wght.css';
+@import '@fontsource-variable/albert-sans/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
@@ -29,7 +28,7 @@ html { scroll-padding-top: 92px; }
 
 h1 {
   font-family: var(--font-display);
-  font-weight: 340;
+  font-weight: 400;
   font-size: var(--display-1);
   line-height: var(--lh-tight);
   letter-spacing: var(--tracking-tight);
@@ -37,7 +36,7 @@ h1 {
 
 h2 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   font-size: var(--display-2);
   line-height: var(--lh-tight);
   letter-spacing: var(--tracking-tight);
@@ -45,7 +44,7 @@ h2 {
 
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: var(--display-4);
   line-height: var(--lh-snug);
 }
@@ -54,7 +53,7 @@ p { margin-bottom: var(--space-4); }
 
 code, pre {
   font-family: var(--font-mono);
-  background: var(--paper-recess);
+  background: var(--inset);
 }
 
 /* inline code — runs alongside body prose, needs to read as part of a sentence.
@@ -65,7 +64,7 @@ code {
   font-size: 0.92em;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
-  border: 1px solid #e6e2d6;
+  border: 1px solid var(--line);
   color: var(--ink);
   overflow-wrap: break-word;
 }
@@ -77,8 +76,7 @@ pre {
   padding: var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--code-border);
-  border-left: 3px solid var(--brick);
-  background: var(--code-bg);
+  background: var(--white);
   overflow-x: auto;
 }
 
@@ -94,6 +92,6 @@ a {
   transition: color var(--dur-micro) var(--ease-out);
 }
 
-a:hover { color: var(--brick); }
+a:hover { color: var(--accent); }
 
-:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

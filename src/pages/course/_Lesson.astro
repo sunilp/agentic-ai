@@ -135,47 +135,47 @@ function chapterUrl(at: string) {
 
 <style>
   .lesson-book { margin: var(--space-6) 0 0; padding: var(--space-5) 0 var(--space-2); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .lesson-book__h { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 var(--space-2); }
+  .lesson-book__h { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 var(--space-2); }
   .lesson-book__dek { font-family: var(--font-body); font-size: 18px; line-height: 1.5; margin: 0 0 var(--space-4); max-width: 64ch; }
-  .lesson-book__dek a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick); }
+  .lesson-book__dek a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
   .lesson-book__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
-  .lesson-book__list li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--fg-faint); }
-  .lesson-book__chapter { color: var(--fg); text-decoration: none; }
-  .lesson-book__chapter:hover .lesson-book__title { color: var(--brick); }
-  .lesson-book__label { display: block; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--brick); }
+  .lesson-book__list li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .lesson-book__chapter { color: var(--ink); text-decoration: none; }
+  .lesson-book__chapter:hover .lesson-book__title { color: var(--accent); }
+  .lesson-book__label { display: block; font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); }
   .lesson-book__title { font-family: var(--font-display); font-size: 21px; line-height: 1.25; }
-  .lesson-book__tag { align-self: start; font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light, #5b5b58); white-space: nowrap; }
-  .lesson-book__tag.is-free { color: var(--brick); }
-  .lesson-book__why { grid-column: 1 / -1; font-family: var(--font-body); font-size: 16.5px; line-height: 1.45; color: #3c3c3a; }
+  .lesson-book__tag { align-self: start; font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); white-space: nowrap; }
+  .lesson-book__tag.is-free { color: var(--accent); }
+  .lesson-book__why { grid-column: 1 / -1; font-family: var(--font-body); font-size: 16.5px; line-height: 1.45; color: var(--soft); }
   @media (max-width: 600px) { .lesson-book__list li { grid-template-columns: 1fr; } }
   .lesson-links {
     display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6);
     margin: calc(var(--space-3) * -1) 0 var(--space-5); font-family: var(--font-body); font-size: 18px;
   }
   .lesson-links a {
-    color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick);
+    color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   }
-  .lesson-links a:hover { color: var(--brick); }
+  .lesson-links a:hover { color: var(--accent); }
 
   .lesson-body { margin-bottom: var(--space-8); }
   .lesson-body :global(h2:first-child) { margin-top: var(--space-5); }
 
   .sittings { list-style: none; margin: 0 0 var(--space-4); padding: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
   .sittings li { margin: 0; padding: var(--space-3) 0; }
-  .sittings li + li { border-top: 1px solid var(--fg-faint); }
+  .sittings li + li { border-top: 1px solid var(--line); }
   .sittings__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin: 0; }
-  .sittings__head b { font-family: var(--font-display); font-weight: 500; font-size: 20px; }
-  .sittings__head span { font-style: italic; color: var(--fg-light); }
-  .sittings__head a { margin-left: auto; font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.04em; white-space: nowrap; }
-  .sittings__covers { margin: 2px 0 0; color: #3c3c3a; }
+  .sittings__head b { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+  .sittings__head span { font-style: italic; color: var(--soft); }
+  .sittings__head a { margin-left: auto; font-family: var(--font-body); font-size: var(--meta-3); white-space: nowrap; }
+  .sittings__covers { margin: 2px 0 0; color: var(--soft); }
 
   .chapters { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
   .chapters li { margin: 0; }
-  .chapters li + li { border-top: 1px solid var(--fg-faint); }
+  .chapters li + li { border-top: 1px solid var(--line); }
   .chapters a { display: grid; grid-template-columns: var(--time-width, 58px) minmax(0, 1fr); gap: var(--space-3); align-items: baseline; padding: 7px 0; text-decoration: none; }
-  .chapters__at { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.04em; color: var(--brick); }
-  .chapters a:hover .chapters__title { color: var(--brick); }
+  .chapters__at { font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); }
+  .chapters a:hover .chapters__title { color: var(--accent); }
 
   .chapters--long { --time-width: 66px; }
 

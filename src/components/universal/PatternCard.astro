@@ -2,7 +2,7 @@
 /**
  * PatternCard, the visual sibling of the blueprint summary card in ArchitectureLayout.astro.
  *
- * Same family as the blueprint card: a definition list of labelled rows, brick list
+ * Same family as the blueprint card: a definition list of labelled rows, accent list
  * markers, the same spacing tokens. A reader moving between /architecture/ and
  * /patterns/ should see one system, not two card designs.
  */
@@ -41,7 +41,7 @@ const stageLine = [
     {e.alsoKnownAs && e.alsoKnownAs.length > 0 && (
       <div class="pattern-card__row">
         <dt>Also known as</dt>
-        <dd>{e.alsoKnownAs.join(' · ')}</dd>
+        <dd>{e.alsoKnownAs.join(', ')}</dd>
       </div>
     )}
 
@@ -106,8 +106,8 @@ const stageLine = [
   .pattern-card {
     margin: var(--space-5) 0 var(--space-6);
     padding: var(--space-4) var(--space-5);
-    background: var(--brick-wash);
-    border-left: 3px solid var(--brick);
+    background: var(--accent-wash);
+    border-left: 3px solid var(--accent);
   }
 
   .pattern-card__list { margin: 0; }
@@ -120,15 +120,13 @@ const stageLine = [
   }
 
   .pattern-card__row + .pattern-card__row {
-    border-top: 1px solid rgba(155, 74, 63, 0.18);
+    border-top: 1px solid rgb(163 15 88 / 0.18);
   }
 
   .pattern-card__row dt {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--brick);
+    color: var(--accent);
     padding-top: 3px;
   }
 
@@ -137,7 +135,7 @@ const stageLine = [
     font-family: var(--font-body);
     font-size: var(--body-2);
     line-height: var(--lh-snug);
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .pattern-card__prior,
@@ -150,7 +148,7 @@ const stageLine = [
   .pattern-card__prior li,
   .pattern-card__forces li { margin: 0 0 2px; }
   .pattern-card__prior li::marker,
-  .pattern-card__forces li::marker { color: var(--brick); }
+  .pattern-card__forces li::marker { color: var(--accent); }
 
   @media (max-width: 720px) {
     .pattern-card__row { grid-template-columns: 1fr; gap: 2px; }

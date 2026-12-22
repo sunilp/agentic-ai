@@ -15,7 +15,7 @@ import TraceReplay from '~/components/islands/TraceReplay.svelte';
 >
   <Container>
     <header class="bench__header">
-      <Tag variant="accent">The Bench · Playground</Tag>
+      <Tag variant="accent">Playground</Tag>
       <KineticHeading level={1}>The Bench</KineticHeading>
       <Dek italic>Interactive experiments you can run in the browser. Read the Field Note, then come break it here.</Dek>
     </header>
@@ -61,28 +61,28 @@ import TraceReplay from '~/components/islands/TraceReplay.svelte';
   .bench__demo-title,
   .bench__more-title {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--display-3);
     margin: 0 0 var(--space-2);
   }
   .bench__demo-dek,
   .bench__more p {
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-1);
     line-height: var(--lh-base);
     max-width: 60ch;
     margin: 0 0 var(--space-3);
   }
-  .bench__src { font-family: var(--font-mono); font-size: var(--meta-2); color: var(--fg-light); }
+  .bench__src { font-family: var(--font-body); font-size: var(--meta-2); color: var(--soft); }
   .bench__trace { margin-bottom: var(--space-9); }
   .bench__trace-dek {
     margin-top: var(--space-2);
     margin-bottom: var(--space-3);
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-1);
     line-height: var(--lh-base);
     max-width: 60ch;
   }
-  .bench__demo a, .bench__more a, .bench__src a { color: var(--brick); border-bottom: 1px solid var(--brick); }
-  .bench__demo a:hover, .bench__more a:hover, .bench__src a:hover { color: var(--fg); border-color: var(--fg); }
+  .bench__demo a, .bench__more a, .bench__src a { color: var(--accent); border-bottom: 1px solid var(--accent); }
+  .bench__demo a:hover, .bench__more a:hover, .bench__src a:hover { color: var(--ink); border-color: var(--ink); }
 </style>

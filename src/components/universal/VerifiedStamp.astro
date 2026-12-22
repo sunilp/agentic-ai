@@ -28,37 +28,35 @@ const versionPairs = Object.entries(versions);
   .verified-stamp {
     margin: var(--space-5) 0;
     padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--fg-faint);
+    border: 1px solid var(--line);
     border-left: 3px solid var(--ink);
     border-radius: var(--radius-md);
-    background: var(--paper-recess);
-    font-family: var(--font-mono);
+    background: var(--inset);
+    font-family: var(--font-body);
     font-size: var(--meta-1);
     line-height: 1.7;
   }
 
   .verified-stamp__label {
     color: var(--ink);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
     font-size: var(--meta-2);
     font-weight: 600;
     margin-bottom: var(--space-2);
   }
 
   .verified-stamp__versions {
-    color: var(--fg-light);
+    color: var(--soft);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
   }
 
   .verified-stamp__name {
-    color: var(--fg);
+    color: var(--ink);
     font-weight: 500;
   }
 
   .verified-stamp__sep {
-    color: var(--fg-lighter);
+    color: var(--soft);
   }
 </style>

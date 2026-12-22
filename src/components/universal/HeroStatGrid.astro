@@ -1,7 +1,7 @@
 ---
 /**
  * HeroStatGrid — Evidence page hero with 2 (or more) giant stats side-by-side.
- * One default color (ink), one accent (brick-red) by convention.
+ * One default color (ink), one accent (accent) by convention.
  */
 interface Stat {
   value: string;
@@ -36,8 +36,8 @@ const { items } = Astro.props;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: var(--space-1);
-    background: var(--fg-faint);
-    border: 1px solid var(--fg-faint);
+    background: var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     overflow: hidden;
   }
@@ -45,32 +45,30 @@ const { items } = Astro.props;
   .hero-stat-grid__stat {
     text-align: center;
     padding: var(--space-6) var(--space-4);
-    background: var(--paper);
+    background: var(--page);
   }
 
   .hero-stat-grid__stat--accent {
-    background: var(--brick-wash);
+    background: var(--accent-wash);
   }
 
   .hero-stat-grid__value {
     font-family: var(--font-display);
     font-size: clamp(36px, 5vw, 56px);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
-    color: var(--fg);
+    color: var(--ink);
     letter-spacing: var(--tracking-tight);
   }
 
   .hero-stat-grid__stat--accent .hero-stat-grid__value {
-    color: var(--brick);
+    color: var(--accent);
   }
 
   .hero-stat-grid__label {
     margin-top: var(--space-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 </style>

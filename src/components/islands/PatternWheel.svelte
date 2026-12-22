@@ -35,24 +35,20 @@
 
   const MARK_R = 9.5;
 
-  // Colour encodes layer, one hue per sector. Selection/hover use an ink halo
-  // instead of hue, since brick is now control's colour, not a state marker.
-  // All three re-validated all-pairs (every sector touches every other on a
-  // wheel, so every pair must clear the floor, not just an adjacent-pair
-  // sampling): worst-case CVD deltaE 15.4 protanopia vs an 8 target, 16.3
-  // tritan, 19.1 normal vision, chroma above floor, all >=3:1 on the surface.
+  // Colour encodes layer, one hue per sector. Selection and hover use an ink
+  // halo instead of a hue, because the accent is control's colour here.
+  // Every sector touches every other on a wheel, so all three pairs were
+  // checked: the closest is blue against control at 18.2 for red-blind
+  // readers, against a floor of 8.
   const LAYER_COLOR: Record<string, string> = {
-    capability: '#205599',
-    control: '#9b4a3f',
+    capability: '#1a57c0',
+    control: '#a30f58',
     evidence: '#b08d20',
   };
 
-  // Numeral colour is derived per layer, not set once globally: gold is much
-  // lighter than blue and brick, so the light numeral that reads on those two
-  // goes muddy on gold (measured ~2.57:1). Ink on gold measures ~5.53:1; light
-  // on blue and brick measure ~6.08:1 and ~4.98:1. All three clear 4.5:1.
-  const NUMERAL_LIGHT = '#e8e8e8';
-  const NUMERAL_INK = '#1a1a1a';
+  // White reads on blue (6.6:1) and control (7.6:1). Gold is lighter and needs ink (4.5:1).
+  const NUMERAL_LIGHT = '#ffffff';
+  const NUMERAL_INK = '#17301f';
   const NUMERAL_COLOR: Record<string, string> = {
     capability: NUMERAL_LIGHT,
     control: NUMERAL_LIGHT,
@@ -294,7 +290,7 @@
     {#if activeEntry}
       <div class="wheel__detail-head">
         <span class={`wheel__legend-swatch wheel__legend-swatch--${activeEntry.layer}`} aria-hidden="true"></span>
-        <span class="wheel__detail-cell">{activeEntry.layer} &middot; {activeEntry.primaryStage}</span>
+        <span class="wheel__detail-cell">{activeEntry.layer}, {activeEntry.primaryStage}</span>
         {#if activeEntry.kind === 'anti-pattern'}<span class="wheel__detail-tag">anti-pattern</span>{/if}
       </div>
       <h3 class="wheel__detail-name">{activeEntry.name}</h3>
@@ -344,28 +340,28 @@
   }
 
   /* Same idiom as .pat-group__header / .arch-layer__header below and on the
-     architecture index: a 2px brick rule under the header ties the wheel's
+     architecture index: a 2px accent rule under the header ties the wheel's
      own heading to the rest of the page's section headers, so the wheel and
      its detail panel read as one composed figure, not a chart bolted to a
      sidebar. */
   .wheel__header {
     margin: 0 0 var(--space-5, 24px);
     padding-bottom: var(--space-2, 8px);
-    border-bottom: 1px solid var(--ink, #1a1a1a);
+    border-bottom: 1px solid var(--ink);
   }
 
   .wheel__title {
     font-family: var(--font-display, Georgia, serif);
     font-size: var(--display-2, 24px);
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
     margin: 0 0 4px;
   }
 
   .wheel__dek {
     font-family: var(--font-body, Georgia, serif);
-    font-size: var(--body-3, 14px);
+    font-size: var(--body-3);
     line-height: var(--lh-snug, 1.35);
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     max-width: var(--reader-max, 660px);
     margin: 0;
   }
@@ -394,9 +390,9 @@
     width: var(--wide);
     max-width: 100%;
     padding: var(--space-4, 16px);
-    background: var(--paper-bright, #fff);
-    border: 1px solid var(--fg-faint, #e8e8e8);
-    border-radius: var(--radius-md, 4px);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
@@ -410,48 +406,44 @@
   }
 
   .wheel__bg {
-    fill: var(--paper-bright, #fff);
+    fill: var(--white);
     cursor: default;
   }
 
   .wheel__ring-line {
     fill: none;
-    stroke: var(--fg-faint, #e8e8e8);
+    stroke: var(--line);
     stroke-width: 1;
   }
 
   .wheel__ring-line--edge {
-    stroke: var(--ink, #1a1a1a);
+    stroke: var(--ink);
     opacity: 0.55;
   }
 
   .wheel__sector-line {
-    stroke: var(--fg-faint, #e8e8e8);
+    stroke: var(--line);
     stroke-width: 1;
   }
 
   .wheel__label-halo {
-    fill: var(--paper-bright, #fff);
+    fill: var(--white);
     opacity: 0.9;
     pointer-events: none;
   }
 
   .wheel__ring-label {
-    font-family: var(--font-mono, monospace);
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    fill: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: 11px;
+    fill: var(--soft);
     pointer-events: none;
   }
 
   .wheel__sector-label {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-body);
     font-size: 11.5px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    fill: var(--fg, #1a1a1a);
+    fill: var(--ink);
     pointer-events: none;
   }
 
@@ -460,21 +452,21 @@
      sector started the selection. */
   .wheel__chord {
     fill: none;
-    stroke: var(--ink, #1a1a1a);
+    stroke: var(--ink);
     stroke-width: 1.8;
     opacity: 0.6;
   }
 
   .wheel__chord--capability {
-    stroke: var(--layer-capability, #205599);
+    stroke: var(--layer-capability);
   }
 
   .wheel__chord--control {
-    stroke: var(--layer-control, #9b4a3f);
+    stroke: var(--layer-control);
   }
 
   .wheel__chord--evidence {
-    stroke: var(--layer-evidence, #b08d20);
+    stroke: var(--layer-evidence);
   }
 
   .wheel__chord--escape {
@@ -491,29 +483,26 @@
      hue. A 2px surface gap is kept between adjacent marks at the geometry
      level (src/lib/pattern-wheel.ts), not here. */
   .wheel__mark-shape {
-    fill: var(--paper-bright, #fff);
-    stroke: var(--ink, #1a1a1a);
+    fill: var(--white);
+    stroke: var(--ink);
     stroke-width: 1;
     transition: fill 120ms ease, stroke-width 120ms ease, opacity 120ms ease;
   }
 
   .wheel__mark--capability .wheel__mark-shape {
-    fill: var(--layer-capability, #205599);
+    fill: var(--layer-capability);
   }
 
   .wheel__mark--control .wheel__mark-shape {
-    fill: var(--layer-control, #9b4a3f);
+    fill: var(--layer-control);
   }
 
   .wheel__mark--evidence .wheel__mark-shape {
-    fill: var(--layer-evidence, #b08d20);
+    fill: var(--layer-evidence);
   }
 
-  /* Numeral colour is derived per layer, not set once globally: gold is much
-     lighter than blue and brick, so one fixed numeral colour can't clear
-     4.5:1 on all three. Light (#e8e8e8) reads on blue (~6.08:1) and brick
-     (~4.98:1); ink (#1a1a1a) reads on gold (~5.53:1). Never a hue itself,
-     just knockout/reversed text keyed to what sits under it. */
+  /* Gold is much lighter than blue and the accent, so the numeral is white on
+     those two (6.6:1 and 7.6:1) and ink on gold (4.5:1). */
   .wheel__mark-key {
     font-family: var(--font-mono, monospace);
     font-size: 7.2px;
@@ -523,22 +512,22 @@
   }
 
   .wheel__mark--capability .wheel__mark-key {
-    fill: var(--numeral-capability, #e8e8e8);
+    fill: var(--numeral-capability);
   }
 
   .wheel__mark--control .wheel__mark-key {
-    fill: var(--numeral-control, #e8e8e8);
+    fill: var(--numeral-control);
   }
 
   .wheel__mark--evidence .wheel__mark-key {
-    fill: var(--numeral-evidence, #1a1a1a);
+    fill: var(--numeral-evidence);
   }
 
-  /* Selection/hover are signalled by an ink halo, not colour: brick is a
+  /* Selection/hover are signalled by an ink halo, not colour: accent is a
      layer hue now (control), so it can no longer double as "selected". */
   .wheel__mark-halo {
     fill: none;
-    stroke: var(--ink, #1a1a1a);
+    stroke: var(--ink);
     pointer-events: none;
   }
 
@@ -564,14 +553,14 @@
   }
 
   /* Detail panel: fixed min-height so hovering different entries doesn't
-     jitter the page. Paper/ink treatment matches PatternCard.astro (brick
+     jitter the page. Paper/ink treatment matches PatternCard.astro (accent
      wash + left spine, no full border box) so this reads as the same family
      of surface as the rest of the page, not a chart's sidebar. */
   .wheel__detail {
     min-height: 108px;
     padding: var(--space-4, 16px) var(--space-5, 24px);
-    border-left: 3px solid var(--brick, #9b4a3f);
-    background: var(--brick-wash, rgba(155, 74, 63, 0.06));
+    border-left: 3px solid var(--accent);
+    background: var(--accent-wash, rgb(163 15 88 / 0.06));
   }
 
   .wheel__detail-legend {
@@ -580,7 +569,7 @@
     gap: var(--space-4, 16px);
     margin-bottom: var(--space-3, 12px);
     padding-bottom: var(--space-3, 12px);
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    border-bottom: 1px solid var(--line);
   }
 
   .wheel__detail-legend-item {
@@ -590,7 +579,7 @@
     font-family: var(--font-body, Georgia, serif);
     font-style: italic;
     font-size: 14.5px;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     text-transform: capitalize;
   }
 
@@ -605,15 +594,15 @@
     font-family: var(--font-body, Georgia, serif);
     font-style: italic;
     font-size: 14.5px;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
   }
 
   .wheel__detail-tag {
     font-family: var(--font-body, Georgia, serif);
     font-style: italic;
     font-size: 14.5px;
-    color: var(--fg-light, #6b6b6b);
-    border: 1px solid var(--fg-faint, #e8e8e8);
+    color: var(--soft);
+    border: 1px solid var(--line);
     border-radius: 2px;
     padding: 1px 6px;
   }
@@ -621,62 +610,61 @@
   .wheel__detail-name {
     font-family: var(--font-display, Georgia, serif);
     font-size: var(--display-3, 20px);
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
     margin: 0 0 4px;
   }
 
   .wheel__detail-line {
     font-family: var(--font-body, Georgia, serif);
-    font-size: var(--body-3, 14px);
+    font-size: var(--body-3);
     line-height: var(--lh-snug, 1.35);
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
     margin: 0 0 6px;
   }
 
   .wheel__detail-also {
     font-family: var(--font-body, Georgia, serif);
-    font-size: var(--body-3, 14px);
-    color: var(--fg-light, #6b6b6b);
+    font-size: var(--body-3);
+    color: var(--soft);
     margin: 0 0 4px;
   }
 
   .wheel__detail-link {
     display: inline-block;
-    font-family: var(--font-mono, monospace);
-    font-size: var(--meta-2, 11px);
-    letter-spacing: 0.04em;
-    color: var(--fg, #1a1a1a);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-light, #6b6b6b);
+    text-decoration-color: var(--soft);
     text-underline-offset: 3px;
     margin-top: 4px;
   }
 
   .wheel__detail-link:hover {
-    text-decoration-color: var(--ink, #1a1a1a);
+    text-decoration-color: var(--ink);
   }
 
   .wheel__detail-unwritten {
     display: inline-block;
-    font-family: var(--font-mono, monospace);
-    font-size: var(--meta-2, 11px);
-    color: var(--fg-lighter, #999);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
     margin-top: 4px;
   }
 
   .wheel__detail-empty {
     font-family: var(--font-body, Georgia, serif);
-    font-size: var(--body-3, 14px);
-    color: var(--fg-light, #6b6b6b);
+    font-size: var(--body-3);
+    color: var(--soft);
     margin: 0;
   }
 
   .wheel__note {
     font-family: var(--font-body, Georgia, serif);
     font-style: italic;
-    font-size: var(--body-3, 14px);
+    font-size: var(--body-3);
     line-height: var(--lh-snug, 1.35);
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     max-width: var(--reader-max, 660px);
     margin: 0 0 var(--space-6, 32px);
   }
@@ -693,14 +681,14 @@
   }
 
   .wheel__legend-swatch--capability {
-    background: var(--layer-capability, #205599);
+    background: var(--layer-capability);
   }
 
   .wheel__legend-swatch--control {
-    background: var(--layer-control, #9b4a3f);
+    background: var(--layer-control);
   }
 
   .wheel__legend-swatch--evidence {
-    background: var(--layer-evidence, #b08d20);
+    background: var(--layer-evidence);
   }
 </style>

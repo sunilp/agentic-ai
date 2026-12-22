@@ -34,7 +34,7 @@ const heroStats = [
 
     <h2 class="evidence-wall__heading">All Evidence</h2>
     {sorted.length === 0 ? (
-      <p style="color: var(--fg-light); font-style: italic;">No Evidence pages yet.</p>
+      <p style="color: var(--soft); font-style: italic;">No Evidence pages yet.</p>
     ) : (
       <MagazineGrid cols={2}>
         {sorted.map((e) => (
@@ -57,11 +57,9 @@ const heroStats = [
 <style>
   .evidence-wall__heading {
     margin: var(--space-7) 0 var(--space-5);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
     padding-bottom: 0;
     border-bottom: 0;
   }
@@ -71,27 +69,27 @@ const heroStats = [
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-5);
-    background: var(--paper);
-    color: var(--fg);
-    border: 1px solid var(--fg-faint);
+    background: var(--page);
+    color: var(--ink);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
   }
 
   .ev-card:hover {
     transform: translateY(-2px);
-    border-color: var(--brick);
+    border-color: var(--accent);
   }
 
   .ev-card__title {
     font-family: var(--font-display);
     font-size: var(--display-3);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-snug);
   }
 
   .ev-card__desc {
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-2);
     line-height: var(--lh-snug);
     margin: 0;
@@ -105,18 +103,16 @@ const heroStats = [
   }
 
   .ev-card__stat {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--brick);
+    color: var(--accent);
   }
 
   .ev-card__date {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
-    border-top: 1px solid var(--fg-faint);
+    color: var(--soft);
+    border-top: 1px solid var(--line);
     padding-top: var(--space-2);
   }
 </style>

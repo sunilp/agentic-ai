@@ -44,7 +44,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
     <VerifiedStamp date={d.verifiedOn} versions={d.verifiedVersions} />
     <Prerequisites items={d.prerequisites} />
     <RunItCTA repo={d.runItRepo} />
-    <article class="recipe-body prose prose--dropcap">
+    <article class="recipe-body prose">
       <slot />
     </article>
   </Reader>

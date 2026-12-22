@@ -34,11 +34,9 @@ const { items } = Astro.props;
   }
 
   .downloads__heading {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0 0 var(--space-3);
     font-weight: 500;
     padding-bottom: 0;
@@ -61,16 +59,16 @@ const { items } = Astro.props;
     padding: var(--space-2) var(--space-4);
     border: 1px solid var(--ink);
     border-radius: var(--radius-md);
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: none;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-1);
     transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
   }
 
   .downloads__link:hover {
     background: var(--ink);
-    color: var(--paper);
+    color: var(--page);
   }
 
   .downloads__icon {

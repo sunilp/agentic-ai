@@ -32,22 +32,22 @@ const { kicker, title, text, location, secondary, compact = false } = Astro.prop
   .buy-card {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4);
     margin: var(--space-6) 0; padding: var(--space-5);
-    background: #f5ece9; border: 1px solid var(--brick); border-radius: var(--radius-md);
+    background: var(--tint); border: 1px solid var(--accent); border-radius: var(--radius-md);
   }
   @media (min-width: 760px) { .buy-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-6); } }
   .buy-card--compact { margin: var(--space-4) 0 var(--space-5); padding: var(--space-4) var(--space-5); }
   .buy-card p { margin: 0; }
-  .buy-card__kicker { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--brick); }
-  .buy-card__title { font-family: var(--font-display); font-weight: 500; font-size: clamp(21px, 2.6vw, 26px); line-height: 1.2; margin-top: 2px !important; }
+  .buy-card__kicker { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--accent); }
+  .buy-card__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, 2.6vw, 26px); line-height: 1.2; margin-top: 2px !important; }
   .buy-card--compact .buy-card__title { font-size: 19px; }
-  .buy-card__body { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: #4a4a48; margin-top: 6px !important; max-width: 60ch; }
+  .buy-card__body { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: var(--soft); margin-top: 6px !important; max-width: 60ch; }
   .buy-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
   .buy-card__btn {
-    display: inline-flex; align-items: center; padding: 12px 20px; background: var(--ink); color: var(--paper);
-    border: 1px solid var(--ink); font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.2;
+    display: inline-flex; align-items: center; padding: 12px 20px; background: var(--ink); color: var(--page);
+    border: 1px solid var(--ink); font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.2;
     white-space: nowrap; transition: background var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
-  .buy-card__btn:hover { background: var(--brick); border-color: var(--brick); color: var(--paper); }
-  .buy-card__link { font-family: var(--font-body); font-size: 17px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .buy-card__link:hover { color: var(--brick); }
+  .buy-card__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--page); }
+  .buy-card__link { font-family: var(--font-body); font-size: 17px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .buy-card__link:hover { color: var(--accent); }
 </style>

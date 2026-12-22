@@ -150,7 +150,7 @@
   .cmdk__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(26, 26, 26, 0.4);
+    background: rgb(23 48 31 / 0.4);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     animation: cmdk-fade 200ms ease-out;
@@ -161,9 +161,9 @@
     width: 100%;
     max-width: 680px;
     margin: 0 24px;
-    background: var(--paper, #fafaf8);
-    border-radius: var(--radius-md, 4px);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    background: var(--page);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 48px rgb(23 48 31 / 0.2);
     overflow: hidden;
     animation: cmdk-slide 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -187,8 +187,8 @@
     background: transparent;
     font-family: var(--font-body, system-ui);
     font-size: 18px;
-    color: var(--fg, #1a1a1a);
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
   }
 
   .cmdk__input:focus {
@@ -206,13 +206,13 @@
   .cmdk__result {
     display: block;
     padding: 12px 24px;
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
     text-decoration: none;
   }
 
   .cmdk__result--active .cmdk__result,
   .cmdk__result:hover {
-    background: var(--paper-recess, #f5f5f3);
+    background: var(--inset);
   }
 
   .cmdk__result-title {
@@ -223,24 +223,24 @@
   }
 
   .cmdk__result-excerpt {
-    font-size: 13px;
+    font-size: var(--meta-3);
     line-height: 1.55;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
   }
 
   .cmdk__result-excerpt :global(mark) {
-    background: var(--brick-wash, rgba(155, 74, 63, 0.15));
-    color: var(--brick, #9b4a3f);
+    background: var(--accent-wash, rgb(163 15 88 / 0.15));
+    color: var(--accent);
     font-weight: 500;
     padding: 0 1px;
   }
 
   .cmdk__empty {
     padding: 24px;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     font-style: italic;
     text-align: center;
-    font-family: var(--font-mono, monospace);
-    font-size: 13px;
+    font-family: var(--font-body);
+    font-size: var(--meta-3);
   }
 </style>

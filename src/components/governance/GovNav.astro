@@ -15,7 +15,7 @@ const href = writtenHref(new Set(written));
   <a class="gov-nav__home" href="/governance/">All 22 steps</a>
   {PARTS.map((part) => (
     <div class="gov-nav__part">
-      <p class="gov-nav__partname">{part === 'Close' ? 'Close' : `${part} · ${PART_LABEL[part]}`}</p>
+      <p class="gov-nav__partname">{part === 'Close' ? 'Close' : `Part ${part}, ${PART_LABEL[part]}`}</p>
       <ol>
         {stepsInPart(part).map((s) => (
           <li class:list={[s.n === current && 'is-current', !href(s.n) && 'is-coming']}>

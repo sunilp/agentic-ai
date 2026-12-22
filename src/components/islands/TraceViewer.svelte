@@ -78,7 +78,7 @@
     <div class="trace-viewer__header">
       <span class="trace-viewer__label">Trace</span>
       <span class="trace-viewer__meta">
-        {loadedTrace.model} · {loadedTrace.totalTokens.toLocaleString()} tokens · ${loadedTrace.totalCost.toFixed(4)}
+        {loadedTrace.model}, {loadedTrace.totalTokens.toLocaleString()} tokens, ${loadedTrace.totalCost.toFixed(4)}
       </span>
     </div>
     <ol class="trace-viewer__steps">
@@ -95,8 +95,7 @@
               <pre>{step.content}</pre>
               {#if step.inputTokens || step.outputTokens}
                 <div class="trace-viewer__tokens">
-                  {step.inputTokens ?? 0} in · {step.outputTokens ?? 0} out
-                  {#if step.cost}· ${step.cost.toFixed(4)}{/if}
+                  {step.inputTokens ?? 0} in, {step.outputTokens ?? 0} out{#if step.cost}, ${step.cost.toFixed(4)}{/if}
                 </div>
               {/if}
             </div>
@@ -110,33 +109,31 @@
 <style>
   .trace-viewer {
     margin: var(--space-5, 24px) 0;
-    border: 1px solid var(--fg-faint, #e8e8e8);
-    border-radius: var(--radius-md, 4px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
     overflow: hidden;
     font-family: var(--font-mono, monospace);
-    font-size: 13px;
+    font-size: var(--meta-3);
   }
 
   .trace-viewer--loading {
     padding: 16px;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     font-style: italic;
   }
 
   .trace-viewer__header {
     padding: 8px 16px;
-    background: var(--paper-recess, #f5f5f3);
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    background: var(--inset);
+    border-bottom: 1px solid var(--line);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: var(--meta-2);
   }
 
   .trace-viewer__label { font-weight: 600; }
-  .trace-viewer__meta { color: var(--fg-light, #6b6b6b); }
+  .trace-viewer__meta { color: var(--soft); }
 
   .trace-viewer__steps {
     list-style: none;
@@ -145,14 +142,14 @@
   }
 
   .trace-viewer__step {
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    border-bottom: 1px solid var(--line);
   }
 
   .trace-viewer__step:last-child {
     border-bottom: 0;
   }
 
-  .trace-viewer__step--user .trace-viewer__actor { color: var(--brick, #9b4a3f); }
+  .trace-viewer__step--user .trace-viewer__actor { color: var(--accent); }
   .trace-viewer__step--tool .trace-viewer__actor { color: #4a7c6e; }
 
   .trace-viewer__row {
@@ -170,44 +167,40 @@
   }
 
   .trace-viewer__row:hover {
-    background: var(--paper-recess, #f5f5f3);
+    background: var(--inset);
   }
 
   .trace-viewer__actor {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 10px;
+    font-size: var(--meta-2);
     font-weight: 600;
     min-width: 50px;
   }
 
   .trace-viewer__type {
     flex: 1;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
   }
 
   .trace-viewer__chevron {
-    color: var(--fg-lighter, #999);
+    color: var(--soft);
   }
 
   .trace-viewer__body {
     padding: 0 16px 12px;
-    background: var(--paper-recess, #f5f5f3);
+    background: var(--inset);
   }
 
   .trace-viewer__body pre {
     white-space: pre-wrap;
     word-break: break-word;
     margin: 0 0 8px;
-    font-size: 12px;
+    font-size: var(--meta-3);
     line-height: 1.55;
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
   }
 
   .trace-viewer__tokens {
-    font-size: 11px;
-    color: var(--fg-light, #6b6b6b);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: var(--meta-2);
+    color: var(--soft);
   }
 </style>

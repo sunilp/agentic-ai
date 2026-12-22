@@ -27,29 +27,27 @@ const displayLabel = label ?? defaultLabels[safeType];
   .callout {
     margin: var(--space-5) 0;
     padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--fg-faint);
+    border: 1px solid var(--line);
     border-left-width: 3px;
     border-radius: var(--radius-md);
-    background: var(--paper-recess);
+    background: var(--inset);
   }
 
-  .callout--gotcha { border-left-color: var(--brick); }
-  .callout--warn { border-left-color: var(--brick); }
+  .callout--gotcha { border-left-color: var(--accent); }
+  .callout--warn { border-left-color: var(--accent); }
   .callout--tip { border-left-color: var(--ink); }
 
   .callout__label {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
     font-weight: 600;
     margin-bottom: var(--space-2);
   }
 
   .callout--gotcha .callout__label,
-  .callout--warn .callout__label { color: var(--brick); }
+  .callout--warn .callout__label { color: var(--accent); }
 
-  .callout--tip .callout__label { color: var(--fg-light); }
+  .callout--tip .callout__label { color: var(--soft); }
 
   .callout__body {
     font-size: var(--body-1);

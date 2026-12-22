@@ -58,11 +58,10 @@ const ON_PAGE = [
   <Reader maxWidth="980px" class="gov-hub">
     <header class="gov-hero">
       <div class="gov-hero__text">
-        <p class="gov-hero__rubric">Agent Engineering Lab · Guide</p>
         <h1 class="gov-hero__title">AI Governance, from Scratch</h1>
         <p class="gov-hero__dek">How to set up AI governance, agents included, in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order.</p>
         <p class="gov-hero__cta">
-          {firstHref && <a class="gov-btn" href={firstHref}>Start at Step 1 <span aria-hidden="true">→</span></a>}
+          {firstHref && <a class="gov-btn" href={firstHref}>Start at step 1</a>}
           <a class="gov-btn gov-btn--ghost" href="#the-path">See all 22 steps</a>
         </p>
         {publishedCount === STEPS.length ? (
@@ -150,7 +149,7 @@ const ON_PAGE = [
                         <span class="gov-step__done"><b>Done when</b> {s.doneWhen}</span>
                       )}
                     </span>
-                    <span class="gov-step__tag">{link ? <>Read <span aria-hidden="true">→</span></> : 'Coming'}</span>
+                    <span class="gov-step__tag">{link ? 'Read' : 'Coming'}</span>
                   </Row>
                 </li>
               );
@@ -205,10 +204,9 @@ const ON_PAGE = [
 
     {firstHref && (
       <a class="gov-next__card gov-hub-start" href={firstHref}>
-        <span class="gov-next__k">Begin · Step 1 of {STEPS.length}</span>
+        <span class="gov-next__k">Begin with step 1 of {STEPS.length}</span>
         <span class="gov-next__t">{STEPS[0].title}</span>
         <span class="gov-next__d"><b>Done when</b> {STEPS[0].doneWhen}</span>
-        <span class="gov-next__arrow" aria-hidden="true">→</span>
       </a>
     )}
   </Reader>

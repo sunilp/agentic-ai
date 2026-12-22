@@ -24,8 +24,8 @@ const { src, alt, caption, traceIn = true, wide = false } = Astro.props;
   .architecture {
     margin: var(--space-5) 0;
     padding: var(--space-5);
-    background: var(--paper-bright);
-    border: 1px solid var(--fg-faint);
+    background: var(--white);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
   }
 
@@ -63,9 +63,9 @@ const { src, alt, caption, traceIn = true, wide = false } = Astro.props;
     left: 0;
     margin-top: var(--space-3);
     text-align: center;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   @supports (animation-timeline: view()) {

@@ -92,9 +92,9 @@
 
 <section class="trace-replay">
   <header class="trace-replay__header">
-    <div class="trace-replay__label">Try the agent · pre-recorded sessions</div>
+    <div class="trace-replay__label">Try the agent, with recorded sessions</div>
     {#if active}
-      <button class="trace-replay__reset" onclick={reset}>← Pick another</button>
+      <button class="trace-replay__reset" onclick={reset}>Pick another</button>
     {/if}
   </header>
 
@@ -118,7 +118,7 @@
         <pre class="trace-replay__response">{replayedText}<span class="trace-replay__cursor" class:trace-replay__cursor--blink={replayProgress < 1}></span></pre>
         {#if replayProgress === 1}
           <footer class="trace-replay__footer">
-            <span class="trace-replay__cost">${session.totalCost.toFixed(4)} · {session.totalTokens} tokens · {session.model}</span>
+            <span class="trace-replay__cost">${session.totalCost.toFixed(4)}, {session.totalTokens} tokens, {session.model}</span>
           </footer>
         {/if}
       {/if}
@@ -129,11 +129,11 @@
 <style>
   .trace-replay {
     margin: var(--space-7, 48px) 0;
-    background: var(--paper);
+    background: var(--page);
     color: var(--ink);
     border: 1px solid var(--ink);
     padding: 32px 28px 28px;
-    border-radius: var(--radius-md, 4px);
+    border-radius: var(--radius-md);
   }
 
   .trace-replay__header {
@@ -144,22 +144,20 @@
   }
 
   .trace-replay__label {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
   }
 
   .trace-replay__reset {
     background: transparent;
     border: 1px solid var(--code-border);
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     padding: 4px 10px;
     border-radius: 2px;
     cursor: pointer;
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--meta-3);
     transition: all 150ms ease;
   }
 
@@ -180,7 +178,7 @@
     border: 1px solid var(--code-border);
     color: var(--ink);
     padding: 12px 16px;
-    border-radius: var(--radius-sm, 2px);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-family: var(--font-display, serif);
     font-size: 16px;
@@ -189,19 +187,19 @@
   }
 
   .trace-replay__chip:hover {
-    background: var(--paper);
-    border-color: var(--brick, #9b4a3f);
+    background: var(--page);
+    border-color: var(--accent);
   }
 
   .trace-replay__chip:focus-visible {
-    outline: 2px solid var(--brick, #9b4a3f);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   .trace-replay__chips-empty {
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     font-style: italic;
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-body);
   }
 
   .trace-replay__query {
@@ -212,20 +210,19 @@
     color: var(--ink);
     margin-bottom: 16px;
     padding-left: 12px;
-    border-left: 2px solid var(--brick, #9b4a3f);
+    border-left: 2px solid var(--accent);
   }
 
   .trace-replay__loading {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-body);
     font-size: 18px;
-    color: var(--fg-light, #6b6b6b);
-    letter-spacing: 0.2em;
+    color: var(--soft);
   }
 
   .trace-replay__response {
     background: var(--code-bg);
     border: 1px solid var(--code-border);
-    border-radius: var(--radius-sm, 2px);
+    border-radius: var(--radius-sm);
     padding: 16px;
     margin: 0;
     font-family: var(--font-body, system-ui);
@@ -241,7 +238,7 @@
     display: inline-block;
     width: 8px;
     height: 14px;
-    background: var(--brick, #9b4a3f);
+    background: var(--accent);
     vertical-align: text-bottom;
     margin-left: 2px;
   }
@@ -257,11 +254,9 @@
 
   .trace-replay__footer {
     margin-top: 12px;
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
   }
 
   @media (prefers-reduced-motion: reduce) {

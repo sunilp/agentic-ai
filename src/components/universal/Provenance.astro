@@ -26,11 +26,11 @@ const dateStr = measuredOn.toISOString().slice(0, 10);
   .provenance {
     margin: var(--space-4) 0;
     padding: var(--space-3) var(--space-4);
-    background: var(--paper-recess);
+    background: var(--inset);
     border-radius: var(--radius-md);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--fg-light);
+    color: var(--soft);
     display: flex;
     gap: var(--space-2);
     align-items: center;
@@ -38,18 +38,16 @@ const dateStr = measuredOn.toISOString().slice(0, 10);
   }
 
   .provenance__label {
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--brick);
+    color: var(--accent);
     font-weight: 600;
   }
 
   .provenance__date,
   .provenance__model {
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .provenance__sep {
-    color: var(--fg-lighter);
+    color: var(--soft);
   }
 </style>

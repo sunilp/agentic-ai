@@ -39,9 +39,9 @@ const { items } = Astro.props;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .breadcrumb li {
@@ -51,11 +51,11 @@ const { items } = Astro.props;
   }
 
   .breadcrumb a {
-    color: var(--fg-light);
+    color: var(--soft);
     transition: color var(--dur-micro) var(--ease-out);
   }
 
-  .breadcrumb a:hover { color: var(--fg); }
-  .breadcrumb [aria-current="page"] { color: var(--fg); font-weight: 500; }
-  .breadcrumb__sep { color: var(--fg-faint); }
+  .breadcrumb a:hover { color: var(--ink); }
+  .breadcrumb [aria-current="page"] { color: var(--ink); font-weight: 500; }
+  .breadcrumb__sep { color: var(--line); }
 </style>

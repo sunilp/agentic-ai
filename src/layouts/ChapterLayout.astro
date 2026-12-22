@@ -51,7 +51,8 @@ const partLabels: Record<string, string> = {
   'III-operate': 'Part III · Operate',
   'IV-advanced': 'Part IV · Advanced',
 };
-const partLabel = partLabels[d.part] ?? d.part;
+const partTitle = partLabels[d.part] ?? d.part; // in the page title, which search engines know
+const partLabel = partTitle.replace(' · ', ', ');
 
 const chapterPrefix = entry.id.split('-')[0].toUpperCase();
 const dateStr = d.date.toISOString().slice(0, 10);
@@ -74,7 +75,7 @@ const collectionRoute: Record<string, string> = {
 ---
 
 <PageLayout
-  title={`${d.title} — ${partLabel}`}
+  title={`${d.title} — ${partTitle}`}
   description={d.description}
   currentNav="Book"
 >
@@ -109,7 +110,7 @@ const collectionRoute: Record<string, string> = {
           />
         )}
 
-        <div class:list={['chapter-body', 'prose', free && 'prose--dropcap']}>
+        <div class="chapter-body prose">
           <slot />
         </div>
 
@@ -163,7 +164,7 @@ const collectionRoute: Record<string, string> = {
     border-left: 2px solid var(--ink);
     padding-left: var(--space-4);
     margin: var(--space-5) 0;
-    color: var(--fg-light);
+    color: var(--soft);
     font-style: normal;
   }
 
@@ -183,23 +184,21 @@ const collectionRoute: Record<string, string> = {
   .chapter-body.prose :global(th),
   .chapter-body.prose :global(td) {
     padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
   }
 
   /* `.prose` in selector provides deterministic specificity headroom over prose.css */
   .chapter-body.prose :global(th) {
-    background: var(--paper-recess);
-    font-family: var(--font-mono);
+    background: var(--inset);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
   }
 
-  .chapter-from { font-family: var(--font-body); font-size: 16px; color: var(--fg-light); margin: var(--space-3) 0 var(--space-4); }
-  .chapter-from a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick); text-underline-offset: 3px; }
-  .chapter-from a:hover { color: var(--brick); }
+  .chapter-from { font-family: var(--font-body); font-size: 16px; color: var(--soft); margin: var(--space-3) 0 var(--space-4); }
+  .chapter-from a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .chapter-from a:hover { color: var(--accent); }
 
   .chapter-sidebar {
     position: sticky;
@@ -212,19 +211,17 @@ const collectionRoute: Record<string, string> = {
   .chapter-cited-by {
     margin-top: var(--space-6);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .chapter-cited-by h2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .chapter-cited-by ul { list-style: none; padding: 0; }
-  .chapter-cited-by a { font-family: var(--font-mono); font-size: var(--body-3); color: var(--fg); }
+  .chapter-cited-by a { font-family: var(--font-body); font-size: var(--body-3); color: var(--ink); }
 
   /* TopNav is static below 1000px; keep the sidebar clear of the viewport edge. */
   @media (max-width: 1000px) {

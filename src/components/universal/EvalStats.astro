@@ -41,8 +41,8 @@ const { stats } = Astro.props;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-1);
-    background: var(--fg-faint);
-    border: 1px solid var(--fg-faint);
+    background: var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     overflow: hidden;
   }
@@ -50,27 +50,25 @@ const { stats } = Astro.props;
   .eval-stats__stat {
     text-align: center;
     padding: var(--space-5) var(--space-3);
-    background: var(--paper);
+    background: var(--page);
   }
 
   .eval-stats__value {
     font-family: var(--font-display);
     font-size: clamp(24px, 3vw, 32px);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .eval-stats__value--accent {
-    color: var(--brick);
+    color: var(--accent);
   }
 
   .eval-stats__label {
     margin-top: var(--space-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 </style>

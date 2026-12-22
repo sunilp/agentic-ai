@@ -1,26 +1,26 @@
-/* Color tokens — Section 8.1 of design spec */
+/* The colours of the ruins walk. Everything else on a page comes from its painting. */
 
 :root {
-  /* Surfaces */
-  --ink: #1a1a1a;            /* primary text, dark backgrounds */
-  --paper: #fafaf8;          /* primary background */
-  --paper-recess: #efece4;   /* code blocks, inset surfaces — warm enough to be visibly distinct from #fafaf8 paper */
-  --paper-bright: #ffffff;   /* figure backgrounds */
+  color-scheme: light;
 
-  /* Type hierarchy */
-  --fg: #1a1a1a;
-  --fg-light: #6b6b6b;
-  --fg-lighter: #999999;
-  --fg-faint: #e8e8e8;
+  --ink: #17301f;           /* text */
+  --soft: #3f5246;          /* second-level text */
+  --line: #c9d5ea;          /* hairlines */
 
-  /* Brand — single accent only. Never introduce a second accent. */
-  --brick: #9b4a3f;
-  --brick-wash: rgba(155, 74, 63, 0.06);
-  --brick-rule: #9b4a3f;
+  --page: #eef3fd;          /* pale sky, the ground of every page */
+  --sky: #d3defb;           /* header, footer, example boxes */
+  --inset: #e3ebfb;         /* code and other inset ground */
+  --white: #ffffff;         /* behind drawings */
 
-  /* Code frame (Gallery): warm recess + brick spine */
-  --code-bg: #f4f3ef;
-  --code-border: #ddd8ce;
+  --accent: #a30f58;        /* bougainvillea: buttons, the current item, underlines */
+  --accent-hover: #860a47;  /* buttons under the pointer, nowhere else */
+  --accent-wash: rgb(163 15 88 / 0.07);
+  --tint: #f8e4ee;
+
+  /* A code, not decoration: capability is blue, control is the accent, evidence is gold. */
+  --blue: #1a57c0;
+  --gold: #b08d20;
+
+  --code-bg: #e3ebfb;
+  --code-border: #c9d5ea;
 }
-
-/* No dark scheme custom palette — basic auto via CSS color-scheme; light-only is fine for W1. */
