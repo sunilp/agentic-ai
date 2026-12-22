@@ -1,4 +1,6 @@
 /** The article page: its painting, the text, the list on the left, the vine on the right, and the end. */
+import { readFileSync, readdirSync } from 'node:fs';
+import { parse } from 'yaml';
 import { look } from './look.mjs';
 
 const STEP = '/governance/15-make-human-oversight-real/';
@@ -290,6 +292,23 @@ const scenes = async (page) => {
   return faults;
 };
 
+/** Every page that another one cites in its frontmatter says so at its foot, with a link back. */
+const FOLDERS = { chapters: '/book', fieldNotes: '/field-notes', recipes: '/recipes', labs: '/labs', evidence: '/evidence', projects: '/projects', signal: '/signal' };
+const citedBy = async (page) => {
+  const entries = Object.entries(FOLDERS).flatMap(([folder, base]) => readdirSync(`src/content/${folder}`).filter((f) => /\.mdx?$/.test(f)).map((f) => {
+    const data = parse(readFileSync(`src/content/${folder}/${f}`, 'utf8').split(/^---$/m)[1]);
+    const file = f.replace(/\.mdx?$/, '');
+    return { name: data.id ?? data.slug ?? file, path: `${base}/${file}/`, cites: [...data.references ?? [], ...data.cites ?? []] };
+  }));
+  const wanted = entries.map((e) => ({ path: e.path, by: entries.filter((o) => o.cites.includes(e.name)).map((o) => o.path) })).filter((w) => w.by.length);
+  if (wanted.length < 10) return [`only ${wanted.length} pages are cited by another`];
+  return page.evaluate(async (wanted) => (await Promise.all(wanted.map(async ({ path, by }) => {
+    const doc = new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
+    const there = [...doc.querySelectorAll('.linked a')].map((a) => a.getAttribute('href'));
+    return by.filter((b) => !there.includes(b)).map((b) => `${path} does not say that ${b} cites it`);
+  }))).flat(), wanted);
+};
+
 /** Walking on from each piece follows the list the reader came from, and never leads to a lesson that is not out. */
 const order = async (page) => page.evaluate(async () => {
   const faults = [];
@@ -320,7 +339,7 @@ export const articles = {
     const jobs = some.flatMap((p) => at.map((size) => () => visit(p.path, size, plain, parts(p))));
     for (const p of some.filter((p) => p.anchors || p.rail)) jobs.push(() => visit(p.path, '1024x768', plain, paper));
     if (some.some((p) => p.rail)) jobs.push(() => visit('/book/13-agent-protocols-in-production/', '1190x400', plain, chapterInView));
-    if (!pages) jobs.push(() => visit('/', '1024x768', plain, scenes), () => visit('/', '1024x768', plain, order));
+    if (!pages) jobs.push(() => visit('/', '1024x768', plain, scenes), () => visit('/', '1024x768', plain, order), () => visit('/', '1024x768', plain, citedBy));
     return jobs;
   },
 };

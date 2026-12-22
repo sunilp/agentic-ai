@@ -209,6 +209,45 @@ const back = async (page) => {
   return faults;
 };
 
+/** The same where the screen is too low for the walk and the places are stacked: you come back to where you left. */
+const backStacked = async (page) => {
+  const faults = [];
+  const top = (id) => page.$eval(id, (e) => Math.round(e.getBoundingClientRect().top));
+  const readTo = async (id) => {
+    await page.$eval(id, (e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + 90, behavior: 'instant' }));
+    await settle(page, 500);
+    return top(id);
+  };
+  const same = async (id, from, how) => { const now = await top(id); if (Math.abs(now - from) > 40) faults.push(`${how} moves ${id} from ${from}px to ${now}px`); };
+  await settle(page, 700);
+  if (await page.$eval('#walk', (w) => w.dataset.walk) === 'on') return ['the walk runs here, so this checks nothing'];
+  for (const [id, path] of [['#governance', '/governance/'], ['#labs', '/labs/']]) {
+    const from = await readTo(id);
+    await page.$eval(`${id} .btn`, (b) => b.click());
+    await page.waitForURL(`**${path}`);
+    await settle(page, 600);
+    await page.goBack();
+    await page.waitForSelector('#walk');
+    await settle(page, 900);
+    await same(id, from, 'Back');
+    await page.reload();
+    await settle(page, 900);
+    await same(id, from, 'a reload');
+  }
+  const latest = await readTo('.latest');
+  await page.reload();
+  await settle(page, 900);
+  await same('.latest', latest, 'a reload below the places');
+  // From another page to a place here.
+  await page.goto(`${new URL(page.url()).origin}/course/`);
+  await settle(page, 400);
+  await page.$eval('a[href="/#avenue"]', (a) => a.click());
+  await page.waitForSelector('#walk');
+  await settle(page, 900);
+  if (Math.abs(await top('#avenue')) > 120) faults.push(`from the course, #avenue is ${await top('#avenue')}px away`);
+  return faults;
+};
+
 /** Below the walk, the window may change size or the page reload without pulling you back into it. */
 const below = async (page, { width, height }) => {
   await started(page);
@@ -407,7 +446,7 @@ const hash = (name) => async (page) => {
 const hashStacked = (name) => async (page) => {
   await settle(page, 500);
   const top = await page.$eval(`#${name}`, (e) => Math.round(e.getBoundingClientRect().top));
-  return Math.abs(top) < 120 ? [] : [`#${name} without the script is ${top}px away`];
+  return Math.abs(top) < 120 ? [] : [`#${name} is ${top}px away`];
 };
 
 const broken = async (page) => {
@@ -538,6 +577,10 @@ export const walk = {
         () => visit('/#governance', s, { noScript: true }, hashStacked('governance')),
         () => visit('/', s, { init: BREAK_START, quiet: true }, broken),
         () => visit('/', s, { init: COUNT_LISTENERS }, comeAndGo),
+      ]),
+      ...['844x390', '360x560', '1366x600'].flatMap((s) => [
+        () => visit('/', s, {}, backStacked),
+        ...['governance', 'avenue'].map((name) => () => visit(`/#${name}`, s, {}, hashStacked(name))),
       ]),
       () => visit('/', '1440x900', {}, weight(700)),
       () => visit('/', '1440x900', { deviceScaleFactor: 2 }, weight(700)),

@@ -12,6 +12,7 @@ const phone = matchMedia('(max-width: 820px)');
 
 /** Under this height the stage no longer fits on the screen and the places stay stacked. The same number is in walk.css. */
 const LOWEST = 540;
+const tooLow = () => innerHeight < LOWEST + (innerWidth > 1000 ? 68 : 0);
 
 /**
  * Where a reader is: how far along the walk, and how many pixels past its end.
@@ -192,12 +193,14 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   };
 
   const arrive = from ?? saved() ?? fromHash();
+  const back = whereItStood();
   running = { where, resize, stop: undo, fail: undo };
   walk.dataset.walk = 'on';
   const how = measure();
   if (how !== 'on') {
     undo();
     if (how === 'below') walk.dataset.walk = 'below';
+    back();
     wait(walk);
     return;
   }
@@ -241,10 +244,29 @@ const begin = (walk: HTMLElement, from?: Spot) => {
 
   // The browser scrolls to an address's #place once more when the page has loaded. Stand still through that.
   if (arrive && document.readyState !== 'complete') {
-    let moved = false;
-    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { once: true, passive: true, signal });
     addEventListener('load', () => setTimeout(safely(() => { if (!moved && !signal.aborted) goTo(arrive); })), { once: true, signal });
   }
+};
+
+/** Whether the reader has done anything on this page yet. Until then it may still settle: letters arrive, and the browser scrolls to a #place once more. */
+let moved = false;
+for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => { moved = true; }, { passive: true });
+
+/** Where this page opens: at the place in the address, or where you left it. */
+let opened: { place?: Element; y: number } | undefined;
+const opening = () => {
+  const [now, left] = [scrollY, Number(history.state?.scrollY) || 0];
+  const place = document.getElementById(location.hash.slice(1));
+  return place && (!left || Math.abs(place.getBoundingClientRect().top) < 120) ? { place, y: now } : { y: left || now };
+};
+
+/** Trying the walk makes the page shorter, and the browser moves it. This remembers how to put it back when the places stay stacked. */
+const whereItStood = () => {
+  const { place, y } = moved ? { y: scrollY } : (opened ??= opening());
+  return () => {
+    if (place) place.scrollIntoView({ behavior: 'instant' });
+    else scrollTo({ top: y, behavior: 'instant' });
+  };
 };
 
 /** Where you are on the stacked page, in terms of the walk. */
@@ -275,6 +297,7 @@ const start = safely((from?: Spot) => {
   if (!walk || walk.dataset.walk === 'on') return;
   running?.stop();
   waiting?.abort();
+  if (tooLow()) { delete walk.dataset.walk; wait(walk); return; }
   begin(walk, from ?? (saved() || location.hash ? undefined : fromStack(walk)));
 });
 
@@ -283,9 +306,8 @@ let triedAt = 0;
 const resized = safely(() => {
   if (running) { running.resize(); return; }
   const walk = document.querySelector<HTMLElement>('#walk');
-  const stuck = innerWidth > 1000 ? 68 : 0;
   // Only when it may work this time. A phone also calls this whenever its address bar slides away.
-  if (!walk || innerHeight < LOWEST + stuck || (walk.dataset.walk === 'below' && innerWidth === triedAt)) { stackedAt = innerWidth; return; }
+  if (!walk || tooLow() || (walk.dataset.walk === 'below' && innerWidth === triedAt)) { stackedAt = innerWidth; return; }
   const y = scrollY;
   start(left ?? { progress: 0, past: 0, foot: Infinity });
   triedAt = running ? 0 : innerWidth; // the width it did not fit at
@@ -299,4 +321,4 @@ addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requ
 calm.addEventListener('change', () => { const spot = running?.where(); running?.stop(); if (spot) start(spot); });
 document.addEventListener('astro:after-swap', () => start());
 document.addEventListener('astro:page-load', () => start());
-document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); });
+document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); moved = false; opened = undefined; });

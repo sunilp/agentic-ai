@@ -6,6 +6,7 @@
  *
  * Pictures and share pictures that are missing, links that lead nowhere, pages without one main heading,
  * pictures without alt text, and leftovers of the old look. Prints one line per fault and exits 1 if there are any.
+ * Labels in the old style are only noted: a title or a summary may well hold an arrow, and that must not stop a publish.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -38,8 +39,19 @@ const styleFaults = (css) => [
 /** Every address a stylesheet asks for, fonts and pictures. Not the ones written into it. */
 const asked = (css) => [...css.matchAll(/url\(\s*(['"]?)(?!data:|#)([^'")]+)\1\s*\)/g)].map((m) => m[2].trim());
 
+const filesIn = (dist) => readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `/${relative(dist, join(f.parentPath, f.name))}`).sort();
+const isRedirect = (nodes) => nodes.some((n) => n.tagName === 'meta' && attr(n, 'http-equiv') === 'refresh');
+
+/** Middle dots and arrows around the articles. */
+export const oldLabels = (dist) => filesIn(dist).filter((f) => f.endsWith('.html')).flatMap((file) => {
+  const nodes = [...walk(parse(readFileSync(join(dist, file), 'utf8')))];
+  if (isRedirect(nodes)) return [];
+  const old = [...labels(nodes.find((n) => n.tagName === 'body'))].filter((text) => / · |^·|·$|[→←]/.test(text));
+  return [...new Set(old)].map((text) => `${file.replace(/index\.html$/, '')}: old style label: "${text.slice(0, 60)}"`);
+});
+
 export const inspect = (dist) => {
-  const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `/${relative(dist, join(f.parentPath, f.name))}`).sort();
+  const files = filesIn(dist);
   const there = new Set(files);
   const pages = new Map();
   for (const file of files.filter((f) => f.endsWith('.html'))) {
@@ -64,7 +76,6 @@ export const inspect = (dist) => {
       const at = local(address, path);
       if (at && !at.file) found.add(`${what} ${at.path} is missing`);
     };
-    const redirect = nodes.some((n) => n.tagName === 'meta' && attr(n, 'http-equiv') === 'refresh');
     for (const n of nodes) {
       if (n.tagName === 'meta' && ['og:image', 'twitter:image'].includes(attr(n, 'property') ?? attr(n, 'name'))) picture(attr(n, 'content'), 'share picture');
       if (n.tagName === 'img') {
@@ -79,11 +90,9 @@ export const inspect = (dist) => {
         else if (to.place && !(pages.get(to.file)?.ids ?? ids).has(to.place)) found.add(`link to ${to.path}#${to.place}: no such place on the page`);
       }
     }
-    if (!redirect) {
+    if (!isRedirect(nodes)) {
       const headings = nodes.filter((n) => n.tagName === 'h1').length;
       if (headings !== 1) found.add(`${headings} main headings`);
-      const body = nodes.find((n) => n.tagName === 'body');
-      for (const text of labels(body)) if (/ · |^·|·$|[→←]/.test(text)) found.add(`old style label: "${text.slice(0, 60)}"`);
       styleFaults(html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '')).forEach((f) => found.add(f));
       for (const n of nodes) if (n.tagName === 'style') asked(n.childNodes.map((c) => c.value ?? '').join('')).forEach((address) => picture(address, 'picture'));
     }
@@ -102,6 +111,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dist = process.argv[2] ?? 'dist';
   if (!existsSync(dist) || !statSync(dist).isDirectory()) throw new Error(`${dist} is not there. Run pnpm build first.`);
   const faults = inspect(dist);
+  oldLabels(dist).forEach((l) => console.log(`${l} (fine in a title or a summary)`));
   faults.forEach((f) => console.log(f));
   console.log(faults.length ? `${faults.length} faults` : 'the built site is sound');
   process.exit(faults.length ? 1 : 0);

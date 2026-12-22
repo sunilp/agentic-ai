@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { inspect } from './dist.mjs';
+import { inspect, oldLabels } from './dist.mjs';
 
 const made: string[] = [];
 /** A small built site: a home page and one more page, with `extra` files on top. */
@@ -41,10 +41,19 @@ describe('the built-site check', () => {
     ['a picture without alt', `<h1>x</h1><img src="/a.png">`, '', 'picture /a.png has no alt text'],
     ['the old brick colour', `${good}<p style="color:#9B4A3F">x</p>`, '', 'the old brick colour'],
     ['capital labels', good, '<style>.a{text-transform:uppercase}</style>', 'capitals by stylesheet'],
-    ['a middle dot in a label', `${good}<p>Book · Free</p>`, '', 'old style label: "Book · Free"'],
-    ['an arrow on a link', `${good}<a href="/book/">Next →</a>`, '', 'old style label: "Next →"'],
   ])('finds %s', (_, body, head, fault) => {
     expect(inspect(site(body, {}, head))).toEqual([`/: ${fault}`]);
+  });
+
+  it.each([
+    ['a middle dot in a label', `${good}<p>Book · Free</p>`, 'Book · Free'],
+    ['an arrow on a link', `${good}<a href="/book/">Next →</a>`, 'Next →'],
+  ])('notes %s', (_, body, label) => {
+    expect(oldLabels(site(body))).toEqual([`/: old style label: "${label}"`]);
+  });
+
+  it('never stops a publish because of the words in a title', () => {
+    expect(inspect(site('<h1>From demo → production</h1><a href="/book/#part-1">Book · Free</a>'))).toEqual([]);
   });
 
   it('reads the stylesheets too', () => {
@@ -60,11 +69,11 @@ describe('the built-site check', () => {
   });
 
   it('leaves the words of an article, code and drawings alone', () => {
-    expect(inspect(site(`${good}<div class="prose"><p>a → b</p></div><pre>a · b</pre><svg><text>a → b</text></svg>`))).toEqual([]);
+    expect(oldLabels(site(`${good}<div class="prose"><p>a → b</p></div><pre>a · b</pre><svg><text>a → b</text></svg>`))).toEqual([]);
   });
 
   it('leaves a drawing alone, but reads what is written under it', () => {
-    expect(inspect(site(`${good}<figure><ol><li>a · b</li></ol><figcaption>Fig 1 · Flow</figcaption></figure>`))).toEqual(['/: old style label: "Fig 1 · Flow"']);
+    expect(oldLabels(site(`${good}<figure><ol><li>a · b</li></ol><figcaption>Fig 1 · Flow</figcaption></figure>`))).toEqual(['/: old style label: "Fig 1 · Flow"']);
   });
 
   it('leaves the search tool’s own files alone', () => {
