@@ -1,17 +1,17 @@
 ---
 /**
  * /course/: the landing page for the video course "Agentic AI from Scratch".
- * Lessons come from lib/course. Only lessons listed there are named and linked;
- * the rest are counted, not titled.
+ * Only available lessons are named and linked.
  */
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
 import IndexHeader from '~/components/universal/IndexHeader.astro';
 import {
-  COURSE_TITLE, COURSE_BOOK, COURSE_CHANNEL, COURSE_REPO, LESSONS, lessonByN,
+  COURSE_TITLE, COURSE_BOOK, COURSE_CHANNEL, COURSE_REPO,
 } from '~/lib/course';
+import { first, second, third } from './_lessons';
 
-const first = lessonByN(1);
+const lessons = [first, second, third];
 const webp = (src: string) => src.replace(/\.png$/, '.webp');
 const two = (n: number) => String(n).padStart(2, '0');
 ---
@@ -52,7 +52,9 @@ const two = (n: number) => String(n).padStart(2, '0');
             lesson 1 is about when you should not use one.
           </p>
           <p>
-            The course is free. The videos are on my YouTube channel,
+            The course is free. Watch the
+            <a href="https://www.youtube.com/playlist?list=PLDhEGQwHjLfs" target="_blank" rel="noopener">lessons in order</a>
+            on my YouTube channel,
             <a href={COURSE_CHANNEL.url} target="_blank" rel="noopener">{COURSE_CHANNEL.name}</a>.
           </p>
         </div>
@@ -92,7 +94,7 @@ const two = (n: number) => String(n).padStart(2, '0');
         <h2 id="lessons-h" class="part__name">Lessons</h2>
         <div class="part__body">
           <ol class="lessons">
-            {LESSONS.map((l) => (
+            {lessons.map((l) => (
               <li>
                 <a class="lesson" href={l.href}>
                   <span class="lesson__num">{two(l.n)}</span>
@@ -106,7 +108,7 @@ const two = (n: number) => String(n).padStart(2, '0');
             ))}
           </ol>
           <p class="lessons__note">
-            Nine lessons in all. Each one is added here when it comes out.
+            Nine lessons in all. Lessons 4 to 9 are coming. Each one is added here when it comes out.
           </p>
         </div>
       </section>

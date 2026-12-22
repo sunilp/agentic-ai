@@ -1,0 +1,104 @@
+---
+import type { Chapter } from '~/lib/course';
+import Lesson from '../_Lesson.astro';
+import { second, third as lesson, type Question } from '../_lessons';
+
+const chapters: Chapter[] = [
+  { at: '0:00', title: 'One question, six thousand pages' },
+  { at: '1:57', title: 'What we build: three ways to give a model your pages' },
+  { at: '3:52', title: 'Sitting 1: search by exact words' },
+  { at: '13:33', title: 'Search by meaning: text as a position' },
+  { at: '19:39', title: 'Passages: cut the pages, keep the source' },
+  { at: '25:00', title: 'Sitting 2: search, then write' },
+  { at: '33:15', title: 'What does a citation prove?' },
+  { at: '43:10', title: 'When the answer is not there' },
+  { at: '47:00', title: 'Two questions: did search find it, is the answer right' },
+  { at: '53:53', title: 'Sitting 3: search as a tool' },
+  { at: '58:37', title: 'Measured: what the loop bought, and what it cost' },
+  { at: '1:08:28', title: 'Sitting 4: paste everything, or let an agent look around' },
+  { at: '1:10:36', title: 'Three ways, four models, one table' },
+  { at: '1:13:49', title: 'As the pages grow: 600 and 6,000' },
+  { at: '1:22:56', title: 'When search is not good enough' },
+  { at: '1:29:52', title: 'Which would you take?' },
+  { at: '1:33:51', title: 'Practice, and what comes next' },
+];
+
+const sittings = [
+  { name: 'Sitting 1', at: '3:52', covers: 'Search by exact words and by meaning. Cut the pages into passages. Keep the source.' },
+  { name: 'Sitting 2', at: '25:00', covers: 'Search, then write. What does a citation prove? What if the answer is not there?' },
+  { name: 'Sitting 3', at: '53:53', covers: 'Give the agent search as a tool. See what the loop bought, and what it cost.' },
+  { name: 'Sitting 4', at: '1:08:28', covers: 'Compare three ways to give a model your pages. Try each on 60, 600 and 6,000 pages. Which would you take?' },
+];
+
+const questions: Question[] = [
+  {
+    question: 'Why did word search miss the page that tells the locked-out customer how long to wait?',
+    options: [
+      'It shared only common words with the question',
+      'It shared no words with the question',
+      'It matched "login" but missed "locked"',
+    ],
+    answer: 'B',
+    explanation: 'The customer said "locked out" and the page said the account was paused. Word search needed a matching word.',
+  },
+  {
+    question: 'The search-then-write workflow finds five passages, but none answers the question. Who can choose to search again?',
+    options: [
+      'The model that writes the answer',
+      'The code that picked the passages',
+      'Nobody in this workflow',
+    ],
+    answer: 'C',
+    explanation: 'The code searches once and sends the passages to the model. The model\'s only job here is to write the answer.',
+  },
+  {
+    question: 'The citation check says "line found". What has it proved?',
+    options: [
+      'The quoted words appear in the named passage',
+      'The quoted words answer the customer\'s question',
+      'The model\'s conclusion follows from the quote',
+    ],
+    answer: 'A',
+    explanation: 'The model copied the shipping rule exactly and still got the yes or no wrong.',
+  },
+  {
+    question: 'Search brings back two different limits for free shipping. What tells the agent which one is current?',
+    options: [
+      'Which policy came first in the search',
+      'Which version the policy register lists as current',
+      'Which policy the model can quote word for word',
+    ],
+    answer: 'B',
+    explanation: 'Search put the old policy first. The agent searched again for the register and found which version applies.',
+  },
+  {
+    question: 'The passage about refund timing is in seventh place. Which results could a reranker use to move it into the first five?',
+    options: [
+      'Just the first result',
+      'The first five results',
+      'The first twenty results',
+    ],
+    answer: 'C',
+    explanation: 'A reranker can only move passages it gets to read. The first twenty include the passage in seventh place.',
+  },
+];
+---
+
+<Lesson
+  lesson={lesson}
+  description={lesson.summary}
+  dek="A customer writes one line. She is locked out of her login. The help centre has six thousand pages, and one sentence answers her. How does an agent find that sentence, and how do you know it read it?"
+  sittings={sittings}
+  chapters={chapters}
+  questions={questions}
+  previous={second}
+>
+  <h2 id="build">What you build</h2>
+  <p>
+    You build search by exact words and search by meaning. Then you build search-then-write (RAG)
+    with a citation your own code checks.
+  </p>
+  <p>Then you put search inside lesson 2's loop. Now the agent can search again.</p>
+
+  <Fragment slot="next">Lesson 4: what should the agent keep for tomorrow? Coming next.</Fragment>
+</Lesson>

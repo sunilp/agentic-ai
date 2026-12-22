@@ -1,0 +1,103 @@
+---
+import type { Chapter } from '~/lib/course';
+import Lesson from '../_Lesson.astro';
+import { first, second as lesson, third, type Question } from '../_lessons';
+
+const chapters: Chapter[] = [
+  { at: '0:00', title: 'Did a tool actually run?' },
+  { at: '1:44', title: 'Why write it by hand?' },
+  { at: '4:11', title: 'Sitting 1: set up Python and Ollama' },
+  { at: '8:11', title: 'The Python you need' },
+  { at: '14:01', title: 'One model call' },
+  { at: '18:28', title: 'Where did the answer come from?' },
+  { at: '21:35', title: 'Sitting 2: the first tool' },
+  { at: '26:00', title: 'The round trip, on paper and in code' },
+  { at: '29:49', title: 'The loop' },
+  { at: '34:13', title: 'The limits' },
+  { at: '39:44', title: 'The five words in your file' },
+  { at: '40:45', title: 'Inside one request' },
+  { at: '49:18', title: 'Sitting 3: save and replay the trace' },
+  { at: '53:29', title: 'Did the model decide before it saw the page?' },
+  { at: '58:54', title: 'Break it on purpose' },
+  { at: '1:02:32', title: 'What does it cost?' },
+  { at: '1:06:10', title: 'What you built' },
+  { at: '1:08:21', title: 'Practice and what comes next' },
+];
+
+const sittings = [
+  { name: 'Sitting 1', at: '4:11', covers: 'Set up Python and Ollama. Make one model call. Where did the answer come from?' },
+  { name: 'Sitting 2', at: '21:35', covers: 'Write the first tool. Follow the round trip on paper and in code. Add the loop and the limits.' },
+  { name: 'Sitting 3', at: '49:18', covers: 'Save and replay the trace. Did the model decide before it saw the page? Break it on purpose. What does it cost?' },
+];
+
+const questions: Question[] = [
+  {
+    question: 'The first reply shows an eval count of 168. What did it count?',
+    options: [
+      'The words in the question',
+      'The pieces of text the model read',
+      'The pieces of text the model wrote',
+    ],
+    answer: 'C',
+    explanation: 'Eval count tells you how many tokens came out. Prompt eval count tells you how many went in.',
+  },
+  {
+    question: 'Your code has opened the policy page. Which slips should it send on the next model call?',
+    options: [
+      'Just the slip with the page text',
+      'The whole conversation, including the tool\'s result',
+      'Just the model\'s request and the tool\'s result',
+    ],
+    answer: 'B',
+    explanation: 'The model keeps nothing between these calls. Leave out the original question and the model loses it.',
+  },
+  {
+    question: 'The code refused a decision because no page had been read. The call limit is up and there\'s no new decision. What does the code do?',
+    options: [
+      'Holds the refund for a person',
+      'Keeps asking until the model decides',
+      'Accepts the decision it refused earlier',
+    ],
+    answer: 'A',
+    explanation: 'The counter stops the loop. A person still has to decide whether the refund needs another signature.',
+  },
+  {
+    question: 'When does the code write "ran: true" for a page lookup in the trace?',
+    options: [
+      'When the model asks to read the page',
+      'When the model says it checked the page',
+      'When the tool returns the page text',
+    ],
+    answer: 'C',
+    explanation: 'The code records what the tool did. If the page is missing or the tool fails, it writes "ran: false".',
+  },
+  {
+    question: 'Which order in the trace shows that the model had the policy in front of it when it wrote "yes"?',
+    options: [
+      'The model asks for the page and says yes in the same reply',
+      'The code sends the page back, then the model says yes',
+      'The model says it checked the policy, then says yes',
+    ],
+    answer: 'B',
+    explanation: 'The page has to reach the model before it writes the decision. Even a correct yes can be a guess.',
+  },
+];
+---
+
+<Lesson
+  lesson={lesson}
+  description={lesson.summary}
+  dek="A model says it checked the refund policy. Did any code actually run? In one saved run, the model had already written the right answer by the time the page came back."
+  sittings={sittings}
+  chapters={chapters}
+  questions={questions}
+  previous={first}
+>
+  <h2 id="build">What you build</h2>
+  <p>
+    {lesson.summary} About 130 lines of plain Python. You run it on free local models.
+  </p>
+  <p>Every run of the finished agent is saved. You can replay it with just Python.</p>
+
+  <a slot="next" href={third.href}>Lesson 3: {third.title}</a>
+</Lesson>
