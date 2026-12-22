@@ -11,12 +11,13 @@ const src = (width: number) => `/assets/ruins/window-wall-${width}.webp`;
 
 <div class="film-wall">
   <div class="film-wall__film" style={filmBox(WALL, 0.32)}><slot /></div>
-  <img class="film-wall__stone" src={src(1000)} srcset={`${src(760)} 760w, ${src(1000)} 1000w`} sizes="(max-width: 759px) 100vw, 812px" alt="" width={WALL.width} height={WALL.height} decoding="async" />
+  <img class="film-wall__stone" src={src(1000)} srcset={`${src(760)} 760w, ${src(1000)} 1000w`} sizes="(max-width: 959px) 100vw, 1021px" alt="" width={WALL.width} height={WALL.height} decoding="async" />
 </div>
 
 <style>
-  /* A little wider than the text, but never wider than the screen. */
-  .film-wall { --wide: min(116%, 100vw); position: relative; aspect-ratio: 1000 / 644; width: var(--wide); max-width: none; margin: 0 0 var(--space-4) calc((100% - var(--wide)) / 2); }
+  /* A little wider than the text. On a small screen it reaches the edges, past the page's 20px. */
+  .film-wall { --wide: 116%; position: relative; aspect-ratio: 1000 / 644; width: var(--wide); max-width: none; margin: 0 0 var(--space-4) calc((100% - var(--wide)) / 2); }
+  @media (max-width: 959px) { .film-wall { --wide: calc(100% + 40px); } }
   .film-wall__film { position: absolute; overflow: hidden; }
   /* The stone stands on white in its file. Multiplied, the white becomes the page. */
   .film-wall__stone { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
@@ -25,10 +26,9 @@ const src = (width: number) => `/assets/ruins/window-wall-${width}.webp`;
   .film-wall__film :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
   .film-wall__film :global(.yt__button) { width: 54px; height: 54px; }
   @media (max-width: 759px) { .film-wall__film :global(.yt__button) { width: 44px; height: 44px; } }
-</style>
 
-<style is:global>
-  .film-wall.film-wall:has(iframe) { aspect-ratio: 16 / 9; width: 100%; max-width: 820px; margin-inline: 0; }
-  .film-wall.film-wall:has(iframe) .film-wall__film { inset: 0 !important; width: 100% !important; height: 100% !important; }
-  .film-wall.film-wall:has(iframe) .film-wall__stone { display: none; }
+  /* YouTube.astro says when it plays. */
+  .film-wall--playing { aspect-ratio: 16 / 9; width: 100%; max-width: 820px; margin-inline: 0; }
+  .film-wall--playing .film-wall__film { inset: 0 !important; width: 100% !important; height: 100% !important; }
+  .film-wall--playing .film-wall__stone { display: none; }
 </style>

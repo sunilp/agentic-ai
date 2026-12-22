@@ -135,6 +135,15 @@ const wheel = async (page) => {
   if (!/anti-pattern/.test(panel) || !/Replaced by/.test(panel)) faults.push(`the panel says "${panel}"`);
   if (/→/.test(panel)) faults.push('an arrow on a link');
   if (!(await page.locator('.wheel__mark--selected .wheel__mark-halo--selected').count())) faults.push('nothing marks the chosen one');
+  // Choose one with the keyboard and walk on to the panel: it still leads to the one that was chosen.
+  const marks = page.locator('.wheel__mark'), chosen = marks.nth(await marks.count() - 2);
+  const tab = page.context().browser().browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab'; // Safari's way to reach a link
+  await chosen.focus();
+  await page.keyboard.press('Space');
+  const wanted = await page.locator('.wheel__detail-link').getAttribute('href');
+  for (let n = 0; n < 3 && !(await page.evaluate(() => document.activeElement.matches('.wheel__detail-link'))); n++) await page.keyboard.press(tab);
+  const link = await page.evaluate(() => document.activeElement.getAttribute('href'));
+  if (link !== wanted) faults.push(`the keyboard chose ${wanted}, and the panel leads to ${link}`);
   return faults;
 };
 
@@ -196,7 +205,8 @@ const staircase = async (page) => {
   await page.evaluate(FILL);
   return page.evaluate(() => {
     const flights = [...document.querySelectorAll('.stairs > .flight')], faults = [];
-    if (flights.length < 3) return [`${flights.length} lessons on the stairs`];
+    const listed = document.querySelectorAll('.book-map li').length;
+    if (flights.length < 3 || flights.length !== listed) return [`${flights.length} lessons on the stairs, ${listed} in the reading list`];
     const box = (e) => e.getBoundingClientRect(), mirrored = (e) => new DOMMatrix(getComputedStyle(e).transform).a < 0;
     const meet = (a, b, slack = 1) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
     /** Is there stone at this point of the screen? */
@@ -265,13 +275,16 @@ const filmWall = async (page, info) => {
   await page.evaluate(FILL);
   const read = () => page.evaluate(() => {
     const film = document.querySelector('.film-wall__film').getBoundingClientRect(), wall = document.querySelector('.film-wall').getBoundingClientRect();
-    return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), playing: !!document.querySelector('.film-wall iframe'), out: !!document.querySelector('.film-wall a') };
+    return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), player: document.querySelector('.film-wall iframe')?.getBoundingClientRect().width ?? 0, link: !!document.querySelector('.film-wall a'), coming: /This lesson is out/.test(document.querySelector('.reading__main').innerText) };
   });
   const faults = await page.evaluate(() => fill(document.querySelector('.film-wall__film'), document.querySelector('.film-wall__stone'), 0.005));
-  if (!(await read()).out) return faults;
+  const { link, coming } = await read();
+  if (link === coming) faults.push(coming ? 'not out yet, but it plays' : 'nothing to press');
+  if (!link) return faults;
   await page.click('.film-wall a');
   const on = await read();
-  if (!on.playing) faults.push('the film does not start');
+  if (!on.player) faults.push('the film does not start');
+  else if (on.player < on.film - 1) faults.push(`the player is ${Math.round(on.player)}px wide in a frame of ${Math.round(on.film)}px`);
   if (on.stone) faults.push('the wall stays in front of the playing film');
   if (on.film < Math.min(on.text, info?.width ?? Infinity) - 1) faults.push(`the playing film is ${Math.round(on.film)}px wide, and the text ${Math.round(on.text)}px`);
   if (Math.abs(on.ratio - 16 / 9) > 0.02) faults.push(`the playing film is ${on.ratio.toFixed(2)} to 1`);
@@ -287,7 +300,7 @@ export const places = {
       ...['1440x900', '390x844'].map((s) => () => visit('/patterns/', s, {}, wheel)),
       () => visit('/patterns/', '390x844', { init: MOVED }, wheelLeftAlone),
       ...(wanted.some((p) => p.path === '/course/') ? sizes ?? allSizes : []).map((s) => () => visit('/course/', s, { reducedMotion: 'reduce' }, staircase)),
-      ...(!pages || pages.some((p) => p.startsWith('/course/')) ? ['1920x1080', '1440x900', '1024x768', '390x844'] : []).flatMap((s) => [1, 3].map((n) => () => visit(`/course/lesson-${n}/`, s, { reducedMotion: 'reduce' }, filmWall))),
+      ...(!pages || pages.some((p) => p.startsWith('/course/')) ? ['1920x1080', '1440x900', '1024x768', '390x844'] : []).flatMap((s) => [1, 2, 3].map((n) => `/course/lesson-${n}/`).filter((path) => !pages || pages.includes('/course/') || pages.includes(path)).map((path) => () => visit(path, s, { reducedMotion: 'reduce' }, filmWall))),
       () => visit('/labs/', '320x640', { reducedMotion: 'reduce' }, small),
       () => visit('/governance/', '390x844', {}, track),
       () => visit('/', '1440x900', {}, goingIn),

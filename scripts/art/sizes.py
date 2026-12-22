@@ -59,7 +59,7 @@ def make(job):
         return [save(cut.vine(painted('vine')), 'vine', 215)]
     if kind == 'window':
         im = wide(cut.window(painted(f'window-{name}')), 1000)
-        return [save(im, f'window-{name}-1000', 130, best=82), save(wide(im, 760), f'window-{name}-760', 80, best=80), '  for src/data/windows.ts: opening ' + ', '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
+        return [save(im, f'window-{name}-1000', 130, best=82), save(wide(im, 760), f'window-{name}-760', 80, best=80), '  for WALL in src/data/stairs.ts: opening ' + ', '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
     shares = lambda pairs: ', '.join(f'{100 * n:.2f}' for n in pairs)
     if kind == 'surround':
         im = wide(cut.surround(painted(f'surround-{name}')), 680)
@@ -78,6 +78,8 @@ def make(job):
                save(wide(cut.landing(painted('stair-landing')), 900), 'stair-landing', 20)]
     if name == 'learners':
         people = cut.learners(painted('stair-learners'))
+        if len(people) != len(LEARNERS):
+            raise SystemExit(f'learners: {len(people)} people found, not {len(LEARNERS)}')
         tallest = max(p.height for p in people)
         return [save(wide(p, round(p.width * 360 / tallest)), f'learner-{n}', 15) for n, p in zip(LEARNERS, people, strict=True)]
     if name == 'slab':

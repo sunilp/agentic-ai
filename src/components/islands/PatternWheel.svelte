@@ -100,9 +100,9 @@
 
   let hoveredSlug = $state<string | null>(null);
   let detail = $state<HTMLElement>();
-  /** The panel stays as it is while the focus moves into it, so its link can be reached with Tab. */
-  const leave = (e: FocusEvent) => { if (!detail?.contains(e.relatedTarget as Node | null)) hoveredSlug = null; };
   let selectedSlug = $state<string | null>(null);
+  /** The panel stays as it is while the focus moves into it, so its link can be reached with Tab. A chosen mark comes first. */
+  const leave = (e: FocusEvent) => { if (selectedSlug || !detail?.contains(e.relatedTarget as Node | null)) hoveredSlug = null; };
 
   const activeSlug = $derived(hoveredSlug ?? selectedSlug);
   const activeEntry = $derived(activeSlug ? (bySlugMap.get(activeSlug) ?? null) : null);

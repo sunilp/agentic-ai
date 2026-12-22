@@ -30,6 +30,8 @@ describe('the built-site check', () => {
     ['a missing share picture', good, `<meta property="og:image" content="${SITE}/b.png">`, 'share picture /b.png is missing'],
     ['a missing picture', `${good}<img src="/b.png" alt="">`, '', 'picture /b.png is missing'],
     ['a missing picture in a set', `${good}<picture><source srcset="/a.png 1x, /b.webp 2x"></picture>`, '', 'picture /b.webp is missing'],
+    ['a missing picture in a set without spaces', `${good}<picture><source srcset="/a.png 1x,/b.webp 2x"></picture>`, '', 'picture /b.webp is missing'],
+    ['a missing picture in a style on the page', good, '<style>.a{background:url(/b.webp)}</style>', 'picture /b.webp is missing'],
     ['a link to nowhere', `${good}<a href="/gone/">x</a>`, '', 'link to /gone/ leads nowhere'],
     ['a full link to nowhere', `${good}<a href="${SITE}/gone/">x</a>`, '', 'link to /gone/ leads nowhere'],
     ['a link to a missing place on a page', `${good}<a href="/book/#part-9">x</a>`, '', 'link to /book/#part-9: no such place on the page'],
@@ -49,6 +51,14 @@ describe('the built-site check', () => {
     expect(inspect(site(good, { '_astro/x.css': '.a{text-transform:uppercase;color:#9b4a3f}' }))).toEqual(['/_astro/x.css: capitals by stylesheet', '/_astro/x.css: the old brick colour']);
   });
 
+  it('misses no picture a stylesheet asks for', () => {
+    expect(inspect(site(good, { '_astro/x.css': '.a{background:url("/b.webp")}.b{background:url(/a.png),url(data:image/png;base64,xx)}' }))).toEqual(['/_astro/x.css: picture /b.webp is missing']);
+  });
+
+  it('does not take a code sample for the style of the site', () => {
+    expect(inspect(site(`${good}<pre><code>.a { text-transform: uppercase; color: #9b4a3f }</code></pre>`))).toEqual([]);
+  });
+
   it('leaves the words of an article, code and drawings alone', () => {
     expect(inspect(site(`${good}<div class="prose"><p>a → b</p></div><pre>a · b</pre><svg><text>a → b</text></svg>`))).toEqual([]);
   });
@@ -66,6 +76,6 @@ describe('the built-site check', () => {
   });
 
   it('says so when there is nothing to check', () => {
-    expect(() => inspect(join(tmpdir(), 'not-there'))).toThrow();
+    expect(() => inspect(mkdtempSync(join(tmpdir(), 'empty-')))).toThrow(/no pages/);
   });
 });

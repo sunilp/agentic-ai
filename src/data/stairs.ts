@@ -66,6 +66,6 @@ export function waiting(lessons: number, planned: number): { title: string; line
   const total = `${word(planned)[0].toUpperCase()}${word(planned).slice(1)} lessons in all.`;
   return {
     title: lessons + 1 === planned ? `Lesson ${planned} is coming` : `Lessons ${lessons + 1} to ${planned} are coming`,
-    line: `${total} Each one gets its own flight of stairs here when it comes out.`,
+    line: `${total} Each one gets its own flight of stairs here.`,
   };
 }

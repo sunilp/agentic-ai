@@ -21,30 +21,34 @@ const axe = async (page) => {
 };
 
 /** Tab from the top to the end. Whatever has the focus must be on screen, not under the menu, and visibly marked. */
-const keys = async (page) => {
+const keys = (key) => async (page) => {
   const faults = new Set();
   const total = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]') && e.tabIndex >= 0).length);
   let seen = 0, last = 'the top';
   for (; seen < total + 5; seen++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(key);
     const at = await page.evaluate(async () => {
       // The page may still be moving the element into view, or changing around it.
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const e = document.activeElement;
       if (!e || e === document.body) return null;
+      const stuck = window.__at === e;
+      window.__at = e;
       const r = e.getBoundingClientRect(), css = getComputedStyle(e);
       const bars = e.closest('.skip-nav, .topnav, .section-anchors, .gov-bar') ? [] : [...document.querySelectorAll('.topnav, .section-anchors, .gov-bar')].filter((b) => b.offsetWidth && getComputedStyle(b).position === 'sticky').map((b) => b.getBoundingClientRect()).filter((b) => b.bottom > 0 && b.top < 120);
       return {
+        stuck,
         name: (e.textContent.trim() || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').slice(0, 40),
         off: r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth || !r.width,
         under: bars.some((b) => r.bottom <= b.bottom + 1),
-        marked: (css.outlineStyle !== 'none' && parseFloat(css.outlineWidth) >= 1) || css.boxShadow !== 'none',
+        marked: (css.outlineStyle !== 'none' && parseFloat(css.outlineWidth) >= 1 && !/^transparent|, 0\)$/.test(css.outlineColor)) || css.boxShadow !== 'none',
       };
     });
     if (!at) {
       if (seen < total * 0.8) faults.add(`Tab loses its place after "${last}"`);
       break;
     }
+    if (at.stuck) { faults.add(`Tab does not leave "${at.name}"`); break; }
     last = at.name;
     if (at.off) faults.add(`Tab goes off screen at "${at.name}"`);
     else if (at.under) faults.add(`Tab goes under the menu at "${at.name}"`);
@@ -55,8 +59,8 @@ const keys = async (page) => {
 };
 
 export const access = {
-  jobs: ({ visit, pages, sizes }) => (pages ?? KINDS).flatMap((path) => (sizes ?? ['1440x900', '390x844']).flatMap((size) => [
+  jobs: ({ visit, pages, sizes, browserName }) => (pages ?? KINDS).flatMap((path) => (sizes ?? ['1440x900', '390x844']).flatMap((size) => [
     () => visit(path, size, { reducedMotion: 'reduce' }, axe),
-    () => visit(path, size, { reducedMotion: 'reduce' }, keys),
+    () => visit(path, size, { reducedMotion: 'reduce' }, keys(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')),
   ])),
 };

@@ -35,6 +35,9 @@ const styleFaults = (css) => [
   ...(/#9b4a3f/i.test(css) ? ['the old brick colour'] : []),
 ];
 
+/** Every address a stylesheet asks for, fonts and pictures. Not the ones written into it. */
+const asked = (css) => [...css.matchAll(/url\(\s*(['"]?)(?!data:|#)([^'")]+)\1\s*\)/g)].map((m) => m[2].trim());
+
 export const inspect = (dist) => {
   const files = readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `/${relative(dist, join(f.parentPath, f.name))}`).sort();
   const there = new Set(files);
@@ -68,7 +71,7 @@ export const inspect = (dist) => {
         if (attr(n, 'src')) picture(attr(n, 'src'), 'picture');
         if (attr(n, 'alt') === undefined) found.add(`picture ${attr(n, 'src')} has no alt text`);
       }
-      if (['img', 'source'].includes(n.tagName)) (attr(n, 'srcset') ?? '').split(/,\s+/).filter(Boolean).forEach((s) => picture(s.trim().split(/\s+/)[0], 'picture'));
+      if (['img', 'source'].includes(n.tagName)) (attr(n, 'srcset') ?? '').split(/,\s+|,(?=\/)/).filter(Boolean).forEach((s) => picture(s.trim().split(/\s+/)[0], 'picture'));
       if (n.tagName === 'a' && attr(n, 'href')) {
         const to = local(attr(n, 'href'), path);
         if (!to) continue;
@@ -81,11 +84,16 @@ export const inspect = (dist) => {
       if (headings !== 1) found.add(`${headings} main headings`);
       const body = nodes.find((n) => n.tagName === 'body');
       for (const text of labels(body)) if (/ · |^·|·$|[→←]/.test(text)) found.add(`old style label: "${text.slice(0, 60)}"`);
-      styleFaults(html).forEach((f) => found.add(f));
+      styleFaults(html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '')).forEach((f) => found.add(f));
+      for (const n of nodes) if (n.tagName === 'style') asked(n.childNodes.map((c) => c.value ?? '').join('')).forEach((address) => picture(address, 'picture'));
     }
     faults.push(...[...found].map((f) => `${path}: ${f}`));
   }
-  for (const file of files.filter((f) => f.endsWith('.css') && !f.startsWith('/pagefind/'))) faults.push(...styleFaults(readFileSync(join(dist, file), 'utf8')).map((f) => `${file}: ${f}`));
+  for (const file of files.filter((f) => f.endsWith('.css') && !f.startsWith('/pagefind/'))) {
+    const css = readFileSync(join(dist, file), 'utf8');
+    const missing = asked(css).map((address) => local(address, file)).filter((at) => at && !at.file).map((at) => `picture ${at.path} is missing`);
+    faults.push(...[...new Set([...styleFaults(css), ...missing])].map((f) => `${file}: ${f}`));
+  }
   if (!pages.size) throw new Error(`no pages in ${dist}`);
   return faults;
 };

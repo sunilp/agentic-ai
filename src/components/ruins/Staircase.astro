@@ -31,14 +31,14 @@ const step = ([x, y]: [number, number], [px, py]: [number, number]) => `--x: ${x
       <section class:list={['flight', side === 'left' && 'flight--left', l.n === 1 && 'flight--first']} id={`lesson-${l.n}`} aria-labelledby={`lesson-${l.n}-h`}>
         <div class="flight__wall">
           <picture>
-            <source media="(max-width: 599px)" srcset={art(`${wall}-phone`)} />
+            <source media="(max-width: 599.98px)" srcset={art(`${wall}-phone`)} />
             <img class="flight__bricks" src={art(`${wall}-1000`)} alt="" width="1000" height={l.n === 1 ? 878 : 651} loading="lazy" decoding="async" />
           </picture>
           <div class="flight__window" style={`--opening: ${surround.opening[2] / 100}; aspect-ratio: ${surround.width} / ${surround.height}`}>
             <Film class="flight__film" style={filmBox(surround)} {...(!l.out && { href: l.href, tabindex: -1, 'aria-hidden': 'true' })}>
               <img src={l.poster.replace(/\.png$/, '.webp')} alt="" width="1280" height="720" loading="lazy" decoding="async" />
             </Film>
-            <img class="flight__surround" src={art(`surround-${surround.name}-440`)} srcset={`${art(`surround-${surround.name}-440`)} 440w, ${art(`surround-${surround.name}-680`)} 680w`} sizes="(max-width: 599px) 87vw, (max-width: 1099px) 46vw, 420px" alt="" width={surround.width} height={surround.height} loading="lazy" decoding="async" />
+            <img class="flight__surround" src={art(`surround-${surround.name}-440`)} srcset={`${art(`surround-${surround.name}-440`)} 440w, ${art(`surround-${surround.name}-680`)} 680w`} sizes="(max-width: 599px) 87vw, (max-width: 1099px) 46vw, (max-width: 1439px) 30vw, 420px" alt="" width={surround.width} height={surround.height} loading="lazy" decoding="async" />
           </div>
           <img class="flight__stairs" src={art('stair-flight')} alt="" width="1000" height="502" loading="lazy" decoding="async" />
           <img class="flight__learner" src={art(`learner-${learner.name}`)} style={`${step(TREADS[4], TREADS[8])}; --tall: ${learner.height / TALLEST}`} alt="" width={learner.width} height={learner.height} loading="lazy" decoding="async" />
@@ -55,7 +55,7 @@ const step = ([x, y]: [number, number], [px, py]: [number, number]) => `--x: ${x
   <div class="queue">
     <div class="queue__wall">
       <picture>
-        <source media="(max-width: 599px)" srcset={art(`stair-wall-phone`)} />
+        <source media="(max-width: 599.98px)" srcset={art(`stair-wall-phone`)} />
         <img class="flight__bricks" src={art(`stair-wall-1000`)} alt="" width="1000" height="651" loading="lazy" decoding="async" />
       </picture>
       <div class="landing" />
@@ -101,7 +101,7 @@ const step = ([x, y]: [number, number], [px, py]: [number, number]) => `--x: ${x
   .landing { position: absolute; left: 0; right: 0; top: 0; height: var(--landing); background: url(/assets/ruins/stair-landing.webp) 0 0 / auto 100% repeat-x; filter: drop-shadow(0 7px 5px rgb(60 20 10 / 0.4)); }
 
   .flight__words, .queue__words { color: var(--ink); }
-  .flight__words h3, .queue__words h3 { margin: 0; font: 400 18px/1.2 var(--font-display); text-wrap: pretty; }
+  .flight__words h3, .queue__words h3 { margin: 0; font: 400 clamp(18px, 4.4vw, 24px)/1.2 var(--font-display); text-wrap: pretty; }
   .flight__words a { color: inherit; text-decoration: none; }
   .flight__words a:hover, .flight:has(.flight__film:hover) .flight__words a { text-decoration: underline 2px var(--accent); text-underline-offset: 5px; }
   .flight__words p, .queue__words p { margin: 8px 0 0; font-size: 17px; line-height: 1.45; }
@@ -156,5 +156,14 @@ const step = ([x, y]: [number, number], [px, py]: [number, number]) => `--x: ${x
     .flight__words p, .queue__words p { font-size: 18px; line-height: 1.5; color: var(--soft); }
     .flight__words .flight__state { margin-top: 10px; font-size: 17px; }
     .queue__words { margin-top: 56px; }
+  }
+
+  /* On paper, the words only. */
+  @media print {
+    .lesson-jump, .flight__wall, .queue__wall { display: none; }
+    .stairs { padding-top: 0; }
+    .flight, .queue { display: block; break-inside: avoid; }
+    .flight .flight__words, .queue__words { position: static; width: auto; max-width: none; margin: 0 0 14pt; padding: 0; background: none; box-shadow: none; }
+    .flight__line { display: block; }
   }
 </style>

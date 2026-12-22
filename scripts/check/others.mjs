@@ -117,9 +117,9 @@ const bench = async (page, info) => {
 };
 
 /** An engraving is printed on the page itself: its blank paper is never lighter than the page, and at most 5 of 255 darker, which is noise in the file. */
-const paper = async (page) => {
+const paper = (which) => async (page) => {
   await page.evaluate(settlePictures);
-  const picture = page.locator('.entry-row__art--spot img, .spot__img').first();
+  const picture = page.locator('.entry-row__art--spot img, .spot__img')[which]();
   await picture.scrollIntoViewIfNeeded();
   const at = await picture.boundingBox(), shot = (await page.screenshot()).toString('base64');
   return page.evaluate(async ({ at, shot }) => {
@@ -138,7 +138,7 @@ export const others = {
     const some = OTHERS.filter((p) => !pages || pages.includes(p.path));
     const jobs = some.flatMap((p) => (sizes ?? allSizes).map((size) => () => visit(p.path, size, plain, other(p))));
     if (!pages) jobs.push(() => visit('/', '1024x768', plain, hidden));
-    for (const path of ['/labs/', '/labs/what-survives-without-the-sdk/'].filter((p) => !pages || pages.includes(p))) for (const size of ['1440x900', '390x844']) jobs.push(() => visit(path, size, plain, paper));
+    for (const path of ['/labs/', '/labs/what-survives-without-the-sdk/'].filter((p) => !pages || pages.includes(p))) for (const size of ['1440x900', '390x844']) jobs.push(...['first', 'last'].map((which) => () => visit(path, size, plain, paper(which)))); // in a list the first is large, the rest are small copies
     if (some.some((p) => p.path === '/bench/')) for (const size of sizes ?? ['1440x900', '390x844', '320x640']) jobs.push(() => visit('/bench/', size, plain, bench));
     return jobs;
   },

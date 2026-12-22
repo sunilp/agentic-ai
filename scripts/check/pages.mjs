@@ -69,7 +69,11 @@ const visit = async (path, size, { noPictures, noScript, noWalk, noPalette, init
   return faults.map((f) => `${path} ${size}: ${f}`);
 };
 
-const everyPage = async () => [...(await (await fetch(`${base}/sitemap-0.xml`)).text()).matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+const everyPage = async () => {
+  const pages = [...(await (await fetch(`${base}/sitemap-0.xml`)).text()).matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+  if (!pages.length) throw new Error(`no pages in ${base}/sitemap-0.xml`);
+  return pages;
+};
 const tools = { visit, base, browserName, sizes: list('sizes'), pages: arg('pages') === 'all' ? await everyPage() : list('pages'), allSizes: SIZES };
 
 /** Runs jobs a few at a time, so the computer stays usable. */
@@ -89,7 +93,9 @@ if (process.argv.includes('--selftest')) {
 } else {
   for (const name of list('only', Object.keys(CHECKS))) {
     const started = Date.now();
-    const faults = await inTurn(CHECKS[name].jobs(tools), CHECKS[name].alone ? 1 : 5);
+    const jobs = CHECKS[name].jobs(tools);
+    if (!jobs.length) { console.log(`${name}: not run, there is nothing for it to look at (${browserName})`); continue; }
+    const faults = await inTurn(jobs, CHECKS[name].alone ? 1 : 5);
     faults.sort().forEach((f) => console.log(`  ${f}`));
     console.log(`${name}: ${faults.length ? `${faults.length} faults` : 'clear'} (${((Date.now() - started) / 1000).toFixed(0)} s, ${browserName})`);
     failed += faults.length;

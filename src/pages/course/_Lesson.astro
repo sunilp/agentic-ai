@@ -9,7 +9,7 @@ import YouTube from '~/components/universal/YouTube.astro';
 import { READING } from './_book';
 import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
 import { AMAZON_URL, chapterNumber } from '~/lib/book';
-import { first, second, third, upcomingTime, type Lesson } from './_lessons';
+import { lessons, upcomingTime, type Lesson } from './_lessons';
 
 interface Props {
   lesson: Lesson;
@@ -27,7 +27,6 @@ const reading = READING[lesson.n] ?? [];
 // The first chapter in the reading list with a number, so not one of the Foundations.
 const chapter = reading.map((x) => chapterNumber(x.slug)).find((n) => /^\d+$/.test(n));
 
-const lessons: Lesson[] = [first, second, third];
 const at = lessons.findIndex((l) => l.n === lesson.n);
 const [previous, next] = [lessons[at - 1], lessons[at + 1]];
 const nextIsOut = next && !upcomingTime(next);
