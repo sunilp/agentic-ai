@@ -1,60 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 520" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="aiB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#9b4a3f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#a30f58" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.18"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="560" height="520" fill="#fafaf8"/>
+  <rect width="560" height="520" fill="#eef3fd"/>
 
   <!-- OBSERVE (top) -->
-  <rect x="180" y="48" width="200" height="64" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="280" y="74" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#1a1a1a">OBSERVE</text>
-  <text x="280" y="94" text-anchor="middle" font-size="11" fill="#6b6b6b">query · results so far</text>
+  <rect x="180" y="48" width="200" height="64" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="280" y="74" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#17301f">OBSERVE</text>
+  <text x="280" y="94" text-anchor="middle" font-size="11" fill="#3f5246">query · results so far</text>
 
   <!-- THINK (bottom right) -->
-  <rect x="336" y="240" width="188" height="64" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="430" y="266" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#1a1a1a">THINK</text>
-  <text x="430" y="286" text-anchor="middle" font-size="11" fill="#6b6b6b">act, or answer</text>
+  <rect x="336" y="240" width="188" height="64" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="430" y="266" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#17301f">THINK</text>
+  <text x="430" y="286" text-anchor="middle" font-size="11" fill="#3f5246">act, or answer</text>
 
   <!-- ACT (bottom left) -->
-  <rect x="36" y="240" width="188" height="64" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="130" y="266" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#1a1a1a">ACT</text>
-  <text x="130" y="286" text-anchor="middle" font-size="11" fill="#6b6b6b">execute the tool call</text>
+  <rect x="36" y="240" width="188" height="64" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="130" y="266" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#17301f">ACT</text>
+  <text x="130" y="286" text-anchor="middle" font-size="11" fill="#3f5246">execute the tool call</text>
 
   <!-- Cycle arrows -->
-  <path d="M382,110 Q480,150 448,236" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="505" y="160" text-anchor="middle" font-size="11" fill="#6b6b6b">model</text>
-  <text x="505" y="174" text-anchor="middle" font-size="11" fill="#6b6b6b">call</text>
+  <path d="M382,110 Q480,150 448,236" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="505" y="160" text-anchor="middle" font-size="11" fill="#3f5246">model</text>
+  <text x="505" y="174" text-anchor="middle" font-size="11" fill="#3f5246">call</text>
 
-  <path d="M334,292 Q280,338 230,292" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="282" y="336" text-anchor="middle" font-size="11" fill="#6b6b6b">tool call</text>
+  <path d="M334,292 Q280,338 230,292" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="282" y="336" text-anchor="middle" font-size="11" fill="#3f5246">tool call</text>
 
-  <path d="M128,238 Q96,140 174,86" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="66" y="150" text-anchor="middle" font-size="11" fill="#6b6b6b">result</text>
-  <text x="66" y="164" text-anchor="middle" font-size="11" fill="#6b6b6b">feeds back</text>
+  <path d="M128,238 Q96,140 174,86" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="66" y="150" text-anchor="middle" font-size="11" fill="#3f5246">result</text>
+  <text x="66" y="164" text-anchor="middle" font-size="11" fill="#3f5246">feeds back</text>
 
   <!-- Center: budget -->
-  <text x="280" y="186" text-anchor="middle" font-size="12" font-weight="500" fill="#1a1a1a">STEP 1 · 2 · 3 …</text>
-  <text x="280" y="206" text-anchor="middle" font-size="11" fill="#6b6b6b">budget enforced by your code,</text>
-  <text x="280" y="222" text-anchor="middle" font-size="11" fill="#6b6b6b">not the model</text>
+  <text x="280" y="186" text-anchor="middle" font-size="12" font-weight="500" fill="#17301f">STEP 1 · 2 · 3 …</text>
+  <text x="280" y="206" text-anchor="middle" font-size="11" fill="#3f5246">budget enforced by your code,</text>
+  <text x="280" y="222" text-anchor="middle" font-size="11" fill="#3f5246">not the model</text>
 
   <!-- Exit: the model answers -->
-  <line x1="430" y1="304" x2="430" y2="364" stroke="#9b4a3f" stroke-width="1.5" marker-end="url(#aiB)"/>
-  <text x="422" y="332" text-anchor="end" font-size="11" fill="#9b4a3f">answer instead</text>
-  <text x="422" y="346" text-anchor="end" font-size="11" fill="#9b4a3f">of a tool call</text>
+  <line x1="430" y1="304" x2="430" y2="364" stroke="#a30f58" stroke-width="1.5" marker-end="url(#aiB)"/>
+  <text x="422" y="332" text-anchor="end" font-size="11" fill="#a30f58">answer instead</text>
+  <text x="422" y="346" text-anchor="end" font-size="11" fill="#a30f58">of a tool call</text>
 
-  <rect x="336" y="368" width="188" height="64" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="430" y="394" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#9b4a3f">RETURN ANSWER</text>
-  <text x="430" y="414" text-anchor="middle" font-size="11" fill="#1a1a1a">'15 * 7 + 3 = 108.0'</text>
+  <rect x="336" y="368" width="188" height="64" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="430" y="394" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#a30f58">RETURN ANSWER</text>
+  <text x="430" y="414" text-anchor="middle" font-size="11" fill="#17301f">'15 * 7 + 3 = 108.0'</text>
 
   <!-- Worked example strip -->
-  <line x1="40" y1="458" x2="520" y2="458" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="280" y="482" text-anchor="middle" font-size="11" fill="#6b6b6b">step 1 multiply(15, 7) &#8594; 105.0 · step 2 add(105, 3) &#8594; 108.0</text>
-  <text x="280" y="500" text-anchor="middle" font-size="11" fill="#6b6b6b">step 3 · the model answers instead of calling again</text>
+  <line x1="40" y1="458" x2="520" y2="458" stroke="#c9d5ea" stroke-width="1"/>
+  <text x="280" y="482" text-anchor="middle" font-size="11" fill="#3f5246">step 1 multiply(15, 7) &#8594; 105.0 · step 2 add(105, 3) &#8594; 108.0</text>
+  <text x="280" y="500" text-anchor="middle" font-size="11" fill="#3f5246">step 3 · the model answers instead of calling again</text>
 </svg>

@@ -1,74 +1,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="680" height="360" fill="#fafaf8"/>
+  <rect width="680" height="360" fill="#eef3fd"/>
 
   <!-- Divider -->
-  <line x1="340" y1="32" x2="340" y2="330" stroke="#e8e8e8" stroke-width="1"/>
+  <line x1="340" y1="32" x2="340" y2="330" stroke="#c9d5ea" stroke-width="1"/>
 
   <!-- LEFT: the imagined lookup -->
-  <text x="40" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#6b6b6b">WHAT YOU THINK HAPPENS</text>
-  <text x="40" y="64" font-size="11" fill="#6b6b6b">look the fact up, verify it, answer</text>
+  <text x="40" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#3f5246">WHAT YOU THINK HAPPENS</text>
+  <text x="40" y="64" font-size="11" fill="#3f5246">look the fact up, verify it, answer</text>
 
   <g transform="translate(60,92)">
-    <rect x="0" y="0" width="200" height="16" fill="#fafaf8" stroke="#e8e8e8" stroke-width="1"/>
-    <line x1="10" y1="8" x2="120" y2="8" stroke="#e8e8e8" stroke-width="1"/>
-    <rect x="0" y="19" width="200" height="16" fill="#fafaf8" stroke="#e8e8e8" stroke-width="1"/>
-    <line x1="10" y1="27" x2="90" y2="27" stroke="#e8e8e8" stroke-width="1"/>
-    <rect x="0" y="38" width="200" height="18" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1.5"/>
-    <text x="100" y="51" text-anchor="middle" font-size="11" fill="#1a1a1a">the fact</text>
-    <rect x="0" y="59" width="200" height="16" fill="#fafaf8" stroke="#e8e8e8" stroke-width="1"/>
-    <line x1="10" y1="67" x2="130" y2="67" stroke="#e8e8e8" stroke-width="1"/>
-    <rect x="0" y="78" width="200" height="16" fill="#fafaf8" stroke="#e8e8e8" stroke-width="1"/>
-    <line x1="10" y1="86" x2="100" y2="86" stroke="#e8e8e8" stroke-width="1"/>
+    <rect x="0" y="0" width="200" height="16" fill="#eef3fd" stroke="#c9d5ea" stroke-width="1"/>
+    <line x1="10" y1="8" x2="120" y2="8" stroke="#c9d5ea" stroke-width="1"/>
+    <rect x="0" y="19" width="200" height="16" fill="#eef3fd" stroke="#c9d5ea" stroke-width="1"/>
+    <line x1="10" y1="27" x2="90" y2="27" stroke="#c9d5ea" stroke-width="1"/>
+    <rect x="0" y="38" width="200" height="18" fill="#eef3fd" stroke="#3f5246" stroke-width="1.5"/>
+    <text x="100" y="51" text-anchor="middle" font-size="11" fill="#17301f">the fact</text>
+    <rect x="0" y="59" width="200" height="16" fill="#eef3fd" stroke="#c9d5ea" stroke-width="1"/>
+    <line x1="10" y1="67" x2="130" y2="67" stroke="#c9d5ea" stroke-width="1"/>
+    <rect x="0" y="78" width="200" height="16" fill="#eef3fd" stroke="#c9d5ea" stroke-width="1"/>
+    <line x1="10" y1="86" x2="100" y2="86" stroke="#c9d5ea" stroke-width="1"/>
     <!-- magnifier -->
-    <circle cx="236" cy="47" r="14" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-    <line x1="246" y1="58" x2="258" y2="70" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="236" cy="47" r="14" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+    <line x1="246" y1="58" x2="258" y2="70" stroke="#3f5246" stroke-width="1.5" stroke-linecap="round"/>
   </g>
 
-  <text x="40" y="238" font-size="12" fill="#1a1a1a">find &#8594; verify &#8594; answer</text>
-  <text x="40" y="312" font-size="11" fill="#6b6b6b">reassuring · not what the model does</text>
+  <text x="40" y="238" font-size="12" fill="#17301f">find &#8594; verify &#8594; answer</text>
+  <text x="40" y="312" font-size="11" fill="#3f5246">reassuring · not what the model does</text>
 
   <!-- RIGHT: the probability machine -->
-  <text x="380" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#9b4a3f">WHAT ACTUALLY HAPPENS</text>
-  <text x="380" y="64" font-size="11" fill="#6b6b6b">predict a likely next token, repeat</text>
+  <text x="380" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#a30f58">WHAT ACTUALLY HAPPENS</text>
+  <text x="380" y="64" font-size="11" fill="#3f5246">predict a likely next token, repeat</text>
 
   <!-- Context so far -->
   <g transform="translate(380,84)">
-    <rect x="0" y="0" width="34" height="20" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-    <text x="17" y="14" text-anchor="middle" font-size="11" fill="#1a1a1a">The</text>
-    <rect x="38" y="0" width="60" height="20" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-    <text x="68" y="14" text-anchor="middle" font-size="11" fill="#1a1a1a">capital</text>
-    <rect x="102" y="0" width="28" height="20" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-    <text x="116" y="14" text-anchor="middle" font-size="11" fill="#1a1a1a">of</text>
-    <rect x="134" y="0" width="54" height="20" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-    <text x="161" y="14" text-anchor="middle" font-size="11" fill="#1a1a1a">France</text>
-    <rect x="192" y="0" width="28" height="20" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-    <text x="206" y="14" text-anchor="middle" font-size="11" fill="#1a1a1a">is</text>
-    <rect x="224" y="0" width="28" height="20" fill="none" stroke="#9b4a3f" stroke-width="1.5" stroke-dasharray="3,3"/>
-    <text x="238" y="14" text-anchor="middle" font-size="11" fill="#9b4a3f">?</text>
+    <rect x="0" y="0" width="34" height="20" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+    <text x="17" y="14" text-anchor="middle" font-size="11" fill="#17301f">The</text>
+    <rect x="38" y="0" width="60" height="20" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+    <text x="68" y="14" text-anchor="middle" font-size="11" fill="#17301f">capital</text>
+    <rect x="102" y="0" width="28" height="20" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+    <text x="116" y="14" text-anchor="middle" font-size="11" fill="#17301f">of</text>
+    <rect x="134" y="0" width="54" height="20" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+    <text x="161" y="14" text-anchor="middle" font-size="11" fill="#17301f">France</text>
+    <rect x="192" y="0" width="28" height="20" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+    <text x="206" y="14" text-anchor="middle" font-size="11" fill="#17301f">is</text>
+    <rect x="224" y="0" width="28" height="20" fill="none" stroke="#a30f58" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="238" y="14" text-anchor="middle" font-size="11" fill="#a30f58">?</text>
   </g>
 
-  <line x1="498" y1="112" x2="498" y2="134" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
+  <line x1="498" y1="112" x2="498" y2="134" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
 
   <!-- Probability bars -->
   <g transform="translate(396,140)">
-    <rect x="0" y="16" width="30" height="64" fill="#9b4a3f"/>
-    <rect x="46" y="54" width="30" height="26" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-    <rect x="92" y="64" width="30" height="16" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-    <rect x="138" y="70" width="30" height="10" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-    <rect x="184" y="74" width="30" height="6" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-    <line x1="-8" y1="80" x2="224" y2="80" stroke="#1a1a1a" stroke-width="1.5"/>
-    <text x="15" y="96" text-anchor="middle" font-size="11" fill="#1a1a1a">Paris</text>
-    <text x="61" y="96" text-anchor="middle" font-size="11" fill="#6b6b6b">Lyon</text>
-    <text x="107" y="96" text-anchor="middle" font-size="11" fill="#6b6b6b">Nice</text>
-    <text x="153" y="96" text-anchor="middle" font-size="11" fill="#6b6b6b">the</text>
-    <text x="199" y="96" text-anchor="middle" font-size="11" fill="#6b6b6b">...</text>
+    <rect x="0" y="16" width="30" height="64" fill="#a30f58"/>
+    <rect x="46" y="54" width="30" height="26" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+    <rect x="92" y="64" width="30" height="16" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+    <rect x="138" y="70" width="30" height="10" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+    <rect x="184" y="74" width="30" height="6" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+    <line x1="-8" y1="80" x2="224" y2="80" stroke="#17301f" stroke-width="1.5"/>
+    <text x="15" y="96" text-anchor="middle" font-size="11" fill="#17301f">Paris</text>
+    <text x="61" y="96" text-anchor="middle" font-size="11" fill="#3f5246">Lyon</text>
+    <text x="107" y="96" text-anchor="middle" font-size="11" fill="#3f5246">Nice</text>
+    <text x="153" y="96" text-anchor="middle" font-size="11" fill="#3f5246">the</text>
+    <text x="199" y="96" text-anchor="middle" font-size="11" fill="#3f5246">...</text>
   </g>
 
-  <text x="380" y="272" font-size="12" fill="#1a1a1a">pick a likely one &#8594; append &#8594; repeat</text>
-  <text x="380" y="312" font-size="11" fill="#9b4a3f">plausible &#8800; verified · by design</text>
+  <text x="380" y="272" font-size="12" fill="#17301f">pick a likely one &#8594; append &#8594; repeat</text>
+  <text x="380" y="312" font-size="11" fill="#a30f58">plausible &#8800; verified · by design</text>
 </svg>

@@ -84,7 +84,7 @@ const meanwhile = nextPartRelated.flatMap((id) => architecture.filter((a) => a.i
           <h2 id="where-this-sits">Where this step sits</h2>
           <div class="gov-figure gov-figure--wide gov-figure--machine">
             <GovernanceMachine initial={step.n} mode="progress" written={written} />
-            <p class="gov-figure__caption gov-figure__caption--drawing">Read it from the bottom up. Solid line: what this step rests on. Dashed outline: what rests on it. Faded: steps still to come.{step.patterns.length > 0 && ' Pattern colours follow the catalogue: blue capability, brick control, gold evidence; a diamond marks an anti-pattern.'}</p>
+            <p class="gov-figure__caption gov-figure__caption--drawing">Read it from the bottom up. Solid line: what this step rests on. Dashed outline: what rests on it. Faded: steps still to come.{step.patterns.length > 0 && ' Pattern colours follow the catalogue: blue capability, magenta control, gold evidence; a diamond marks an anti-pattern.'}</p>
           </div>
         </section>
       )}

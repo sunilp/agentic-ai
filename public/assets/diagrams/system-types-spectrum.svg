@@ -1,76 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.18"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="760" height="350" fill="#fafaf8"/>
+  <rect width="760" height="350" fill="#eef3fd"/>
 
   <!-- Spectrum direction -->
-  <text x="380" y="22" text-anchor="middle" font-size="11" fill="#6b6b6b">increasing autonomy, capability, and risk</text>
-  <line x1="46" y1="34" x2="708" y2="34" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="380" y="22" text-anchor="middle" font-size="11" fill="#3f5246">increasing autonomy, capability, and risk</text>
+  <line x1="46" y1="34" x2="708" y2="34" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
 
   <!-- 1: LLM APP -->
-  <rect x="46" y="56" width="124" height="82" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="108" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">LLM APP</text>
-  <text x="108" y="100" text-anchor="middle" font-size="11" fill="#6b6b6b">single response</text>
-  <text x="108" y="116" text-anchor="middle" font-size="11" fill="#6b6b6b">one call, done</text>
+  <rect x="46" y="56" width="124" height="82" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="108" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">LLM APP</text>
+  <text x="108" y="100" text-anchor="middle" font-size="11" fill="#3f5246">single response</text>
+  <text x="108" y="116" text-anchor="middle" font-size="11" fill="#3f5246">one call, done</text>
 
   <!-- 2: WORKFLOW -->
-  <rect x="182" y="56" width="124" height="82" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="244" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">WORKFLOW</text>
-  <text x="244" y="100" text-anchor="middle" font-size="11" fill="#6b6b6b">fixed pipeline</text>
-  <text x="244" y="116" text-anchor="middle" font-size="11" fill="#6b6b6b">code decides</text>
+  <rect x="182" y="56" width="124" height="82" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="244" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">WORKFLOW</text>
+  <text x="244" y="100" text-anchor="middle" font-size="11" fill="#3f5246">fixed pipeline</text>
+  <text x="244" y="116" text-anchor="middle" font-size="11" fill="#3f5246">code decides</text>
 
   <!-- 3: TOOL-USING -->
-  <rect x="318" y="56" width="124" height="82" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="380" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">TOOL-USING</text>
-  <text x="380" y="100" text-anchor="middle" font-size="11" fill="#6b6b6b">picks the tool</text>
-  <text x="380" y="116" text-anchor="middle" font-size="11" fill="#6b6b6b">a single turn</text>
+  <rect x="318" y="56" width="124" height="82" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="380" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">TOOL-USING</text>
+  <text x="380" y="100" text-anchor="middle" font-size="11" fill="#3f5246">picks the tool</text>
+  <text x="380" y="116" text-anchor="middle" font-size="11" fill="#3f5246">a single turn</text>
 
-  <!-- 4: AGENT; brick accent: single loop -->
-  <rect x="454" y="56" width="124" height="82" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="516" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#9b4a3f">AGENT</text>
-  <text x="516" y="100" text-anchor="middle" font-size="11" fill="#1a1a1a">runs the loop</text>
-  <text x="516" y="116" text-anchor="middle" font-size="11" fill="#1a1a1a">model-directed</text>
+  <!-- 4: AGENT; magenta accent: single loop -->
+  <rect x="454" y="56" width="124" height="82" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="516" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#a30f58">AGENT</text>
+  <text x="516" y="100" text-anchor="middle" font-size="11" fill="#17301f">runs the loop</text>
+  <text x="516" y="116" text-anchor="middle" font-size="11" fill="#17301f">model-directed</text>
 
   <!-- 5: MULTI-AGENT; position accent: stacked loops, not one box -->
-  <rect x="616" y="76" width="124" height="82" rx="2" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1.5"/>
-  <rect x="606" y="66" width="124" height="82" rx="2" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1.5"/>
-  <rect x="596" y="56" width="124" height="82" rx="2" fill="#fafaf8" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="658" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">MULTI-AGENT</text>
-  <text x="658" y="100" text-anchor="middle" font-size="11" fill="#6b6b6b">several loops</text>
-  <text x="658" y="116" text-anchor="middle" font-size="11" fill="#6b6b6b">delegate tasks</text>
+  <rect x="616" y="76" width="124" height="82" rx="2" fill="#eef3fd" stroke="#3f5246" stroke-width="1.5"/>
+  <rect x="606" y="66" width="124" height="82" rx="2" fill="#eef3fd" stroke="#3f5246" stroke-width="1.5"/>
+  <rect x="596" y="56" width="124" height="82" rx="2" fill="#eef3fd" stroke="#17301f" stroke-width="1.5"/>
+  <text x="658" y="80" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">MULTI-AGENT</text>
+  <text x="658" y="100" text-anchor="middle" font-size="11" fill="#3f5246">several loops</text>
+  <text x="658" y="116" text-anchor="middle" font-size="11" fill="#3f5246">delegate tasks</text>
 
   <!-- Property table -->
-  <line x1="46" y1="182" x2="714" y2="182" stroke="#e8e8e8" stroke-width="1"/>
+  <line x1="46" y1="182" x2="714" y2="182" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="46" y="202" font-size="10" letter-spacing="1" fill="#6b6b6b">AUTONOMY</text>
-  <text x="108" y="220" text-anchor="middle" font-size="11" fill="#1a1a1a">None</text>
-  <text x="244" y="220" text-anchor="middle" font-size="11" fill="#1a1a1a">None</text>
-  <text x="380" y="220" text-anchor="middle" font-size="11" fill="#1a1a1a">Single-turn</text>
-  <text x="516" y="220" text-anchor="middle" font-size="11" fill="#1a1a1a">Multi-turn loop</text>
-  <text x="658" y="213" text-anchor="middle" font-size="11" fill="#1a1a1a">Multi-loop,</text>
-  <text x="658" y="227" text-anchor="middle" font-size="11" fill="#1a1a1a">multi-actor</text>
+  <text x="46" y="202" font-size="10" letter-spacing="1" fill="#3f5246">AUTONOMY</text>
+  <text x="108" y="220" text-anchor="middle" font-size="11" fill="#17301f">None</text>
+  <text x="244" y="220" text-anchor="middle" font-size="11" fill="#17301f">None</text>
+  <text x="380" y="220" text-anchor="middle" font-size="11" fill="#17301f">Single-turn</text>
+  <text x="516" y="220" text-anchor="middle" font-size="11" fill="#17301f">Multi-turn loop</text>
+  <text x="658" y="213" text-anchor="middle" font-size="11" fill="#17301f">Multi-loop,</text>
+  <text x="658" y="227" text-anchor="middle" font-size="11" fill="#17301f">multi-actor</text>
 
-  <line x1="46" y1="238" x2="714" y2="238" stroke="#e8e8e8" stroke-width="1"/>
+  <line x1="46" y1="238" x2="714" y2="238" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="46" y="258" font-size="10" letter-spacing="1" fill="#6b6b6b">TESTABILITY</text>
-  <text x="108" y="276" text-anchor="middle" font-size="11" fill="#1a1a1a">Easy</text>
-  <text x="244" y="276" text-anchor="middle" font-size="11" fill="#1a1a1a">Easy</text>
-  <text x="380" y="276" text-anchor="middle" font-size="11" fill="#1a1a1a">Moderate</text>
-  <text x="516" y="276" text-anchor="middle" font-size="11" fill="#1a1a1a">Hard</text>
-  <text x="658" y="276" text-anchor="middle" font-size="11" fill="#1a1a1a">Very hard</text>
+  <text x="46" y="258" font-size="10" letter-spacing="1" fill="#3f5246">TESTABILITY</text>
+  <text x="108" y="276" text-anchor="middle" font-size="11" fill="#17301f">Easy</text>
+  <text x="244" y="276" text-anchor="middle" font-size="11" fill="#17301f">Easy</text>
+  <text x="380" y="276" text-anchor="middle" font-size="11" fill="#17301f">Moderate</text>
+  <text x="516" y="276" text-anchor="middle" font-size="11" fill="#17301f">Hard</text>
+  <text x="658" y="276" text-anchor="middle" font-size="11" fill="#17301f">Very hard</text>
 
-  <line x1="46" y1="288" x2="714" y2="288" stroke="#e8e8e8" stroke-width="1"/>
+  <line x1="46" y1="288" x2="714" y2="288" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="46" y="308" font-size="10" letter-spacing="1" fill="#6b6b6b">COST PREDICTABILITY</text>
-  <text x="108" y="326" text-anchor="middle" font-size="11" fill="#1a1a1a">High</text>
-  <text x="244" y="326" text-anchor="middle" font-size="11" fill="#1a1a1a">High</text>
-  <text x="380" y="326" text-anchor="middle" font-size="11" fill="#1a1a1a">Moderate</text>
-  <text x="516" y="326" text-anchor="middle" font-size="11" fill="#1a1a1a">Low</text>
-  <text x="658" y="326" text-anchor="middle" font-size="11" fill="#1a1a1a">Very low</text>
+  <text x="46" y="308" font-size="10" letter-spacing="1" fill="#3f5246">COST PREDICTABILITY</text>
+  <text x="108" y="326" text-anchor="middle" font-size="11" fill="#17301f">High</text>
+  <text x="244" y="326" text-anchor="middle" font-size="11" fill="#17301f">High</text>
+  <text x="380" y="326" text-anchor="middle" font-size="11" fill="#17301f">Moderate</text>
+  <text x="516" y="326" text-anchor="middle" font-size="11" fill="#17301f">Low</text>
+  <text x="658" y="326" text-anchor="middle" font-size="11" fill="#17301f">Very low</text>
 </svg>

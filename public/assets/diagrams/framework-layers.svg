@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" font-family="IBM Plex Mono, monospace">
   <defs>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.18"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="720" height="400" fill="#fafaf8"/>
+  <rect width="720" height="400" fill="#eef3fd"/>
 
   <!-- TOP: eval (accent, yours) -->
-  <rect x="70" y="48" width="580" height="76" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="360" y="78" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#9b4a3f">EVAL HARNESS · YOURS</text>
-  <text x="360" y="102" text-anchor="middle" font-size="11" fill="#1a1a1a">five queries · one scorer · measures every implementation the same way</text>
+  <rect x="70" y="48" width="580" height="76" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="360" y="78" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#a30f58">EVAL HARNESS · YOURS</text>
+  <text x="360" y="102" text-anchor="middle" font-size="11" fill="#17301f">five queries · one scorer · measures every implementation the same way</text>
 
   <!-- MIDDLE: the replaceable framework layer -->
-  <rect x="70" y="148" width="580" height="104" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="5,4"/>
-  <text x="360" y="170" text-anchor="middle" font-size="10" letter-spacing="1.5" fill="#6b6b6b">FRAMEWORK · THE REPLACEABLE MIDDLE</text>
+  <rect x="70" y="148" width="580" height="104" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="360" y="170" text-anchor="middle" font-size="10" letter-spacing="1.5" fill="#3f5246">FRAMEWORK · THE REPLACEABLE MIDDLE</text>
 
-  <rect x="92" y="182" width="170" height="52" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="177" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">RAW PYTHON</text>
-  <text x="177" y="222" text-anchor="middle" font-size="11" fill="#6b6b6b">~100 lines</text>
+  <rect x="92" y="182" width="170" height="52" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="177" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">RAW PYTHON</text>
+  <text x="177" y="222" text-anchor="middle" font-size="11" fill="#3f5246">~100 lines</text>
 
-  <rect x="275" y="182" width="170" height="52" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="360" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">GOOGLE ADK</text>
-  <text x="360" y="222" text-anchor="middle" font-size="11" fill="#6b6b6b">~40 lines</text>
+  <rect x="275" y="182" width="170" height="52" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="360" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">GOOGLE ADK</text>
+  <text x="360" y="222" text-anchor="middle" font-size="11" fill="#3f5246">~40 lines</text>
 
-  <rect x="458" y="182" width="170" height="52" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="543" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">LANGCHAIN</text>
-  <text x="543" y="222" text-anchor="middle" font-size="11" fill="#6b6b6b">~35 lines</text>
+  <rect x="458" y="182" width="170" height="52" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="543" y="204" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">LANGCHAIN</text>
+  <text x="543" y="222" text-anchor="middle" font-size="11" fill="#3f5246">~35 lines</text>
 
   <!-- BOTTOM: tool logic (yours) -->
-  <rect x="70" y="276" width="580" height="76" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="360" y="306" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#1a1a1a">TOOL LOGIC + SYSTEM PROMPT · YOURS</text>
-  <text x="360" y="330" text-anchor="middle" font-size="11" fill="#6b6b6b">calculator · search · word_count · identical in all three</text>
+  <rect x="70" y="276" width="580" height="76" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="360" y="306" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#17301f">TOOL LOGIC + SYSTEM PROMPT · YOURS</text>
+  <text x="360" y="330" text-anchor="middle" font-size="11" fill="#3f5246">calculator · search · word_count · identical in all three</text>
 
   <!-- Footnote -->
-  <text x="360" y="384" text-anchor="middle" font-size="11" fill="#6b6b6b">swap the middle without touching what you own · eval sits above every framework choice</text>
+  <text x="360" y="384" text-anchor="middle" font-size="11" fill="#3f5246">swap the middle without touching what you own · eval sits above every framework choice</text>
 </svg>

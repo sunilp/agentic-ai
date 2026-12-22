@@ -8,6 +8,7 @@ import Hourglass from '~/components/governance/Hourglass.astro';
 import Track from '~/components/governance/Track.astro';
 import GovernanceMachine from '~/components/governance/GovernanceMachine.svelte';
 import TierRequirements from '~/components/governance/TierRequirements.astro';
+import { recoloured } from '~/lib/art';
 import { PARTS, PART_LABEL, STEPS, RELEASE, FRAMEWORK_REPO, FRAMEWORK_TAG, kitUrl, kitLabel, stepsInPart, writtenHref, type Part } from '~/data/governance-path';
 
 const written = (await getCollection('governance')).filter((e) => e.data.status !== 'draft').map((e) => e.id);
@@ -72,10 +73,9 @@ const ON_PAGE = [
       </div>
       <figure class="gov-hero__art">
         <picture>
-          <source srcset="/assets/spots/governance-hub.webp" type="image/webp" />
           <img
-            src="/assets/spots/governance-hub.png"
-            alt="Seen from behind, a cyclist leans into a bend on a mountain road; the outer wall at that bend is brick red and the open road winds on into the valley."
+            src={recoloured('/assets/spots/governance-hub.png')}
+            alt="Seen from behind, a cyclist leans into a bend on a mountain road; the outer wall at that bend is magenta and the open road winds on into the valley."
             width="1024" height="768" loading="eager" fetchpriority="high" decoding="async"
           />
         </picture>
@@ -197,7 +197,7 @@ const ON_PAGE = [
         <p class="gov-hub-sub">Read it from the bottom up: foundations at the base, scale at the top. Select a step to see what it rests on, what rests on it, and the patterns it puts into play.</p>
         <div class="gov-figure gov-figure--wide gov-figure--machine">
           <GovernanceMachine client:visible initial={1} mode="explore" written={written} interactive />
-          <p class="gov-figure__caption">Brick outline and tint: the selected step. Solid line: what it rests on. Dashed outline: what rests on it. Pattern colours follow the catalogue: blue capability, brick control, gold evidence; a diamond marks an anti-pattern.</p>
+          <p class="gov-figure__caption">Magenta outline and tint: the selected step. Solid line: what it rests on. Dashed outline: what rests on it. Pattern colours follow the catalogue: blue capability, magenta control, gold evidence; a diamond marks an anti-pattern.</p>
         </div>
       </div>
     </section>

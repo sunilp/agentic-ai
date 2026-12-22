@@ -1,46 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 400" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.22"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.22"/>
     </pattern>
   </defs>
-  <rect width="620" height="400" fill="#fafaf8"/>
+  <rect width="620" height="400" fill="#eef3fd"/>
 
   <!-- Section: one call -->
-  <text x="40" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#6b6b6b">ONE CALL</text>
-  <text x="580" y="42" text-anchor="end" font-size="11" fill="#6b6b6b">illustrative rates: $3 in / $15 out per 1M tk</text>
+  <text x="40" y="42" font-size="11" letter-spacing="2" font-weight="500" fill="#3f5246">ONE CALL</text>
+  <text x="580" y="42" text-anchor="end" font-size="11" fill="#3f5246">illustrative rates: $3 in / $15 out per 1M tk</text>
 
-  <text x="40" y="80" font-size="12" fill="#1a1a1a">prompt (input)</text>
-  <text x="262" y="80" text-anchor="end" font-size="11" fill="#6b6b6b">1,000 tk</text>
-  <rect x="280" y="66" width="80" height="18" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="580" y="80" text-anchor="end" font-size="12" fill="#1a1a1a">$0.0030</text>
+  <text x="40" y="80" font-size="12" fill="#17301f">prompt (input)</text>
+  <text x="262" y="80" text-anchor="end" font-size="11" fill="#3f5246">1,000 tk</text>
+  <rect x="280" y="66" width="80" height="18" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+  <text x="580" y="80" text-anchor="end" font-size="12" fill="#17301f">$0.0030</text>
 
-  <text x="40" y="114" font-size="12" fill="#1a1a1a">completion (output)</text>
-  <text x="262" y="114" text-anchor="end" font-size="11" fill="#6b6b6b">500 tk</text>
-  <rect x="280" y="100" width="200" height="18" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="1.5"/>
-  <text x="580" y="114" text-anchor="end" font-size="12" font-weight="500" fill="#9b4a3f">$0.0075</text>
+  <text x="40" y="114" font-size="12" fill="#17301f">completion (output)</text>
+  <text x="262" y="114" text-anchor="end" font-size="11" fill="#3f5246">500 tk</text>
+  <rect x="280" y="100" width="200" height="18" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="1.5"/>
+  <text x="580" y="114" text-anchor="end" font-size="12" font-weight="500" fill="#a30f58">$0.0075</text>
 
-  <text x="280" y="142" font-size="11" fill="#6b6b6b">half the tokens · 2.5x the cost</text>
+  <text x="280" y="142" font-size="11" fill="#3f5246">half the tokens · 2.5x the cost</text>
 
-  <line x1="40" y1="158" x2="580" y2="158" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="40" y="182" font-size="12" font-weight="500" fill="#1a1a1a">total per call</text>
-  <text x="580" y="182" text-anchor="end" font-size="12" font-weight="500" fill="#1a1a1a">~ $0.0105</text>
+  <line x1="40" y1="158" x2="580" y2="158" stroke="#c9d5ea" stroke-width="1"/>
+  <text x="40" y="182" font-size="12" font-weight="500" fill="#17301f">total per call</text>
+  <text x="580" y="182" text-anchor="end" font-size="12" font-weight="500" fill="#17301f">~ $0.0105</text>
 
   <!-- Arrow to scale section -->
-  <line x1="310" y1="200" x2="310" y2="228" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
+  <line x1="310" y1="200" x2="310" y2="228" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
 
   <!-- Section: production volume -->
-  <text x="40" y="256" font-size="11" letter-spacing="2" font-weight="500" fill="#6b6b6b">AT PRODUCTION VOLUME</text>
+  <text x="40" y="256" font-size="11" letter-spacing="2" font-weight="500" fill="#3f5246">AT PRODUCTION VOLUME</text>
 
-  <text x="40" y="290" font-size="12" fill="#1a1a1a">x 5 model calls per request</text>
-  <text x="580" y="290" text-anchor="end" font-size="12" fill="#1a1a1a">$0.05 / request</text>
+  <text x="40" y="290" font-size="12" fill="#17301f">x 5 model calls per request</text>
+  <text x="580" y="290" text-anchor="end" font-size="12" fill="#17301f">$0.05 / request</text>
 
-  <text x="40" y="328" font-size="12" fill="#1a1a1a">x 10,000 requests per day</text>
-  <rect x="464" y="308" width="120" height="30" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="1.5"/>
-  <text x="524" y="328" text-anchor="middle" font-size="13" font-weight="600" fill="#9b4a3f">$500 / day</text>
+  <text x="40" y="328" font-size="12" fill="#17301f">x 10,000 requests per day</text>
+  <rect x="464" y="308" width="120" height="30" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="1.5"/>
+  <text x="524" y="328" text-anchor="middle" font-size="13" font-weight="600" fill="#a30f58">$500 / day</text>
 
-  <text x="40" y="368" font-size="11" fill="#6b6b6b">know this number before you ship</text>
+  <text x="40" y="368" font-size="11" fill="#3f5246">know this number before you ship</text>
 </svg>

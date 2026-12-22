@@ -52,6 +52,16 @@ const OLD = [
 ];
 
 describe('the palette', () => {
+  it('leaves no brick in the diagrams or the script that draws them', () => {
+    expect(filesContaining('public/assets/diagrams', ['#9b4a3f'])).toEqual([]);
+    expect(filesContaining('scripts/diagrams', ['#9b4a3f', '#1a1a1a', '#6b6b6b', '#fafaf8', '#e8e8e8', '#f5ece9'])).toEqual([]);
+  });
+
+  it('has no sentence that still calls the colour brick', () => {
+    const says = (dir: string) => files(dir).filter((f) => /\bbricks?\b(?!-stamp)/i.test(read(f)));
+    expect([...says('src/content'), ...says('src/pages'), ...says('src/layouts'), ...says('public/assets/diagrams')]).toEqual([]);
+  });
+
   it('leaves no old colour, token or font in src', () => {
     expect(filesContaining('src', OLD)).toEqual([]);
   });

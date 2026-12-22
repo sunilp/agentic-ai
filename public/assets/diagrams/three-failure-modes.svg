@@ -1,62 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="720" height="360" fill="#fafaf8"/>
+  <rect width="720" height="360" fill="#eef3fd"/>
 
   <!-- Panel 1: infinite loop -->
-  <rect x="30" y="40" width="210" height="272" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="135" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">1 · INFINITE LOOP</text>
-  <line x1="48" y1="78" x2="222" y2="78" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="30" y="40" width="210" height="272" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="135" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">1 · INFINITE LOOP</text>
+  <line x1="48" y1="78" x2="222" y2="78" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="135" y="102" text-anchor="middle" font-size="11" fill="#6b6b6b">"everything about AI"</text>
-  <text x="135" y="130" text-anchor="middle" font-size="11" fill="#1a1a1a">search("AI history")</text>
-  <text x="135" y="150" text-anchor="middle" font-size="11" fill="#1a1a1a">search("AI future")</text>
-  <text x="135" y="170" text-anchor="middle" font-size="11" fill="#1a1a1a">search("AI ethics")</text>
+  <text x="135" y="102" text-anchor="middle" font-size="11" fill="#3f5246">"everything about AI"</text>
+  <text x="135" y="130" text-anchor="middle" font-size="11" fill="#17301f">search("AI history")</text>
+  <text x="135" y="150" text-anchor="middle" font-size="11" fill="#17301f">search("AI future")</text>
+  <text x="135" y="170" text-anchor="middle" font-size="11" fill="#17301f">search("AI ethics")</text>
 
-  <rect x="55" y="188" width="160" height="30" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="135" y="208" text-anchor="middle" font-size="11" font-weight="500" fill="#1a1a1a">budget 3/3 exhausted</text>
+  <rect x="55" y="188" width="160" height="30" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="135" y="208" text-anchor="middle" font-size="11" font-weight="500" fill="#17301f">budget 3/3 exhausted</text>
 
-  <text x="135" y="248" text-anchor="middle" font-size="11" fill="#1a1a1a">answer: none</text>
-  <text x="135" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#6b6b6b">LOUD · IN THE TRACE</text>
+  <text x="135" y="248" text-anchor="middle" font-size="11" fill="#17301f">answer: none</text>
+  <text x="135" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#3f5246">LOUD · IN THE TRACE</text>
 
   <!-- Panel 2: hallucinated tool -->
-  <rect x="255" y="40" width="210" height="272" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="360" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">2 · HALLUCINATED TOOL</text>
-  <line x1="273" y1="78" x2="447" y2="78" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="255" y="40" width="210" height="272" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="360" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">2 · HALLUCINATED TOOL</text>
+  <line x1="273" y1="78" x2="447" y2="78" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="360" y="102" text-anchor="middle" font-size="11" fill="#6b6b6b">"weather in London?"</text>
-  <text x="360" y="128" text-anchor="middle" font-size="11" fill="#1a1a1a">weather("London")</text>
-  <line x1="360" y1="136" x2="360" y2="150" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="360" y="102" text-anchor="middle" font-size="11" fill="#3f5246">"weather in London?"</text>
+  <text x="360" y="128" text-anchor="middle" font-size="11" fill="#17301f">weather("London")</text>
+  <line x1="360" y1="136" x2="360" y2="150" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
 
-  <rect x="275" y="156" width="170" height="44" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="360" y="174" text-anchor="middle" font-size="11" fill="#1a1a1a">"Error: unknown</text>
-  <text x="360" y="190" text-anchor="middle" font-size="11" fill="#1a1a1a">tool 'weather'"</text>
-  <line x1="360" y1="204" x2="360" y2="218" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
+  <rect x="275" y="156" width="170" height="44" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="360" y="174" text-anchor="middle" font-size="11" fill="#17301f">"Error: unknown</text>
+  <text x="360" y="190" text-anchor="middle" font-size="11" fill="#17301f">tool 'weather'"</text>
+  <line x1="360" y1="204" x2="360" y2="218" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
 
-  <text x="360" y="238" text-anchor="middle" font-size="11" fill="#1a1a1a">model reads the error,</text>
-  <text x="360" y="254" text-anchor="middle" font-size="11" fill="#1a1a1a">answers: "no weather</text>
-  <text x="360" y="270" text-anchor="middle" font-size="11" fill="#1a1a1a">tool available"</text>
-  <text x="360" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#6b6b6b">LOUD · SELF-CORRECTS</text>
+  <text x="360" y="238" text-anchor="middle" font-size="11" fill="#17301f">model reads the error,</text>
+  <text x="360" y="254" text-anchor="middle" font-size="11" fill="#17301f">answers: "no weather</text>
+  <text x="360" y="270" text-anchor="middle" font-size="11" fill="#17301f">tool available"</text>
+  <text x="360" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" fill="#3f5246">LOUD · SELF-CORRECTS</text>
 
   <!-- Panel 3: confident wrong answer (accent) -->
-  <rect x="480" y="40" width="210" height="272" rx="2" fill="none" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="585" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#9b4a3f">3 · CONFIDENT WRONG ANSWER</text>
-  <line x1="498" y1="78" x2="672" y2="78" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="480" y="40" width="210" height="272" rx="2" fill="none" stroke="#a30f58" stroke-width="2"/>
+  <text x="585" y="66" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#a30f58">3 · CONFIDENT WRONG ANSWER</text>
+  <line x1="498" y1="78" x2="672" y2="78" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="585" y="102" text-anchor="middle" font-size="11" fill="#6b6b6b">"largest city in AU?"</text>
-  <text x="585" y="132" text-anchor="middle" font-size="11" fill="#1a1a1a">no tool call · one step</text>
+  <text x="585" y="102" text-anchor="middle" font-size="11" fill="#3f5246">"largest city in AU?"</text>
+  <text x="585" y="132" text-anchor="middle" font-size="11" fill="#17301f">no tool call · one step</text>
 
-  <rect x="500" y="150" width="170" height="30" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="585" y="170" text-anchor="middle" font-size="11" fill="#1a1a1a">"Sydney, 5.3 million"</text>
+  <rect x="500" y="150" width="170" height="30" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="585" y="170" text-anchor="middle" font-size="11" fill="#17301f">"Sydney, 5.3 million"</text>
 
-  <text x="585" y="212" text-anchor="middle" font-size="11" fill="#1a1a1a">never checked · answered</text>
-  <text x="585" y="228" text-anchor="middle" font-size="11" fill="#1a1a1a">from training data</text>
-  <text x="585" y="256" text-anchor="middle" font-size="11" font-weight="500" fill="#9b4a3f">every metric says success</text>
-  <text x="585" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" font-weight="500" fill="#9b4a3f">SILENT · EVALS ONLY</text>
+  <text x="585" y="212" text-anchor="middle" font-size="11" fill="#17301f">never checked · answered</text>
+  <text x="585" y="228" text-anchor="middle" font-size="11" fill="#17301f">from training data</text>
+  <text x="585" y="256" text-anchor="middle" font-size="11" font-weight="500" fill="#a30f58">every metric says success</text>
+  <text x="585" y="292" text-anchor="middle" font-size="10.5" letter-spacing="1" font-weight="500" fill="#a30f58">SILENT · EVALS ONLY</text>
 
   <!-- Footnote -->
-  <text x="360" y="344" text-anchor="middle" font-size="11" fill="#6b6b6b">the loud failures show up in the trace · the silent one needs ground truth (ch. 6)</text>
+  <text x="360" y="344" text-anchor="middle" font-size="11" fill="#3f5246">the loud failures show up in the trace · the silent one needs ground truth (ch. 6)</text>
 </svg>

@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK, TINT
+from govkit import Svg, INK, GREY, RULE, ACCENT, TINT
 
 ALT = ('Three kinds of failure, each with a limit signed before the run and judged against that limit alone. '
        'Wrong output: the T1 hallucination cap, a bound of at most 1%, set by the framework. The run found '
@@ -43,8 +43,8 @@ rows = [
 BOTTOM = ROW0 + len(rows) * ROW_H + (len(rows) - 1) * ROW_GAP
 
 # The run: everything left of this line was signed before any case ran.
-s.line(f'M{RUN_X} {HEAD_Y + 8} L{RUN_X} {BOTTOM + 8}', stroke=BRICK, sw=1.5)
-s.text(RUN_X, BOTTOM + 24, 'the run', size=10, fill=BRICK, weight=500, anchor='middle', box=80)
+s.line(f'M{RUN_X} {HEAD_Y + 8} L{RUN_X} {BOTTOM + 8}', stroke=ACCENT, sw=1.5)
+s.text(RUN_X, BOTTOM + 24, 'the run', size=10, fill=ACCENT, weight=500, anchor='middle', box=80)
 
 
 def stack(cx, y, h, lines, anchor='middle'):
@@ -59,9 +59,9 @@ for i, (fail, limit, run) in enumerate(rows):
     y = ROW0 + i * (ROW_H + ROW_GAP)
     # The failure: a label, no box.
     stack(A_X, y, ROW_H, [(fail[0], 12, INK, 500, A_W)] + [(t, 10, GREY, 400, A_W) for t in fail[1:]], anchor='start')
-    # The limit: brick, because it is the step's call.
-    s.rect(B_X, y, B_W, ROW_H, fill=TINT, stroke=BRICK, sw=1.5)
-    stack(B_X + B_W / 2, y, ROW_H, [(limit[0], 12, BRICK, 500, B_W - 16), (limit[1], 10, INK, 400, B_W - 16),
+    # The limit: accent, because it is the step's call.
+    s.rect(B_X, y, B_W, ROW_H, fill=TINT, stroke=ACCENT, sw=1.5)
+    stack(B_X + B_W / 2, y, ROW_H, [(limit[0], 12, ACCENT, 500, B_W - 16), (limit[1], 10, INK, 400, B_W - 16),
                                      (limit[2], 10, GREY, 400, B_W - 16)])
     # What the run found.
     s.rect(C_X, y, C_W, ROW_H, fill='#fff', stroke=INK, sw=1)
@@ -75,10 +75,10 @@ for i in range(1, len(rows)):
     yy = ROW0 + i * (ROW_H + ROW_GAP) - ROW_GAP / 2
     s.line(f'M{A_X} {yy} L{B_X - 8} {yy}', stroke=RULE)
 
-# The point, once, in brick.
+# The point, once, in accent.
 NOTE_Y = BOTTOM + 52
-s.parts.append(f'<circle cx="16" cy="{NOTE_Y - 4}" r="4.5" fill="{BRICK}"/>')
+s.parts.append(f'<circle cx="16" cy="{NOTE_Y - 4}" r="4.5" fill="{ACCENT}"/>')
 s.text(28, NOTE_Y, 'Moving a limit after the run takes an exception, with an approver and an expiry.',
-       size=12, fill=BRICK, box=840)
+       size=12, fill=ACCENT, box=840)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-16-three-limits.svg'))
