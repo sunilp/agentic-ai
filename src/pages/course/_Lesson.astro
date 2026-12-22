@@ -9,7 +9,7 @@ import YouTube from '~/components/universal/YouTube.astro';
 import { READING } from './_book';
 import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
 import { AMAZON_URL, chapterNumber } from '~/lib/book';
-import { lessons, upcomingTime, type Lesson } from './_lessons';
+import { lessons, upcoming, type Lesson } from './_lessons';
 
 interface Props {
   lesson: Lesson;
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { lesson, description, dek, sittings, chapters } = Astro.props;
-const time = upcomingTime(lesson);
+const time = upcoming(lesson);
 const label = `Lesson ${lesson.n}`;
 const sittingTitle = sittings.length === 3 ? 'Three sittings' : 'Four sittings';
 const reading = READING[lesson.n] ?? [];
@@ -29,7 +29,7 @@ const chapter = reading.map((x) => chapterNumber(x.slug)).find((n) => /^\d+$/.te
 
 const at = lessons.findIndex((l) => l.n === lesson.n);
 const [previous, next] = [lessons[at - 1], lessons[at + 1]];
-const nextIsOut = next && !upcomingTime(next);
+const nextIsOut = next && !upcoming(next);
 const all = { href: '/course/', label: 'See all lessons' };
 const sheet = `${COURSE_REPO}/blob/main/lesson-${String(lesson.n).padStart(2, '0')}/practice-sheet.pdf`;
 
@@ -59,7 +59,7 @@ function chapterUrl(at: string) {
     {time ? (
       <>
         <FilmWall><img src={lesson.poster} alt={lesson.title} width="1280" height="720" /></FilmWall>
-        <p class="lesson-out">This lesson is out {time}.</p>
+        <p class="lesson-out">{time}.</p>
       </>
     ) : (
       <FilmWall><YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager /></FilmWall>
@@ -126,9 +126,9 @@ function chapterUrl(at: string) {
       title={next?.title}
       go={next && nextIsOut ? { href: next.href, label: 'Start the lesson' } : all}
       all={next && nextIsOut ? all : undefined}
-      back={previous && !upcomingTime(previous) ? { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` } : undefined}
+      back={previous && !upcoming(previous) ? { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` } : undefined}
     >
-      {next && !nextIsOut && <p>Out {upcomingTime(next)}.</p>}
+      {next && !nextIsOut && <p>{upcoming(next)}.</p>}
       {Astro.slots.has('next') && <p><slot name="next" /></p>}
     </NextPiece>
     <BookEnd slot="end" chapter={chapter && `ch-${chapter}`} />

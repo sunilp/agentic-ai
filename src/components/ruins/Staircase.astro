@@ -47,7 +47,7 @@ const step = ([x, y]: [number, number], [px, py]: [number, number]) => `--x: ${x
         <div class="flight__words">
           <h3 id={`lesson-${l.n}-h`}>{l.out ? `Lesson ${l.n}: ${l.title}` : <a href={l.href}>Lesson {l.n}: {l.title}</a>}</h3>
           <p class="flight__line">{l.summary}</p>
-          <p class="flight__state">{l.out ? `Out ${l.out}` : `${l.minutes} min`}</p>
+          <p class="flight__state">{l.out ? l.out : `${l.minutes} min`}</p>
         </div>
       </section>
     );
