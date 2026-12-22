@@ -36,6 +36,7 @@ const sheet = `${COURSE_REPO}/blob/main/lesson-${String(lesson.n).padStart(2, '0
 
 // The shared watchUrl expects minutes and seconds, including for videos over an hour.
 function chapterUrl(at: string) {
+  if (time) return undefined; // no link to a video that is not out
   const parts = at.split(':');
   if (parts.length === 2) return watchUrl(lesson.videoId, at);
   const [hours, minutes, seconds] = parts;
@@ -75,7 +76,7 @@ function chapterUrl(at: string) {
       <FilmWall><YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager /></FilmWall>
     )}
     <p class="lesson-links">
-      <a class="link" href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
+      {!time && <a class="link" href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>}
       <a class="link" href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
       <a class="link" href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>
     </p>

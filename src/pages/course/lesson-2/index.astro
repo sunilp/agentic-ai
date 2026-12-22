@@ -5,29 +5,28 @@ import { second as lesson } from '../_lessons';
 
 const chapters: Chapter[] = [
   { at: '0:00', title: 'Did a tool actually run?' },
-  { at: '1:44', title: 'Why write it by hand?' },
-  { at: '4:11', title: 'Sitting 1: set up Python and Ollama' },
-  { at: '8:11', title: 'The Python you need' },
-  { at: '14:01', title: 'One model call' },
-  { at: '18:28', title: 'Where did the answer come from?' },
-  { at: '21:35', title: 'Sitting 2: the first tool' },
-  { at: '26:00', title: 'The round trip, on paper and in code' },
-  { at: '29:49', title: 'The loop' },
-  { at: '34:13', title: 'The limits' },
-  { at: '39:44', title: 'The five words in your file' },
-  { at: '40:45', title: 'Inside one request' },
-  { at: '49:18', title: 'Sitting 3: save and replay the trace' },
-  { at: '53:29', title: 'Did the model decide before it saw the page?' },
-  { at: '58:54', title: 'Break it on purpose' },
-  { at: '1:02:32', title: 'What does it cost?' },
-  { at: '1:06:10', title: 'What you built' },
-  { at: '1:08:21', title: 'Practice and what comes next' },
+  { at: '1:55', title: 'Why write it by hand?' },
+  { at: '4:16', title: 'Sitting 1: one model call' },
+  { at: '9:46', title: 'Where did the answer come from?' },
+  { at: '13:12', title: 'The first tool' },
+  { at: '18:00', title: 'The round trip, on paper and in code' },
+  { at: '22:24', title: 'Sitting 2: the loop' },
+  { at: '27:15', title: 'What your code will not leave to the model' },
+  { at: '31:48', title: 'The same code, a larger model' },
+  { at: '34:16', title: 'Inside one request' },
+  { at: '39:48', title: 'Why did it ask for a tool?' },
+  { at: '43:20', title: 'Sitting 3: save and replay the trace' },
+  { at: '47:56', title: 'A right answer, decided before the page came back' },
+  { at: '53:34', title: 'Break it on purpose' },
+  { at: '57:31', title: 'What does it cost?' },
+  { at: '1:01:31', title: 'What you built' },
+  { at: '1:03:41', title: 'Practice and what comes next' },
 ];
 
 const sittings = [
-  { name: 'Sitting 1', at: '4:11', covers: 'Set up Python and Ollama. Make one model call. Where did the answer come from?' },
-  { name: 'Sitting 2', at: '21:35', covers: 'Write the first tool. Follow the round trip on paper and in code. Add the loop and the limits.' },
-  { name: 'Sitting 3', at: '49:18', covers: 'Save and replay the trace. Did the model decide before it saw the page? Break it on purpose. What does it cost?' },
+  { name: 'Sitting 1', at: '4:16', covers: 'Make one model call. Where did the answer come from? Write the first tool. Follow the round trip on paper and in code.' },
+  { name: 'Sitting 2', at: '22:24', covers: 'Let it choose its own steps: the loop, and what your code will not leave to the model. Then look inside one request.' },
+  { name: 'Sitting 3', at: '43:20', covers: 'Save and replay the trace. Did the model decide before it saw the page? Break it on purpose. What does it cost?' },
 ];
 
 ---
@@ -41,7 +40,7 @@ const sittings = [
 >
   <h2 id="build">What you build</h2>
   <p>
-    {lesson.summary} About 130 lines of plain Python. You run it on free local models.
+    {lesson.summary} About 130 lines of plain Python. You run it on free local models. You need basic Python; the set-up is in the course README.
   </p>
   <p>Every run of the finished agent is saved. You can replay it with just Python.</p>
 </Lesson>
