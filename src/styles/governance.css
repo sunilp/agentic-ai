@@ -278,7 +278,7 @@ a.gov-step__row:hover .gov-step__t { text-decoration: underline; text-decoration
   .gov-hub .gov-hero, .gov-hub .gov-howto, .gov-hub .gov-onpage,
   .gov-hub .gov-parts-nav, .gov-hub .gov-track-row, .gov-hub .gov-fits, .gov-hub .gov-hub-start, .gov-hub .gov-step__tag, .gov-hub .gov-part__status { display: none !important; }
   .gov-hub { max-width: none !important; padding: 0 !important; }
-  .gov-hub   .gov-hub   .gov-hub > section { margin-top: 14pt; }
+  .gov-hub > section { margin-top: 14pt; }
   .gov-hub .gov-part { margin-top: 10pt; break-inside: avoid; }
   .gov-hub .gov-step__row { grid-template-columns: 16pt 22pt minmax(0, 1fr); padding: 4pt 0; margin: 0; }
   .gov-hub .gov-step__row::before { content: ''; width: 9pt; height: 9pt; border: 1pt solid var(--ink); align-self: start; margin-top: 3pt; }

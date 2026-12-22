@@ -90,7 +90,7 @@
   .words--end > img { height: 24svh; }
   .words--end .acts { justify-content: center; }
   .words--end .coin-box { width: 92px; }
-  @media (max-height: 640px) { .words--end { gap: 10px; } .words--end > img { height: 17svh; } }
+  @media (max-height: 700px) { .words--end { gap: 10px; } .words--end > img { height: 17svh; } }
 }
 
 /* While the walk gets ready, only the hall is fetched. */

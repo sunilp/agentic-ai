@@ -28,8 +28,8 @@
     type PlacedEntry,
   } from '~/lib/pattern-wheel';
 
-  /** On a narrow screen the wheel is wider than its frame. Start with its middle in view. */
-  const fromTheMiddle = (frame: HTMLElement) => { frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2; };
+  /** On a narrow screen the wheel is wider than its frame. Start with its middle in view, unless someone has moved it. */
+  const fromTheMiddle = (frame: HTMLElement) => { frame.scrollLeft ||= (frame.scrollWidth - frame.clientWidth) / 2; };
 
   interface Props {
     essaySlugs?: string[];

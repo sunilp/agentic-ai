@@ -24,4 +24,9 @@ import Coin from '~/components/ruins/Coin.astro';
     .brand__name { font-size: clamp(16px, 4.7vw, 20px); }
     .brand :global(.coin-box) { width: 38px; }
   }
+  @media (max-width: 350px) {
+    .brand { gap: 6px; }
+    .brand__name { font-size: 15px; }
+    .brand :global(.coin-box) { width: 32px; }
+  }
 </style>

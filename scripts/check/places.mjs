@@ -25,7 +25,7 @@ const parts = (want) => async (page) => {
       buy: [...new Set([...document.querySelectorAll('[data-buy]')].map((a) => a.dataset.buy))],
       gone: want.keeps.filter((k) => !document.querySelector(k)),
       painting: document.querySelector('.place-head .painting img')?.getBoundingClientRect().toJSON(),
-      name: document.querySelector('.place-head__painting') && getComputedStyle(document.querySelector('.place-head__painting')).viewTransitionName,
+      name: [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).viewTransitionName === 'place').map((e) => e.className).join(),
       head: document.querySelector('.place-head')?.getBoundingClientRect().height, screen: innerHeight,
     };
   }, want);
@@ -39,7 +39,7 @@ const parts = (want) => async (page) => {
   if ((want.buy ?? []).some((b) => !got.buy.includes(b))) faults.push(`buy links: ${got.buy.join(' ')}`);
   if (got.gone.length) faults.push(`missing: ${got.gone.join(' ')}`);
   if (!got.painting?.width) faults.push('no painting');
-  if (got.name !== 'place') faults.push(`the painting is called "${got.name}" for the page change`);
+  if (got.name !== 'place-head__painting') faults.push(`for the page change, "place" is ${got.name || 'nothing'}`);
   return faults;
 };
 
@@ -72,7 +72,22 @@ const goingIn = async (page) => {
   await page.click('[data-place="patterns"] .btn');
   await page.waitForURL('**/patterns/');
   const named = await page.evaluate(() => window.__named);
-  return named?.join() === 'patterns' ? [] : [`paintings that move closer on leaving: ${named}`];
+  const faults = named?.join() === 'patterns' ? [] : [`paintings that move closer on leaving: ${named}`];
+  // Back, and at once on to the next place: only that one may move closer.
+  await page.goBack();
+  await page.waitForSelector('#walk[data-walk="on"]');
+  await page.evaluate(() => {
+    const walk = document.querySelector('#walk'), holds = [...walk.querySelectorAll('[data-place]')].map((s) => +s.dataset.hold);
+    const at = (n) => holds.slice(0, n).reduce((a, h) => a + h + 1, 0);
+    const step = (walk.offsetHeight - walk.querySelector('.walk__stage').offsetHeight) / (at(holds.length) - 1);
+    // Governance can just be read while its painting is still opening over the one before.
+    scrollTo({ top: (at(3) - 0.08) * step, behavior: 'instant' });
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { document.querySelector('[data-place="governance"] .btn').click(); r(); })));
+  });
+  await page.waitForURL('**/governance/');
+  const then = await page.evaluate(() => window.__named);
+  if (then?.join() !== 'governance') faults.push(`straight after Back, paintings that move closer: ${then}`);
+  return faults;
 };
 
 /** The printed checklist: 22 numbered lines, no paintings. */
@@ -81,11 +96,13 @@ export const printed = async (page) => {
   const seen = await page.evaluate(() => ({
     pictures: [...document.querySelectorAll('img, picture, svg, canvas')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 12).map((e) => e.currentSrc?.split('/').pop() ?? e.tagName),
     lines: [...document.querySelectorAll('.gov-step')].filter((e) => e.checkVisibility()).map((e) => e.querySelector('.gov-step__n').textContent.trim()),
+    gap: parseFloat(getComputedStyle(document.querySelector('.gov-hub > .gov-path')).marginTop),
     extra: ['.topnav', '.site-footer', '.walk-on', '.scene-figure', '.place-head__real'].filter((s) => document.querySelector(s)?.checkVisibility()),
   }));
   const faults = [];
   if (seen.lines.join() !== Array.from({ length: 22 }, (_, i) => i + 1).join()) faults.push(`prints ${seen.lines.length} steps`);
   if (seen.pictures.length) faults.push(`prints pictures: ${seen.pictures.slice(0, 4).join(', ')}`);
+  if (Math.abs(seen.gap - 14 * 96 / 72) > 1) faults.push(`prints ${seen.gap}px between its parts`);
   if (seen.extra.length) faults.push(`prints ${seen.extra.join(', ')}`);
   if (page.context().browser().browserType().name() === 'chromium') {
     const pages = ((await page.pdf()).toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
@@ -121,12 +138,35 @@ const wheel = async (page) => {
   return faults;
 };
 
+/** Someone moved the wheel before its script arrived. It stays where they put it. */
+const wheelLeftAlone = async (page) => {
+  await page.locator('.wheel').scrollIntoViewIfNeeded();
+  await page.waitForSelector('astro-island:not([ssr]) .wheel');
+  await page.waitForTimeout(200);
+  const x = await page.$eval('.wheel__figure-wrap', (e) => e.scrollLeft);
+  return Math.abs(x - 30) < 2 ? [] : [`the wheel was at 30px and jumps to ${x}px`];
+};
+const MOVED = () => document.addEventListener('DOMContentLoaded', () => { document.querySelector('.wheel__figure-wrap').scrollLeft = 30; });
+
+/** A very long name in the head, the order of the links at the end, and the printed facts of the book. */
+const small = async (page, info) => {
+  const faults = [];
+  const order = await page.evaluate(() => [...document.querySelectorAll('.walk-on a')].map((a) => a.getBoundingClientRect().top));
+  if (order.some((y, i) => i && y < order[i - 1] - 1)) faults.push('at the end, the keyboard goes down and then up again');
+  await page.evaluate(() => { document.querySelector('.place-head__note').textContent = 'The newest: what_survives_without_the_sdk_when_nobody_is_looking_at_it'; });
+  faults.push(...await look.examine(page, info));
+  await page.emulateMedia({ media: 'print' });
+  if (!await page.$eval('.place-head__note', (e) => e.checkVisibility())) faults.push('the note in the head is not printed');
+  return faults;
+};
+
 /** Small team and enterprise: the switch changes every line that has two versions. */
 const track = async (page) => {
   const lines = () => page.evaluate(() => [...document.querySelectorAll('.gov-step')].map((e) => [...e.querySelectorAll('.gov-step__done')].filter((d) => d.checkVisibility()).map((d) => d.textContent.trim())));
   const big = await lines();
   await page.locator('label[for="track-small"]').click();
   const small = await lines();
+  await page.waitForLoadState('networkidle');
   await page.reload({ waitUntil: 'load' });
   const again = await lines();
   const changed = small.filter((l, i) => l[0] !== big[i][0]).length;
@@ -144,6 +184,8 @@ export const places = {
       ...wanted.flatMap((p) => ['1440x900', '390x844'].map((s) => () => visit(p.path, s, {}, parts(p)))),
       ...wanted.flatMap((p) => (sizes ?? allSizes).map((s) => () => visit(p.path, s, { reducedMotion: 'reduce' }, beside))),
       ...['1440x900', '390x844'].map((s) => () => visit('/patterns/', s, {}, wheel)),
+      () => visit('/patterns/', '390x844', { init: MOVED }, wheelLeftAlone),
+      () => visit('/labs/', '320x640', { reducedMotion: 'reduce' }, small),
       () => visit('/governance/', '390x844', {}, track),
       () => visit('/', '1440x900', {}, goingIn),
       () => visit('/governance/', '1000x700', {}, printed),

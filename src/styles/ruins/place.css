@@ -17,7 +17,7 @@
   position: relative; box-sizing: border-box; min-height: inherit; width: min(52vw, 820px);
   display: flex; flex-direction: column; justify-content: center; padding: 48px 7vw 48px clamp(24px, 5vw, 84px);
   background: linear-gradient(90deg, var(--page) 86%, rgb(238 243 253 / 0));
-  view-transition-name: place-words;
+  view-transition-name: place-words; overflow-wrap: anywhere;
 }
 .place-head--r .place-head__words { margin-left: auto; padding: 48px clamp(24px, 5vw, 84px) 48px 7vw; background: linear-gradient(270deg, var(--page) 86%, rgb(238 243 253 / 0)); }
 
@@ -27,7 +27,7 @@
 .place-head__words .acts { margin: 26px 0 0; }
 .place-head__note { margin: 20px 0 0; max-width: 54ch; font-size: 17px; line-height: 1.5; color: var(--soft); }
 .place-head__real { margin: 28px 0 0; max-width: 54ch; font-size: 16px; line-height: 1.5; color: var(--soft); }
-.place-head__note a, .place-head__real a { color: var(--ink); text-decoration: underline 1px var(--accent); text-underline-offset: 3px; }
+.place-head__note a { color: var(--ink); text-decoration: underline 1px var(--accent); text-underline-offset: 3px; }
 
 @media (max-width: 820px) {
   .place-head { min-height: 0; }
@@ -59,13 +59,12 @@
 }
 @media (max-width: 620px) {
   .walk-on { padding: 0 var(--space-5); margin-top: 64px; }
-  .walk-on__back { order: 2; }
   .walk-on__next { width: 100%; justify-content: space-between; gap: 14px; margin: 0; text-align: left; }
   .walk-on img { flex: 0 1 170px; min-width: 100px; }
 }
 
 @media print {
-  .place-head__painting, .place-head__line, .place-head .acts, .place-head__note, .place-head__real, .scene-figure, .walk-on { display: none !important; }
+  .place-head__painting, .place-head__line, .place-head .acts, .place-head__real, .scene-figure, .walk-on { display: none !important; }
   .place-head, .place-head__words { display: block; width: auto !important; min-height: 0 !important; padding: 0 !important; background: none !important; }
   .place-head h1 { font-size: 26pt; }
   .place-head__dek { max-width: none; margin: 6pt 0 0; font-size: 11pt; }
