@@ -425,7 +425,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 16, slug: '16-bound-reliability-safety-privacy', part: 'IV',
-    title: 'Bound reliability, safety and privacy', short: 'Safety and privacy',
+    title: 'Bound reliability, safety and privacy', short: 'Safety, privacy',
     checklist: { item: 'LIMITS', response: 'TESTED PER TIER' },
     doneWhen: 'Hallucination, abuse and leak limits are tested per tier.',
     doneWhenSmall: 'Your wrong-output, abuse and leak limits are committed before the evaluation job, and each has judged a run.',
