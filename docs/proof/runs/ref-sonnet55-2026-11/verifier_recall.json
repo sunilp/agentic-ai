@@ -1,0 +1,30 @@
+{
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic",
+  "source_run_id": "ref-sonnet55-2026-11",
+  "source_arm": "agent",
+  "created_utc": "2026-11-10T11:43:28Z",
+  "started_utc": "2026-11-10T11:39:07Z",
+  "git_commit": "b93f50008bc56c95c61d62232ad6c50b233c4ea7",
+  "git_dirty": false,
+  "retries": 0,
+  "answers": 23,
+  "seeded": 68,
+  "parse_failures": 1,
+  "recall_by_kind": {
+    "wrong_number": 0.95,
+    "unsupported_claim": 1.0,
+    "wrong_citation": 1.0
+  },
+  "n_by_kind": {
+    "wrong_number": 20,
+    "unsupported_claim": 24,
+    "wrong_citation": 24
+  },
+  "flagged_by_kind": {
+    "wrong_number": 19,
+    "unsupported_claim": 24,
+    "wrong_citation": 24
+  },
+  "false_positive_rate": 0.3913
+}

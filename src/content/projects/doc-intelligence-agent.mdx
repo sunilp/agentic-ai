@@ -10,6 +10,9 @@ references: [ch-02, ch-03, ch-04, ch-06, evidence-baseline-eval-report]
 ---
 
 import Callout from '~/components/universal/Callout.astro';
+import { setups } from '~/lib/document-run';
+
+export const run = Object.fromEntries(setups().map((x) => [x.arm, x]));
 
 A document question-answering system that retrieves evidence from ingested documents and answers with citations.
 
@@ -57,7 +60,7 @@ This project is built twice to demonstrate the core architectural tradeoff:
 An earlier version of this page gave results for the agent. The numbers cannot be reproduced from the published test set and scoring code, so they have been taken down, along with the lessons drawn from them.
 </Callout>
 
-The [test set](https://github.com/sunilp/agentic-ai/blob/master/project/doc-intelligence-agent/evals/dataset.jsonl), the [scoring rules](https://github.com/sunilp/agentic-ai/blob/master/src/ch06/eval_harness.py) and the [runner](https://github.com/sunilp/agentic-ai/blob/master/project/doc-intelligence-agent/evals/run_eval.py) are in the repo.
+On 10 November 2026 we ran the agent seven ways on the same {run.agent.asked} questions. The single agent got {run.agent.right} right, the workflow {run.workflow.right} and the multi-agent system {run.multi.right}. The single agent also sent every answer to a person, because its limit for answering alone was too high for these documents. [The Document Agent, Run Seven Ways](/evidence/document-agent-seven-ways/) has the full table and every answer.
 
 ## What we would change
 

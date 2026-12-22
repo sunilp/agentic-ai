@@ -1,0 +1,31 @@
+---
+/** The seven setups of the document agent's run, counted from the saved answers. */
+import ScrollTable from './ScrollTable.astro';
+import { setups } from '~/lib/document-run';
+const rows = setups();
+---
+
+<ScrollTable>
+  <thead>
+    <tr>
+      <th scope="col">Setup</th>
+      <th scope="col">Right, of {rows[0].asked}</th>
+      <th scope="col">Right without a person</th>
+      <th scope="col">Sent to a person</th>
+      <th scope="col">Average cost, US cents</th>
+      <th scope="col">Typical time, seconds</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((s) => (
+      <tr>
+        <th scope="row">{s.name}</th>
+        <td>{s.right}</td>
+        <td>{s.rightAlone}</td>
+        <td>{s.toPerson}</td>
+        <td>{(s.cost * 100).toFixed(1)}</td>
+        <td>{(s.ms / 1000).toFixed(1)}</td>
+      </tr>
+    ))}
+  </tbody>
+</ScrollTable>

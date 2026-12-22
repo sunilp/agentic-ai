@@ -110,7 +110,7 @@ Content lives under `src/content/` as MDX with Zod-validated frontmatter:
 - **signal/** — commentary on external discourse: papers, tools, marketplaces, vendor claims
 - **recipes/** — buildable-in-an-afternoon walkthroughs (Wednesdays)
 - **projects/** — case-study teardowns of 7 reference systems
-- **evidence/** — worked examples, and links to the labs that publish their results
+- **evidence/** — a measured run of the document agent, worked examples, and links to the labs that publish their results
 - **labs/** — empirical Lab Reports (every 2-3 weeks)
 - **patterns/** — cross-cutting agent patterns
 

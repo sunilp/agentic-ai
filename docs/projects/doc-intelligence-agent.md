@@ -44,7 +44,7 @@ This project is built twice to demonstrate the core architectural tradeoff:
 
 > **Correction, December 2026.** An earlier version of this page gave results for the agent. The numbers cannot be reproduced from the published test set and scoring code, so they have been taken down, along with the lessons drawn from them.
 
-The [test set](https://github.com/sunilp/agentic-ai/blob/master/project/doc-intelligence-agent/evals/dataset.jsonl), the [scoring rules](https://github.com/sunilp/agentic-ai/blob/master/src/ch06/eval_harness.py) and the [runner](https://github.com/sunilp/agentic-ai/blob/master/project/doc-intelligence-agent/evals/run_eval.py) are in the repo.
+On 10 November 2026 we ran the agent seven ways on the same questions. The [results](../proof/runs/ref-sonnet55-2026-11-v22/RESULTS.md) and [every answer](../proof/runs/) are here.
 
 ## What we would change
 

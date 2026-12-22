@@ -8,7 +8,7 @@ import NextPiece from '~/components/ruins/NextPiece.astro';
 import CitedBy from '~/components/ruins/CitedBy.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import Figures from '~/components/universal/Figures.astro';
-import { byStanding, standing } from '~/lib/evidence';
+import { byStanding, onGitHub, standing } from '~/lib/evidence';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -44,7 +44,7 @@ const all = { href: '/evidence/', label: 'See all the evidence' };
     {d.downloads.length > 0 && (
       <section class="linked">
         <h2>Results</h2>
-        <ul>{d.downloads.map((f) => <li><a href={`https://github.com/sunilp/agentic-ai/blob/master/${f.file}`}>{f.label}</a></li>)}</ul>
+        <ul>{d.downloads.map((f) => <li><a href={onGitHub(f.file)}>{f.label}</a></li>)}</ul>
       </section>
     )}
     <CitedBy id={entry.id} />

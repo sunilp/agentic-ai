@@ -1,7 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
-import { byStanding, standing } from '~/lib/evidence';
+import { byStanding, onGitHub, standing } from '~/lib/evidence';
 import PageLayout from '~/layouts/PageLayout.astro';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
@@ -14,9 +14,9 @@ const labs = (await getCollection('labs'))
   .filter((l) => existsSync(`${folder(l.data.id)}/RESULTS.md`))
   .sort((a, b) => b.data.id.localeCompare(a.data.id));
 const entries = (await getCollection('evidence')).sort(byStanding);
-const shown = entries.filter((e) => e.data.status !== 'withdrawn');
+const measured = entries.filter((e) => e.data.status === 'measured');
+const examples = entries.filter((e) => e.data.status === 'example');
 const withdrawn = entries.filter((e) => e.data.status === 'withdrawn');
-const repo = 'https://github.com/sunilp/agentic-ai';
 ---
 
 <PageLayout
@@ -26,14 +26,26 @@ const repo = 'https://github.com/sunilp/agentic-ai';
   <ReadingPage wide>
     <ReadingHead slot="head" title="Evidence" dek="These experiments publish their code and their results, so you can check them yourself." />
     <div class="ledger">
+      {measured.map((e) => (
+        <section class="ledger__entry">
+          <h2 class="ledger__name"><a href={`/evidence/${e.id}/`}>{e.data.title}</a></h2>
+          <div class="ledger__what">
+            <p>{e.data.description}</p>
+            <ul class="ledger__facts">
+              <li><a href={onGitHub(e.data.downloads[0].file)}>Results</a></li>
+              <li><a href={onGitHub('docs/proof/runs')}>Answers</a></li>
+            </ul>
+          </div>
+        </section>
+      ))}
       {labs.map((l) => (
         <section class="ledger__entry">
           <h2 class="ledger__name"><a href={`/labs/${l.id}/`}>{l.data.title}</a></h2>
           <div class="ledger__what">
             <p>{l.data.description}</p>
             <ul class="ledger__facts">
-              <li><a href={`${repo}/blob/master/${folder(l.data.id)}/RESULTS.md`}>Results</a></li>
-              <li><a href={`${repo}/tree/master/${folder(l.data.id)}`}>Code</a></li>
+              <li><a href={onGitHub(`${folder(l.data.id)}/RESULTS.md`)}>Results</a></li>
+              <li><a href={onGitHub(folder(l.data.id))}>Code</a></li>
             </ul>
           </div>
         </section>
@@ -41,7 +53,7 @@ const repo = 'https://github.com/sunilp/agentic-ai';
     </div>
     <h2 class="ledger__part">Worked examples</h2>
     <div class="ledger">
-      {shown.map((e) => (
+      {examples.map((e) => (
         <section class="ledger__entry">
           <h3 class="ledger__name"><a href={`/evidence/${e.id}/`}>{e.data.title}</a></h3>
           <div class="ledger__what">

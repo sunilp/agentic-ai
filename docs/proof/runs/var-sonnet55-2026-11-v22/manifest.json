@@ -1,0 +1,263 @@
+{
+  "run_id": "var-sonnet55-2026-11",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "arms": [
+    "agent",
+    "workflow"
+  ],
+  "repeats": 5,
+  "cases": [
+    "tc01",
+    "tc02",
+    "tc03",
+    "tc04",
+    "tc05",
+    "tc06",
+    "tc07",
+    "tc08",
+    "tc09",
+    "tc10",
+    "tc11",
+    "tc12",
+    "tc13",
+    "tc14",
+    "tc15",
+    "tc16",
+    "tc17",
+    "tc18",
+    "tc19",
+    "tc20",
+    "tc21",
+    "tc22",
+    "tc23",
+    "tc24",
+    "tc25",
+    "tc26",
+    "tc27",
+    "tc28",
+    "tc29",
+    "tc30"
+  ],
+  "dataset_sha256": "816ce6ce94225e1c9e0d975a6413e6d302f72e99d2b5e01f8ed9a1a98b48d61b",
+  "rubric": {
+    "criteria": [
+      {
+        "name": "correctness",
+        "description": "Share of the expected answer's key terms present in the answer",
+        "weight": 0.6
+      },
+      {
+        "name": "grounded",
+        "description": "Does the answer cite the file that actually holds the answer?",
+        "weight": 0.4
+      }
+    ],
+    "pass_threshold": 0.7
+  },
+  "scorer": "dia-scoring-v2.2",
+  "corpus": [
+    {
+      "path": "PRINCIPLES.md",
+      "sha256": "44c6f34406b1a401168140f57991a05517478ec9e304b8f1f66e8da50ba29b86",
+      "chunks": 6
+    },
+    {
+      "path": "project/doc-intelligence-agent/docs/architecture.md",
+      "sha256": "38594b0a195f68730db86b79f60e196de8a7e538e011ae6a7c50c49998efb3e8",
+      "chunks": 3
+    },
+    {
+      "path": "project/doc-intelligence-agent/docs/failure-analysis.md",
+      "sha256": "245b9246fb1e1d383bec0219301419ece70103f51460bb5ea1273512a08dd919",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch02/agent.py",
+      "sha256": "eed804c7fd04f7b6492ba27b46469fa6f3be7487594ad63ca138334375711e91",
+      "chunks": 8
+    },
+    {
+      "path": "src/ch02/context.py",
+      "sha256": "5ded45bfce971cf2f0782e01ce2da986bb1ba5b22139c99efb914ed310e59a45",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch02/run.py",
+      "sha256": "e04165e0f0983a3e1b61241c05cea1527528c4b50eb066da3bb953c752251740",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch02/tool_registry.py",
+      "sha256": "bf4a51b5a5f9bfd90e6875e6563ace156af5dbe8b8602e21ce0f6cec2aa07d29",
+      "chunks": 8
+    },
+    {
+      "path": "src/ch02/tools/chunker.py",
+      "sha256": "9ec45aacb4d781e3feb51d31f98bd2bc3b6e09397e22839a428a4c53b2adc0b8",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch02/tools/document_loader.py",
+      "sha256": "492d03af043fa5ec6b69bd3215fb1fe6e59778ba55a8f8cfeb63a175401fdfb0",
+      "chunks": 3
+    },
+    {
+      "path": "src/ch02/tools/document_tools.py",
+      "sha256": "463d63753488d1082b4920b93b831d5e93797269b07cb35f48a416324070b8ed",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch02/tools/extractor.py",
+      "sha256": "ad1cd82b9e2f903d31d5328daed56f6f197c867aaadf90b0a747551a923cb917",
+      "chunks": 3
+    },
+    {
+      "path": "src/ch02/tools/retriever.py",
+      "sha256": "dd957c81009d806f456e92e1d44e349160da39ffc96c5a8845153fd1724f1227",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch03/agent.py",
+      "sha256": "545a7f82ec307d218aeff357994a7387cb2c903e1d9f218d262b047115bbe8f1",
+      "chunks": 13
+    },
+    {
+      "path": "src/ch03/compare.py",
+      "sha256": "fbde26a8fa4638976afbe5a8d642c52e97e056d424255d21833090f674daf09a",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch03/state.py",
+      "sha256": "8e530f4c595232fdb31c8552da651d3c012d5a0431cb0f2aadf2e44e7175ca8e",
+      "chunks": 3
+    },
+    {
+      "path": "src/ch03/workflow.py",
+      "sha256": "c692be941b0e9b60e22c37e6c3087e3d29eb3b99beb4422e5c847575d79ceb51",
+      "chunks": 3
+    },
+    {
+      "path": "src/ch04_multiagent/agents.py",
+      "sha256": "981a9a1e8fcf8e44cffaa686835abefb3dd44a462a97f88c9eec132ca4ec7447",
+      "chunks": 9
+    },
+    {
+      "path": "src/ch04_multiagent/compare.py",
+      "sha256": "0391d88012d4b3e4157a393f4ed4dd02d6cc93e566b77cf8aef9216afe8d7b31",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch04_multiagent/contracts.py",
+      "sha256": "5bb65d9015217b11402656c8ee664e7b9a836ce607870fd1bae3ec0862ef1e4e",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch04_multiagent/orchestrator.py",
+      "sha256": "cf27386f55758598a6ff6af79ad2ed6ed05c785af6592450cb4e16a9871ffdfa",
+      "chunks": 7
+    },
+    {
+      "path": "src/ch04_multiagent/run.py",
+      "sha256": "227c55596b462d8d65c4d8de23ffe57da1fae74d28dca88d3164012a7de1423b",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch06/cost_profiler.py",
+      "sha256": "1bfd5877f24ea7fc8e1509811d94cf4640b33b15569409486cd6320e8b32db0c",
+      "chunks": 5
+    },
+    {
+      "path": "src/ch06/eval_harness.py",
+      "sha256": "ba8a6dd3595a3b68af267d776718ba082a427d96e39385ad617f3a3ffcc62bdc",
+      "chunks": 13
+    },
+    {
+      "path": "src/ch06/hardening.py",
+      "sha256": "c5552cbd94c079bd0af08e0985510cc5cdae2dffe07d8457acbd32befe239efd",
+      "chunks": 7
+    },
+    {
+      "path": "src/ch06/reliability.py",
+      "sha256": "25eb6511a25fd5d439752eff2e2f8209d6e3f3994062a4ec55a7d47cc93a88dd",
+      "chunks": 4
+    },
+    {
+      "path": "src/ch06/security.py",
+      "sha256": "145a5ca8eef545233de9e96db9df3774ea4a1e1f11cd90072f2e7208d9a03d43",
+      "chunks": 6
+    },
+    {
+      "path": "src/ch06/tracer.py",
+      "sha256": "418688a84e29bcd7e7004178bc485279ffae69d5a8516c4d16a42e5e37c6d0d6",
+      "chunks": 6
+    },
+    {
+      "path": "src/shared/config.py",
+      "sha256": "2ec8f61ab3a0fbf94492242a78b70a0c6d6219fb809841fe901b5ceef8d18e40",
+      "chunks": 3
+    },
+    {
+      "path": "src/shared/model_client.py",
+      "sha256": "8fdabdb5c93e827ba017d7dfc170c882eec9fceecab789e2b855100f9ea5cde4",
+      "chunks": 19
+    },
+    {
+      "path": "src/shared/recording_client.py",
+      "sha256": "288e5fe29a0b523f756b00c8fba9900dfbc8ccd118242a1f1a5f09b92d0e1870",
+      "chunks": 4
+    },
+    {
+      "path": "src/shared/types.py",
+      "sha256": "77f5f888f5590e109685550c46d41a4161e0455234aa90666cb62cd1cbf690b6",
+      "chunks": 6
+    }
+  ],
+  "environment": {
+    "python": "3.12.4",
+    "chromadb": "1.5.9",
+    "embedding": "chromadb default (all-MiniLM-L6-v2)"
+  },
+  "pricing_usd_per_million": {
+    "gpt-4o": {
+      "input": 2.5,
+      "output": 10.0
+    },
+    "gpt-4o-mini": {
+      "input": 0.15,
+      "output": 0.6
+    },
+    "claude-sonnet-4-6": {
+      "input": 3.0,
+      "output": 15.0
+    },
+    "claude-sonnet-5-5": {
+      "input": 2.0,
+      "output": 10.0
+    },
+    "claude-haiku-4-5": {
+      "input": 1.0,
+      "output": 5.0
+    }
+  },
+  "max_usd": 5.0,
+  "started_utc": "2026-11-10T11:12:10Z",
+  "git_commit": "b93f50008bc56c95c61d62232ad6c50b233c4ea7",
+  "git_dirty": false,
+  "status": "complete",
+  "completed_utc": "2026-11-10T11:39:07Z",
+  "git_commit_end": "b93f50008bc56c95c61d62232ad6c50b233c4ea7",
+  "git_dirty_end": false,
+  "rescored_from": {
+    "run_dir": "var-sonnet55-2026-11",
+    "scorer": "dia-scoring-v2.1",
+    "files": {
+      "agent.jsonl": "6251d3fa0ab6f33c7b07cd022c9fa406bc1d6d85e5458eda530abedb6083e929",
+      "manifest.json": "9fb61b552b7f7936aa4e6b348e62303642ef3aa6f232be7595b0cc5a36754c79",
+      "workflow.jsonl": "3818303272d638063e67e977489319b268e168fbeb033fb2d1d97147774b3af2"
+    }
+  },
+  "rescored_utc": "2026-11-10T16:06:50Z",
+  "rescore_git_commit": "c3037aae67898c54a64000e05f42647d45259ac1",
+  "rescore_git_dirty": false
+}
