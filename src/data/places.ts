@@ -48,7 +48,7 @@ export const PLACES: Place[] = [
     hold: 0.8, through: [0.6, 0.755], close: [0.245, 0.6, 1.5], centre: 0.25, sky: [0.54, 0.7], scene: 'costume',
     line: 'Work out the wheel once',
     words: 'The Sun Temple at Konark is a chariot in stone, with 24 great wheels carved around its base. One good design, worked out once and used again and again. That is what a pattern gives your system.',
-    go: (n) => `See all ${n} patterns`,
+    go: (n) => `See the ${n} patterns`,
     monument: 'The real temple is in Odisha, on India’s east coast. It dates from the thirteenth century.',
   },
   {

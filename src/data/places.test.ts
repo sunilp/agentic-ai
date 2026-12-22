@@ -27,7 +27,7 @@ describe('the places', () => {
   });
   it('count what is there today', () => {
     const go = (id: string, n: number) => PLACES.find((p) => p.id === id)!.go!(n);
-    expect(go('patterns', 26)).toBe('See all 26 patterns');
+    expect(go('patterns', 21)).toBe('See the 21 patterns');
     expect(go('architecture', 9)).toBe('Open the 9 blueprints');
     expect(go('labs', 10)).toBe('See the 10 labs');
     expect(go('governance', 22)).toBe('Read the 22 steps');

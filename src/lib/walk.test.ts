@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pointOn, spotFor, timeline, toLoad, wordsOpacity } from './walk';
+import { placeAt, pointOn, spotFor, timeline, toLoad, wordsOpacity } from './walk';
 
 const HOLDS = [1.55, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.5];
 const { stops, total } = timeline(HOLDS);
@@ -38,13 +38,30 @@ describe('wordsOpacity', () => {
 });
 
 describe('toLoad', () => {
-  it('fetches only the hall until you start walking', () => {
+  it('fetches only the hall while nobody has moved', () => {
     expect(toLoad(0, stops)).toEqual([0]);
+  });
+  it('fetches the next place at the first movement, before you walk', () => {
+    expect(toLoad(0, stops, true)).toEqual([0, 1]);
+    expect(toLoad(0.06, stops, true)).toEqual([0, 1, 2]);
+  });
+  it('fetches two ahead once you walk', () => {
     expect(toLoad(0.06, stops)).toEqual([0, 1, 2]);
   });
   it('keeps the place behind and two ahead', () => {
     expect(toLoad(stops[4].at, stops)).toEqual([3, 4, 5, 6]);
     expect(toLoad(total, stops)).toEqual([7, 8]);
+  });
+});
+
+describe('placeAt', () => {
+  it('names the place whose words you are reading', () => {
+    expect(placeAt(0, stops)).toBe(0);
+    stops.forEach((_, i) => expect(placeAt(spotFor(i, stops), stops)).toBe(i));
+  });
+  it('changes half way to the next place', () => {
+    expect(placeAt(stops[2].at - 0.51, stops)).toBe(1);
+    expect(placeAt(stops[2].at - 0.49, stops)).toBe(2);
   });
 });
 

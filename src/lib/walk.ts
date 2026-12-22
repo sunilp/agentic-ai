@@ -25,10 +25,16 @@ export const wordsOpacity = (kind: 'hero' | 'key' | 'side' | 'end', p: number, s
   return kind === 'end' ? arriving : arriving * (1 - clamp((p - s.at - s.hold) / 0.2));
 };
 
-/** Which paintings to fetch. At the very start only the hall, so the first view stays light. */
-export const toLoad = (p: number, stops: Stop[]): number[] => {
+/** The place you are in: the next one takes over half way there. */
+export const placeAt = (p: number, stops: Stop[]): number => stops.reduce((n, s, i) => (p >= s.at - 0.5 ? i : n), 0);
+
+/**
+ * Which paintings to fetch. At the very start only the hall, so the first view stays light.
+ * The next one follows at the reader's first movement, before they walk.
+ */
+export const toLoad = (p: number, stops: Stop[], moved = false): number[] => {
   const here = stops.reduce((n, s, i) => (p >= s.at - 0.35 ? i : n), 0);
-  const want = p > 0.05 ? [here - 1, here, here + 1, here + 2] : [here];
+  const want = p > 0.05 ? [here - 1, here, here + 1, here + 2] : moved ? [here, here + 1] : [here];
   return want.filter((i) => i >= 0 && i < stops.length);
 };
 

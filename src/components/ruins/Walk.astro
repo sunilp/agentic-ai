@@ -7,13 +7,14 @@
 import { getCollection } from 'astro:content';
 import { PLACES, type Place } from '~/data/places';
 import { STEPS } from '~/data/governance-path';
+import { bySlug } from '~/data/pattern-language';
 import Coin from './Coin.astro';
 import Painting from './Painting.astro';
 import '~/styles/ruins/walk.css';
 
 const live = (xs: { data: { status?: string } }[]) => xs.filter((x) => x.data.status !== 'draft').length;
 const [patterns, blueprints, labs] = await Promise.all([getCollection('patterns'), getCollection('architecture'), getCollection('labs')]);
-const COUNT: Record<string, number> = { patterns: patterns.length, governance: STEPS.length, architecture: live(blueprints), labs: labs.length };
+const COUNT: Record<string, number> = { patterns: patterns.filter((e) => bySlug(e.id)?.kind === 'pattern').length, governance: STEPS.length, architecture: live(blueprints), labs: labs.length };
 
 const CHAPTER_ONE = '/book/01-what-agentic-means/';
 
@@ -35,9 +36,9 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
   </script>
   <div class="walk__stage">
     {PLACES.map((p) => (
-      <section id={p.id} class:list={['place', `place--${p.id}`]} data-place={p.id} {...numbers(p)} aria-label={p.nav ?? (p.id === 'hall' ? 'Welcome' : 'The end of the walk')}>
+      <section id={p.id} class:list={['place', `place--${p.id}`]} data-place={p.id} data-section={p.href} {...numbers(p)} aria-label={p.nav ?? (p.id === 'hall' ? 'Welcome' : 'The end of the walk')}>
         <div class="scene">
-          <Painting place={p.id} eager={p.id === 'hall'} />
+          <Painting place={p.id} eager={p.id === 'hall'} preview />
           {pillars(p).map(([name, side]) => (
             <picture class:list={['pillar', `pillar--${side}`]} style={`--shaft: ${PILLAR[name].shaft}`}>
               <source media="(max-width: 820px)" srcset={`/assets/ruins/col-${name}-360.webp`} />
@@ -50,8 +51,9 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
           <>
             <div class="words words--hero" data-words="hero" data-on-picture>
               <h1>Build agents that are still standing after the demo</h1>
-              <p>The empires are gone. What they built well still holds. This lab is about building the part that lasts.</p>
-              <p class="acts"><a class="btn" href={CHAPTER_ONE}>Read Chapter 1 free</a><a class="link" href="https://sunilprakash.com/">By Sunil Prakash</a></p>
+              <p>The empires are gone. What they built well still holds. This lab helps you build the part that lasts, with a book, {COUNT.patterns} patterns, a governance guide, blueprints and a free course.</p>
+              <p class="acts"><a class="btn" href={CHAPTER_ONE}>Read Chapter 1 free</a><a class="link" href="#latest">What’s new</a><a class="link by" href="https://sunilprakash.com/">By Sunil Prakash</a></p>
+              <p class="walk__hint" aria-hidden="true">Scroll to walk in</p>
             </div>
             <div class="words words--key" data-words="key" data-on-picture>
               <div><h2>The stone is what you build</h2><p>Your code, your rules, your tests.</p></div>

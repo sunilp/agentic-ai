@@ -76,8 +76,9 @@ const pictures = (page) => page.evaluate(async () => {
 const words = async (page, { width, height }) => {
   await started(page);
   const faults = new Set();
-  const button = await page.$eval('.words--hero .btn', (b) => b.getBoundingClientRect().bottom);
-  if (button > height) faults.add(`the first button is ${Math.round(button - height)}px below the first screen`);
+  const buttons = await page.$$eval('.words--hero .acts a', (all) => Math.max(...all.map((b) => b.getBoundingClientRect().bottom)));
+  if (!await page.$('.words--hero .btn')) faults.add('no first button');
+  if (buttons > height) faults.add(`the first buttons end ${Math.round(buttons - height)}px below the first screen`);
   for (let i = 0; i < NAMES.length; i++) {
     for (const q of i === 0 ? [0, 0.62, 0.95] : i === NAMES.length - 1 ? [1] : [0.02, 0.5, 0.98]) {
       await stand(page, i, q);
@@ -437,6 +438,107 @@ const weight = (limit) => async (page, { asked }) => {
   return faults;
 };
 
+/** The menu marks the place you stand in, and nothing at the two ends. */
+const menuFollows = async (page) => {
+  await started(page);
+  // Once in the row of links and once in the phone's menu.
+  const marked = (how = 'location') => page.$$eval('.topnav [aria-current]', (all, how) => {
+    const hrefs = all.map((a) => (a.getAttribute('aria-current') === how ? a.getAttribute('href') : `${a.getAttribute('href')} as ${a.getAttribute('aria-current')}`));
+    return !hrefs.length ? '' : hrefs.length === 2 && hrefs[0] === hrefs[1] ? hrefs[0] : `${hrefs.join('+')}, ${hrefs.length} in all`;
+  }, how);
+  const faults = [];
+  const at = async (where, want, how) => { const got = await marked(how); if (got !== want) faults.push(`${where} the menu marks "${got}", not "${want}"`); };
+  await at('at the start', '');
+  for (const [i, name] of NAMES.entries()) {
+    await stand(page, i, 0.5);
+    await at(`in ${name}`, ['hall', 'avenue'].includes(name) ? '' : `/${name}/`);
+  }
+  await stand(page, 3, 0.5);
+  await page.click('.topnav__items a[href="/labs/"]');
+  await page.waitForURL('**/labs/');
+  await settle(page, 500);
+  await at('gone to the labs from governance,', '/labs/', 'page');
+  await page.goBack();
+  await started(page);
+  await settle(page, 500);
+  await at('back in governance', '/governance/');
+  return faults;
+};
+
+/** The next painting comes at the first movement, before any scrolling, and until it is here a soft one stands in. */
+const nextPainting = (first) => async (page, { asked }) => {
+  await started(page);
+  await settle(page, 1000);
+  const later = await page.$$eval('[data-place]:not([data-place="hall"]) .painting img', (all) => all.map((i) => i.getAttribute('src').match(/ruins\/(\w+)-/)[1]));
+  if (later.length !== NAMES.length - 1) return [`${later.length} later paintings`];
+  const got = () => later.filter((name) => asked.some((u) => u.includes(`/assets/ruins/${name}-`))).join();
+  const before = got();
+  await first(page);
+  await settle(page, 700);
+  const faults = [];
+  if (before) faults.push(`${before} is fetched before anyone moves`);
+  if (got() !== 'celsus') faults.push(`the first movement fetches "${got()}", not the library`);
+  const soft = await page.$$eval('.walk .painting img', async (all) => (await Promise.all(all.map(async (i) => {
+    const picture = new Image();
+    picture.src = getComputedStyle(i).backgroundImage.match(/^url\("(data:.*)"\)$/)?.[1] ?? '';
+    return picture.decode().then(() => picture.naturalWidth === 36, () => false);
+  }))).filter(Boolean).length);
+  if (soft !== NAMES.length) faults.push(`${soft} of ${NAMES.length} paintings have a soft one behind them`);
+  return faults;
+};
+
+/** "What's new" at the top leads to the newest pieces, and Back returns to the start. */
+const whatsNew = async (page) => {
+  await started(page);
+  const top = () => page.$eval('#latest', (e) => (e.offsetHeight > 50 ? Math.round(e.getBoundingClientRect().top) : NaN));
+  const there = (y) => y >= -5 && y <= 200;
+  const faults = [];
+  await page.click('.words--hero a[href="#latest"]');
+  await settle(page, 700);
+  if (!there(await top())) faults.push(`What's new stands ${await top()}px from the top`);
+  await page.goBack();
+  await settle(page, 700);
+  if (await placeNow(page) !== 'hall') faults.push(`Back lands in "${await placeNow(page)}"`);
+  await page.goForward();
+  await settle(page, 700);
+  if (!there(await top())) faults.push(`Forward stands ${await top()}px from What's new`);
+  const address = new URL('/#latest', page.url()).href;
+  await page.goto('about:blank');
+  await page.goto(address);
+  for (const how of ['opened', 'loaded again']) {
+    await started(page);
+    await settle(page, 900);
+    if (!there(await top())) faults.push(`${how} at #latest, it stands ${await top()}px from the top`);
+    if (how === 'opened') await page.reload();
+  }
+  return faults;
+};
+
+/** The address of What's new also works after the window was too low for the walk, and grew. */
+const whatsNewStacked = async (page) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await settle(page, 500);
+  await page.click('.words--hero a[href="#latest"]');
+  await settle(page, 500);
+  await page.goBack();
+  await settle(page, 500);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await started(page);
+  await settle(page, 500);
+  await page.goForward();
+  await settle(page, 700);
+  const top = await page.$eval('#latest', (e) => Math.round(e.getBoundingClientRect().top));
+  return top < -5 || top > 200 ? [`Forward in a larger window stands ${top}px from What's new`] : [];
+};
+
+/** A mouse that moved while the page was still loading counts too. */
+const movedEarly = async (page, { asked }) => {
+  await started(page);
+  await settle(page, 1500);
+  return asked.some((u) => u.includes('/celsus-')) ? [] : ['a movement before the page had loaded fetches nothing'];
+};
+const MOVE_EARLY = () => document.addEventListener('DOMContentLoaded', () => dispatchEvent(new PointerEvent('pointermove'))); // the walk has started, the pictures have not all come
+
 const hash = (name) => async (page) => {
   await started(page);
   await settle(page, 700);
@@ -572,6 +674,7 @@ export const walk = {
         () => visit('/', s, { init: BIG_LETTERS, noScript: true }, bigLetters),
         () => visit('/', s, {}, lettersGrow),
         () => visit('/', s, {}, calmLater),
+        () => visit('/', s, {}, whatsNew),
         () => visit('/#governance', s, {}, hash('governance')),
         () => visit('/#avenue', s, {}, hash('avenue')),
         () => visit('/#governance', s, { noScript: true }, hashStacked('governance')),
@@ -587,6 +690,11 @@ export const walk = {
       () => visit('/', '390x844', { deviceScaleFactor: 3, isMobile: true, hasTouch: true }, weight(500)),
       () => visit('/', '390x844', { isMobile: true, hasTouch: true }, turned),
       () => visit('/', '1280x800', {}, low),
+      () => visit('/', '1440x900', {}, menuFollows),
+      () => visit('/', '1440x900', {}, whatsNewStacked),
+      () => visit('/', '1440x900', { init: MOVE_EARLY }, movedEarly),
+      () => visit('/', '1440x900', {}, nextPainting((page) => page.mouse.move(400, 400))),
+      () => visit('/', '390x844', { isMobile: true, hasTouch: true }, nextPainting((page) => page.touchscreen.tap(20, 830))),
       () => visit('/', '1440x900', {}, scrolling),
       () => visit('/', '1440x900', { quiet: true }, breaksLater),
       () => visit('/', '844x390', { isMobile: true, hasTouch: true }, sideways),

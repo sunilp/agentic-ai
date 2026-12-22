@@ -228,7 +228,7 @@ const staircase = async (page) => {
       if (![film?.querySelector('img') ?? film, stone, stairs, learner, wall?.querySelector('.flight__bricks')].every((e) => e?.naturalWidth)) return say('a piece is missing');
       if (li.id !== `lesson-${i + 1}` || !document.querySelector(`.lesson-jump a[href="#lesson-${i + 1}"]`)) say('nothing jumps to it');
       if (!words.innerText.trim().startsWith(`Lesson ${i + 1}: `)) say('it does not say which lesson it is');
-      const coming = /Out \d/.test(words.innerText), links = [...li.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      const coming = /Out \d|Coming soon/.test(words.innerText), links = [...li.querySelectorAll('a')].map((a) => a.getAttribute('href'));
       if (coming ? links.length : links.length !== 2 || links.some((h) => h !== `/course/lesson-${i + 1}/`)) say(`${coming ? 'not out yet, but ' : ''}leads to ${links.join(' and ') || 'nothing'}`);
       for (const f of fill(film, stone)) say(f);
 
@@ -275,7 +275,7 @@ const filmWall = async (page, info) => {
   await page.evaluate(FILL);
   const read = () => page.evaluate(() => {
     const film = document.querySelector('.film-wall__film').getBoundingClientRect(), wall = document.querySelector('.film-wall').getBoundingClientRect();
-    return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), player: document.querySelector('.film-wall iframe')?.getBoundingClientRect().width ?? 0, link: !!document.querySelector('.film-wall a'), coming: /This lesson is out/.test(document.querySelector('.reading__main').innerText) };
+    return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), player: document.querySelector('.film-wall iframe')?.getBoundingClientRect().width ?? 0, link: !!document.querySelector('.film-wall a'), coming: !!document.querySelector('.lesson-out') };
   });
   const faults = await page.evaluate(() => fill(document.querySelector('.film-wall__film'), document.querySelector('.film-wall__stone'), 0.005));
   const { link, coming } = await read();

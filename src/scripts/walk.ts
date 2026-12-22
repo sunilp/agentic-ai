@@ -3,7 +3,7 @@
  * holds still, then the next one opens through it. The page only follows the scroll and
  * never takes it over. If anything here fails, the stacked page comes back.
  */
-import { pointOn, spotFor, timeline, toLoad, wordsOpacity } from '~/lib/walk';
+import { placeAt, pointOn, spotFor, timeline, toLoad, wordsOpacity } from '~/lib/walk';
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -57,12 +57,23 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   let closing: ReturnType<typeof setTimeout>;
   let points: { x: number; y: number }[] = [];
 
+  // The menu marks the place you are in. The link is found by the place's own button.
+  const menu = places.map((p) => [...document.querySelectorAll<HTMLElement>('.topnav a')].filter((a) => a.getAttribute('href') === p.el.dataset.section));
+  let marked = -1;
+  const mark = (i: number) => {
+    if (i === marked) return;
+    menu[marked]?.forEach((a) => a.removeAttribute('aria-current'));
+    menu[i]?.forEach((a) => a.setAttribute('aria-current', 'location'));
+    marked = i;
+  };
+
   // Letters can grow after the page has loaded: a font arrives late, or a reader makes them larger.
   const letters = new ResizeObserver(safely(() => { if (!fits()) resize(); }));
 
   const undo = () => {
     ending.abort();
     letters.disconnect();
+    mark(-1);
     clearTimeout(resting);
     clearTimeout(closing);
     delete walk.dataset.walk;
@@ -80,7 +91,8 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     progress = clamp((scrollY - top) / step, 0, total);
     past = Math.max(0, scrollY - top - total * step);
     foot = end - scrollY;
-    const near = toLoad(progress, stops);
+    const near = toLoad(progress, stops, awake);
+    mark(past > height / 2 ? -1 : placeAt(progress, stops));
     places.forEach(({ el, scene, painting, pillars, words }, i) => {
       const s = stops[i];
       const open = i ? clamp(progress - (s.at - 1)) : 1;
@@ -205,7 +217,11 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     return;
   }
   places.forEach((p) => p.words.forEach((w) => letters.observe(w)));
-  if (arrive) goTo(arrive); else paint();
+  // An address can also point below the walk, which has just made the page longer.
+  const below = () => { const e = document.getElementById(location.hash.slice(1)); return e && !walk.contains(e) ? e : null; };
+  const target = arrive ? null : below();
+  const land = () => { if (arrive) goTo(arrive); else { target?.scrollIntoView({ behavior: 'instant' }); paint(); } };
+  land();
   running.fail = unfold;
   if (!from && saved()) {
     // Coming back from a section, its painting moves away again.
@@ -220,6 +236,15 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     resting = setTimeout(remember, 150);
   }, { passive: true, signal });
 
+  // The first sign of a reader fetches the next painting, once the first view has all it needs.
+  const wake = safely(() => {
+    if (signal.aborted) return;
+    if (document.readyState !== 'complete') { addEventListener('load', wake, { once: true, signal }); return; }
+    awake = true;
+    paint();
+  });
+  for (const type of ['pointermove', 'wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, wake, { once: true, passive: true, signal });
+
   // Keyboards reach every place, also the ones not on screen: focus walks you there.
   walk.addEventListener('focusin', safely((e: FocusEvent) => {
     const target = e.target as HTMLElement;
@@ -231,7 +256,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   // A new #place walks you there. Back to an address you have been at takes you to where you stood.
   addEventListener('hashchange', safely(() => {
     const spot = saved() ?? fromHash();
-    if (spot) goTo(spot);
+    if (spot) goTo(spot); else below()?.scrollIntoView({ behavior: 'instant' });
   }), { signal });
 
   document.addEventListener('astro:before-preparation', (e) => {
@@ -243,10 +268,13 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   }, { signal });
 
   // The browser scrolls to an address's #place once more when the page has loaded. Stand still through that.
-  if (arrive && document.readyState !== 'complete') {
-    addEventListener('load', () => setTimeout(safely(() => { if (!moved && !signal.aborted) goTo(arrive); })), { once: true, signal });
+  if ((arrive || target) && document.readyState !== 'complete') {
+    addEventListener('load', () => setTimeout(safely(() => { if (!moved && !signal.aborted) land(); })), { once: true, signal });
   }
 };
+
+/** Whether anyone is here: a mouse that moves is enough. It only decides what to fetch. */
+let awake = false;
 
 /** Whether the reader has done anything on this page yet. Until then it may still settle: letters arrive, and the browser scrolls to a #place once more. */
 let moved = false;
@@ -321,4 +349,4 @@ addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requ
 calm.addEventListener('change', () => { const spot = running?.where(); running?.stop(); if (spot) start(spot); });
 document.addEventListener('astro:after-swap', () => start());
 document.addEventListener('astro:page-load', () => start());
-document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); moved = false; opened = undefined; });
+document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); moved = awake = false; opened = undefined; });
