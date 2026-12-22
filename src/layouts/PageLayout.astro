@@ -61,6 +61,7 @@ const schemas = hidden ? [] : structuredData({ url: canonicalURL, title, descrip
     {articleData && (
       <>
         {articleData.publishedTime && <meta property="article:published_time" content={articleData.publishedTime} />}
+        {articleData.modifiedTime && <meta property="article:modified_time" content={articleData.modifiedTime} />}
         <meta property="article:author" content="Sunil Prakash" />
         <meta property="article:section" content={articleData.section} />
       </>

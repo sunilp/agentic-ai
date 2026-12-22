@@ -35,6 +35,7 @@ const allNotes = { href: '/field-notes/', label: 'See all field notes' };
   ogImage={d.banner}
   articleData={{
     publishedTime: d.date.toISOString(),
+    modifiedTime: d.corrected?.toISOString(),
     section: 'Field Notes',
     headline: d.title,
   }}

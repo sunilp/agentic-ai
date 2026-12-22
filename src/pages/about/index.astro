@@ -9,7 +9,7 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 <PageLayout
   title="About — Agent Engineering Lab"
   description="Agent Engineering Lab is a working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, and Lab Notes, grounded in evidence."
-  own={{ '@type': 'AboutPage', name: 'About', mainEntity: { ...PUBLISHER, founder: AUTHOR } }}
+  own={{ '@type': 'AboutPage', name: 'About', mainEntity: PUBLISHER, author: AUTHOR }}
 >
   <ReadingPage vine={false}>
     <ReadingHead slot="head" title="Agent Engineering Lab" dek="A working publication on building agent systems that survive contact with reality." />

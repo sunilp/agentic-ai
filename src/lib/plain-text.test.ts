@@ -45,12 +45,26 @@ describe('the plain text of a page', () => {
     expect(got).toContain('[Play the lesson](');
     expect(got).not.toContain('[](');
   });
+  it('keeps the name of a table', () =>
+    expect(text('<h1>One</h1><table><caption>Runs that were right, of 50</caption><tr><th>A</th></tr><tr><td>1</td></tr></table>')).toMatch(/Runs that were right, of 50\n\n\| A/));
+  it('is not confused by the marks a component leaves', () =>
+    expect(text('<h1>One</h1><p>See <a href="/a/"><!--[-->Step 3<!--]--></a>.</p>')).toContain('See [Step 3](https://agenticlab.sunilprakash.com/a/).'));
+  it('does not run two things together that only a style keeps apart', () => {
+    expect(text('<h1>One</h1><table><tr><th>A</th></tr><tr><td><a href="/a/">search</a><span>GenAI</span></td></tr><tr><td><div>rationale.</div><div>The rule</div></td></tr></table>')).toMatch(/\) GenAI[\s\S]*rationale\. The rule/);
+    expect(text('<h1>One</h1><p><code><span>a</span><span>b</span></code></p>')).toContain('`ab`');
+  });
+  it('leaves out what is hidden, and survives an address that is none', () => {
+    const got = text('<h1>One</h1><div hidden>The answer is B</div><p><a href="https://[broken">Words</a></p>');
+    expect(got).not.toContain('The answer');
+    expect(got).toContain('Words');
+  });
   it('knows when the page last changed, if the page says so', () => {
     expect(plainText(page('<h1>One</h1>', '<script type="application/ld+json">{"@type":"Article","dateModified":"2026-11-10T00:00:00.000Z"}</script>'))!.modified).toBe('2026-11-10');
     expect(plainText(page('<h1>One</h1>'))!.modified).toBeUndefined();
   });
   it('skips hidden pages and pages that only send you on', () => {
     expect(plainText(page('<h1>One</h1>', '<meta name="robots" content="noindex">'))).toBeUndefined();
+    expect(plainText(page('<h1>One</h1>', '<meta name="ROBOTS" content="NOINDEX, follow">'))).toBeUndefined();
     expect(plainText('<!doctype html><title>Go</title><meta http-equiv="refresh" content="0;url=/x/">')).toBeUndefined();
   });
 });
@@ -69,5 +83,10 @@ describe('the full text', () => {
     const got = fullText([p('/labs/b/'), p('/labs/'), p('/course/lesson-1/'), p('/book/01/'), p('/labs/a/')], [['Labs', '/labs/'], ['Course', '/course/']]);
     expect(got.match(/^#+ .*$/gm)).toEqual(['# Agent Engineering Lab, full text', '# /labs/b/', '# /labs/a/', '# /course/lesson-1/']);
     expect(got).toContain('LABS');
+  });
+  it('waits with a lesson until it is out', () => {
+    const lesson = plainText(page('<h1>Lesson 3</h1><p class="lesson-out">Coming soon.</p>'))!;
+    expect(lesson.coming).toBe(true);
+    expect(fullText([{ ...lesson, url: 'https://agenticlab.sunilprakash.com/course/lesson-3/' }], [['Course', '/course/']])).not.toContain('Lesson 3');
   });
 });

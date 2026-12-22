@@ -44,7 +44,7 @@ export async function GET(context: APIContext) {
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((e) => `- [${e.data.title}](${base}/book/${e.id}/)${isFree(e) ? '' : ' (preview)'}: ${e.data.description ?? ''}`)
     .join('\n');
-  const course = lessons.map((l) => `- [Lesson ${l.n}: ${l.title}](${base}${l.href})${upcoming(l) ? ' (not out yet)' : ''}: ${l.summary}`).join('\n');
+  const course = lessons.filter((l) => !upcoming(l)).map((l) => `- [Lesson ${l.n}: ${l.title}](${base}${l.href}): ${l.summary}`).join('\n');
   const ev = [...evidence].sort(byStanding).map((e) => `- [${e.data.title}](${base}/evidence/${e.id}/) (${standing(e.data)}): ${e.data.description}`).join('\n');
   const pr = [...projects].sort((a, b) => a.data.title.localeCompare(b.data.title)).map((e) => `- [${e.data.title}](${base}/projects/${e.id}/): ${e.data.tagline}`).join('\n');
 
@@ -82,7 +82,8 @@ export async function GET(context: APIContext) {
   const governance = STEPS.map((s) => {
     const name = govWritten.has(s.slug) ? `[Step ${s.n}: ${s.title}](${base}/governance/${s.slug}/)` : `Step ${s.n}: ${s.title}`;
     const rests = s.n === 22 ? 'every step' : s.restsOn.length ? s.restsOn.map((n) => `${n} ${stepByN(n)!.short}`).join(', ') : 'nothing';
-    const pats = s.patterns.length ? ` Patterns: ${s.patterns.join(', ')}.` : '';
+    const named = (kind: string) => s.patterns.filter((p) => bySlug(p)?.kind === kind).join(', ');
+    const pats = `${named('pattern') && ` Patterns: ${named('pattern')}.`}${named('anti-pattern') && ` Anti-patterns to avoid: ${named('anti-pattern')}.`}`;
     return `- ${name}. Done when: ${s.doneWhen} Rests on: ${rests}.${pats}`;
   }).join('\n');
 

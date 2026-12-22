@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm';
 import remarkStringify from 'remark-stringify';
 import { unified } from 'unified';
 
-export interface PlainPage { url: string; title: string; markdown: string; modified?: string }
+export interface PlainPage { url: string; title: string; markdown: string; modified?: string; coming?: boolean }
 
 // The parts of a tree this file needs. The full types are in @types/hast, which only comes along with others.
 interface Node { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Node[] }
@@ -29,7 +29,9 @@ const tag = (name: string) => (n: Node) => n.tagName === name;
 /** Menus, the way on, and things only a hand can use. The words of a page are never in one of these. */
 const AROUND = ['reading__rail', 'section-anchors', 'gov-bar', 'next-piece', 'book-end', 'progress-reader'];
 const dropped = (n: Node) =>
-  ['nav', 'script', 'style', 'template', 'button', 'input'].includes(n.tagName ?? '')
+  n.type === 'comment'
+  || ['nav', 'script', 'style', 'template', 'button', 'input'].includes(n.tagName ?? '')
+  || (n.properties?.hidden !== undefined && n.properties.hidden !== false)
   || String(n.properties?.ariaHidden) === 'true'
   || (n.tagName === 'img' && !n.properties?.alt)
   || classes(n).some((c) => AROUND.includes(c));
@@ -50,7 +52,7 @@ const facts = (dl: Node, url: string): Node => {
 };
 
 /** A copy of the tree with only what is worth reading, and links that work from anywhere. */
-const tidy = (n: Node, url: string): Node[] => {
+const tidy = (n: Node, url: string, inCode = false): Node[] => {
   if (dropped(n)) return [];
   if (n.tagName === 'svg') {
     const says = (n.properties?.ariaLabel as string) ?? words(find(n, tag('title')) ?? { type: 'text', value: '' });
@@ -59,15 +61,20 @@ const tidy = (n: Node, url: string): Node[] => {
   if (!n.children) return [n];
   if (n.tagName === 'dl') return [facts(n, url)];
   const properties = { ...n.properties };
-  for (const name of ['href', 'src']) if (typeof properties[name] === 'string') properties[name] = new URL(properties[name] as string, url).href;
-  let children = n.children.flatMap((c) => tidy(c, url));
+  for (const name of ['href', 'src']) if (typeof properties[name] === 'string' && URL.canParse(properties[name] as string, url)) properties[name] = new URL(properties[name] as string, url).href;
+  const code = inCode || n.tagName === 'pre' || n.tagName === 'code';
+  let children = n.children.flatMap((c) => tidy(c, url, code));
   if (n.tagName === 'a' && !children.some((c) => words(c).trim() || find(c, tag('img')))) {
     if (!properties.ariaLabel) return [];
     children = [text(properties.ariaLabel as string)];
   }
-  // Two links side by side are kept apart by the stylesheet, which is not here.
-  children = children.flatMap((c, i) => (i && c.tagName === 'a' && children[i - 1].tagName === 'a' ? [text(' '), c] : [c]));
-  return [{ ...n, properties, children }];
+  // Two parts side by side are kept apart by the stylesheet, which is not here. Code is left as it is.
+  if (!code) children = children.flatMap((c, i) => (i && c.tagName && children[i - 1].tagName ? [text(' '), c] : [c]));
+  // A cell is one line in Markdown.
+  if (n.tagName === 'td' || n.tagName === 'th') children = children.map((c) => (c.tagName === 'div' || c.tagName === 'p' ? { ...c, tagName: 'span' } : c));
+  // Markdown has no place for the name of a table, so it goes above it.
+  const caption = n.tagName === 'table' ? children.find(tag('caption')) : undefined;
+  return [...(caption ? [paragraph(words(caption).trim())] : []), { ...n, properties, children: children.filter((c) => c !== caption) }];
 };
 
 const parser = unified().use(rehypeParse);
@@ -88,7 +95,7 @@ const writer = unified()
 export const plainText = (html: string): PlainPage | undefined => {
   const tree = parser.parse(html) as Node;
   const meta = all(tree, tag('meta'));
-  if (meta.some((m) => String(m.properties?.httpEquiv) === 'refresh' || (m.properties?.name === 'robots' && String(m.properties?.content).includes('noindex')))) return undefined;
+  if (meta.some((m) => String(m.properties?.httpEquiv) === 'refresh' || (/^robots$/i.test(String(m.properties?.name)) && /noindex/i.test(String(m.properties?.content))))) return undefined;
   const main = find(tree, tag('main'));
   const url = all(tree, tag('link')).find((l) => String(l.properties?.rel) === 'canonical')?.properties?.href as string | undefined;
   if (!main || !url) return undefined;
@@ -100,7 +107,7 @@ export const plainText = (html: string): PlainPage | undefined => {
   const body = writer.stringify(writer.runSync({ type: 'root', children: [without(kept)] } as never) as never).trim();
 
   const dates = all(tree, (n) => n.tagName === 'script' && n.properties?.type === 'application/ld+json').map((s) => /"dateModified":"(\d{4}-\d\d-\d\d)/.exec(words(s))?.[1]);
-  return { url, title, markdown: `# ${title}\n\nSource: ${url}\n${body ? `\n${body}\n` : ''}`, modified: dates.find(Boolean) };
+  return { url, title, markdown: `# ${title}\n\nSource: ${url}\n${body ? `\n${body}\n` : ''}`, modified: dates.find(Boolean), coming: Boolean(find(main, (n) => classes(n).includes('lesson-out'))) };
 };
 
 export const sitemapWithDates = (xml: string, dates: Map<string, string>): string =>
@@ -110,7 +117,7 @@ export const sitemapWithDates = (xml: string, dates: Map<string, string>): strin
 export const fullText = (pages: PlainPage[], sections: [name: string, path: string][]): string => [
   '# Agent Engineering Lab, full text\n\nEach piece is also at its own address with index.md added. The book has its own pages, listed in llms.txt.\n',
   ...sections.map(([name, path]) => {
-    const inside = pages.filter((p) => { const at = new URL(p.url).pathname; return at.startsWith(path) && at !== path; });
+    const inside = pages.filter((p) => { const at = new URL(p.url).pathname; return at.startsWith(path) && at !== path && !p.coming; });
     return `\n========================================\n${name.toUpperCase()}\n========================================\n\n${inside.map((p) => p.markdown).join('\n---\n\n')}`;
   }),
 ].join('\n');

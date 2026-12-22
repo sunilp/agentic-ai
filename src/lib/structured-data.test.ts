@@ -39,5 +39,11 @@ describe('structured data', () => {
   it('describes the site on the homepage, which needs no way to it', () => {
     expect(types(at('/'))).toEqual(['WebSite']);
   });
+  it('gives a page that is revised its last change, not a day it was published', () => {
+    const [article] = at('/patterns/one/', { article: { section: 'Patterns', modifiedTime: '2026-08-22T00:00:00.000Z' } });
+    expect(article.dateModified).toBe('2026-08-22T00:00:00.000Z');
+    expect(article.datePublished).toBeUndefined();
+  });
+  it('says who writes the site', () => expect(at('/')[0].author).toEqual(AUTHOR));
   it('never names an employer', () => expect(JSON.stringify(AUTHOR)).not.toMatch(/worksFor|bank/i));
 });

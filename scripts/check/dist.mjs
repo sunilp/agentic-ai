@@ -122,6 +122,8 @@ function* wordsOf(node) {
 export const forMachines = (dist) => {
   const read = (file) => (existsSync(join(dist, file)) ? readFileSync(join(dist, file), 'utf8') : '');
   const index = read('llms.txt');
+  // A page is listed by the link its line starts with. Being mentioned further on is not enough.
+  const listed = new Set([...index.matchAll(/^(?:- )?\[[^\]]*\]\(https:\/\/agenticlab\.sunilprakash\.com(\/[^)]*)\)/gm)].map((m) => m[1]));
   const faults = [];
   for (const file of filesIn(dist).filter((f) => f.endsWith('index.html'))) {
     const nodes = [...walk(parse(read(file)))];
@@ -129,13 +131,23 @@ export const forMachines = (dist) => {
     const path = file.replace(/index\.html$/, '');
     const say = (what) => faults.push(`${path}: ${what}`);
     const facts = nodes.filter((n) => attr(n, 'type') === 'application/ld+json').map((n) => n.childNodes[0]?.value ?? '');
-    if (!facts.length) say('no structured data');
-    else try { facts.forEach((f) => JSON.parse(f)); } catch { say('structured data that does not parse'); }
+    const article = nodes.some((n) => attr(n, 'property') === 'og:type' && attr(n, 'content') === 'article');
+    try {
+      const types = facts.map((f) => JSON.parse(f)['@type']).filter((t) => t !== 'BreadcrumbList');
+      if (article ? !types.includes('Article') : !types.length) say('no structured data');
+    } catch { say('structured data that does not parse'); }
     const main = nodes.find((n) => n.tagName === 'main');
     const words = main ? [...wordsOf(main)].length : 0;
-    const plain = spoken(read(file.replace(/html$/, 'md'))).length;
+    const text = read(file.replace(/html$/, 'md'));
+    const plain = spoken(text).length;
     if (plain < words * 0.9) say(`its plain text holds ${plain} of ${words} words`);
-    if (!index.includes(`(${SITE}${path})`)) say('not in llms.txt');
+    const tables = [main ? [...walk(main)].filter((n) => n.tagName === 'table').length : 0, (text.match(/^\s*\|(?: :?-+:? \|)+$/gm) ?? []).length];
+    if (tables[1] < tables[0]) say(`its plain text has ${tables[1]} of ${tables[0]} tables`);
+    const flush = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
+    const flat = flush(text), all = (n) => (n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(all).join(''));
+    for (const pre of main ? [...walk(main)].filter((n) => n.tagName === 'pre') : []) if (!flat.includes(flush(all(pre)))) say(`its plain text changes a code sample: ${flush(all(pre)).split('\n')[0].slice(0, 60)}`);
+    const waits = nodes.some((n) => attr(n, 'class')?.split(/\s+/).includes('lesson-out'));
+    if (!waits && !listed.has(path)) say('not in llms.txt');
   }
   const there = new Set(filesIn(dist));
   for (const [, path] of index.matchAll(/\(https:\/\/agenticlab\.sunilprakash\.com(\/[^)]*)\)/g)) if (!there.has(path.endsWith('/') ? `${path}index.html` : path)) faults.push(`llms.txt: ${path} leads nowhere`);

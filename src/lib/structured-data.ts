@@ -57,7 +57,7 @@ type Schema = { '@type': string; [name: string]: any };
 
 export const structuredData = ({ url, title, description, image, article, own }: PageFacts): Schema[] => {
   const [first, ...rest] = new URL(url).pathname.split('/').filter(Boolean);
-  if (!first) return [{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${HOME}#site`, name: SITE_NAME, url: HOME, description, publisher: { ...PUBLISHER, founder: AUTHOR } }];
+  if (!first) return [{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${HOME}#site`, name: SITE_NAME, url: HOME, description, author: AUTHOR, publisher: PUBLISHER }];
 
   const section = SECTIONS[first];
   const name = article?.headline ?? (own?.name as string | undefined) ?? title.replace(/( —|:) Agent Engineering Lab$/, '');

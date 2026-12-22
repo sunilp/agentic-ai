@@ -112,7 +112,8 @@ describe('what programs read', () => {
   const canonical = `<link rel="canonical" href="${SITE}/">`;
   const schema = '<script type="application/ld+json">{"@type":"WebSite"}</script>';
   const long = 'word '.repeat(120);
-  const pages = (home: string, head: string, extra: Record<string, string> = {}) => site(`<h1>Home</h1><p>${home}</p>`, { 'book/index.html': '<!doctype html><meta http-equiv="refresh" content="0;url=/">', 'index.md': `# Home\n\n${home}`, 'llms.txt': `- [Home](${SITE}/)`, ...extra }, head);
+  const table = '<table><tr><th>A</th></tr><tr><td>1</td></tr></table>';
+  const pages = (home: string, head: string, extra: Record<string, string> = {}) => site(`<h1>Home</h1><p>${home}</p>`, { 'book/index.html': '<!doctype html><meta http-equiv="refresh" content="0;url=/">', 'index.md': `# Home\n\n${home.replace(table, '\n| A |\n| - |\n| 1 |\n')}`, 'llms.txt': `- [Home](${SITE}/)`, ...extra }, head);
 
   it('passes a page with its facts, its plain text and a place in llms.txt', () =>
     expect(forMachines(pages(long, canonical + schema))).toEqual([]));
@@ -122,7 +123,20 @@ describe('what programs read', () => {
     ['no plain text', pages.bind(null, long, canonical + schema, { 'index.md': '' }), 'its plain text holds 0 of 121 words'],
     ['plain text with half missing', pages.bind(null, long, canonical + schema, { 'index.md': 'word '.repeat(60) }), 'its plain text holds 60 of 121 words'],
     ['a page llms.txt forgot', pages.bind(null, long, canonical + schema, { 'llms.txt': 'nothing' }), 'not in llms.txt'],
+    ['a page llms.txt only mentions', pages.bind(null, long, canonical + schema, { 'llms.txt': `- Something else. Replaced by [Home](${SITE}/).` }), 'not in llms.txt'],
+    ['only the way to a page, not what it is', pages.bind(null, long, `${canonical}<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>`), 'no structured data'],
+    ['an article that does not say it is one', pages.bind(null, long, `${canonical}${schema}<meta property="og:type" content="article">`), 'no structured data'],
+    ['a table that got lost', pages.bind(null, long + table, canonical + schema, { 'index.md': long + 'more words' }), 'its plain text has 0 of 1 tables'],
   ])('finds %s', (_, make, fault) => expect(forMachines(make())).toEqual([`/: ${fault}`]));
+  it('finds code that changed on the way, and accepts code that only moved in', () => {
+    const code = '<pre><code><span>if</span> (a) {\n  <span>b</span>();\n}</code></pre>';
+    const made = (md: string) => forMachines(pages(long + code, canonical + schema, { 'index.md': `${long}\n${md}` }));
+    expect(made('```js\nif (a) {\n  b();\n}\n```')).toEqual([]);
+    expect(made('- One\n\n  ```js\n  if (a) {\n    b();\n  }\n  ```')).toEqual([]);
+    expect(made('```js\nif (a) {\n  b ();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
+  });
+  it('passes a table that is there', () => expect(forMachines(pages(long + table, canonical + schema))).toEqual([]));
+  it('lets a lesson wait until it is out', () => expect(forMachines(pages(`${long}<b class="lesson-out">Soon</b>`, canonical + schema, { 'llms.txt': '' }))).toEqual([]));
   it('leaves hidden pages alone', () => expect(forMachines(pages(long, '<meta name="robots" content="noindex">', { 'llms.txt': '' }))).toEqual([]));
   it('finds an address in llms.txt that leads nowhere', () =>
     expect(forMachines(pages(long, canonical + schema, { 'llms.txt': `[a](${SITE}/) [b](${SITE}/gone/)` }))).toEqual(['llms.txt: /gone/ leads nowhere']));
