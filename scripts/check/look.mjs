@@ -39,6 +39,7 @@ export const readLines = () => {
       if (/auto|scroll/.test(o.overflowX + o.overflowY)) { clip = { how: 'scrolls', r: p.getBoundingClientRect() }; break; }
       if (/hidden|clip/.test(o.overflowX + o.overflowY)) { clip = { how: 'cuts', r: p.getBoundingClientRect() }; break; }
     }
+    if (clip?.how === 'cuts' && clip.r.width < 2) continue; // words only a screen reader gets
     for (const r of range.getClientRects()) {
       if (r.width < 4 || r.height < 4) continue;
       if (clip?.how === 'scrolls' && (r.right > clip.r.right || r.left < clip.r.left || r.bottom > clip.r.bottom || r.top < clip.r.top)) continue;

@@ -17,6 +17,12 @@
   .reading--rail { --cols: 240px minmax(0, 880px) 250px; }
 }
 
+/* Pages without the vine: one column in the middle. Lists get more room than text. */
+.reading--plain { --column: 700px; --cols: minmax(0, var(--column)); --side: max(20px, (100vw - var(--column)) / 2); }
+.reading--wide { --column: 1080px; }
+.reading--wide .reading__main > * { max-width: none; }
+.reading--wide .reading__main > p { max-width: 700px; }
+
 .reading__page { display: grid; grid-template-columns: var(--cols); justify-content: center; column-gap: 40px; padding: 0 20px; }
 .reading__main { min-width: 0; padding: 34px 0 72px; }
 .reading--rail .reading__main { padding-top: 40px; }

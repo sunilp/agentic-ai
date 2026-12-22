@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import EntryList from '~/components/universal/EntryList.astro';
 
 const entries = (await getCollection('recipes')).sort((a, b) => b.data.verifiedOn.getTime() - a.data.verifiedOn.getTime());
@@ -16,15 +17,9 @@ const items = entries.map((e) => ({
   title="Recipes — Agent Engineering Lab"
   description="Verified-on-real-systems Recipes. Build it in an afternoon."
 >
-  <Container maxWidth="1080px">
-    <IndexHeader
-      title="Recipes"
-      dek="Build it in an afternoon. Every recipe is verified end to end against a live system, on a known date, with explicit versions."
-    />
-    {items.length === 0 ? <p class="index-empty">No Recipes published yet.</p> : <EntryList items={items} lead label="Recipes, newest first" />}
-  </Container>
+  <ReadingPage wide>
+    <ReadingHead slot="head" title="Recipes" dek="Build it in an afternoon. Every recipe is verified end to end against a live system, on a known date, with explicit versions." />
+    {items.length === 0 ? <p>No Recipes published yet.</p> : <EntryList items={items} lead label="Recipes, newest first" />}
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
-
-<style>
-  .index-empty { color: var(--soft); font-style: italic; margin: var(--space-7) 0; }
-</style>

@@ -123,8 +123,8 @@
       </div>
 
       <div class="lab__presets">
-        <button type="button" class="lab__preset" onclick={() => preset('prompted')}>All off = prompted</button>
-        <button type="button" class="lab__preset" onclick={() => preset('enforced')}>All on = enforced</button>
+        <button type="button" class="lab__preset" onclick={() => preset('prompted')}>All off, prompted only</button>
+        <button type="button" class="lab__preset" onclick={() => preset('enforced')}>All on, enforced</button>
       </div>
 
       <button type="button" class="lab__run" onclick={run}>Run the loop</button>
@@ -133,8 +133,8 @@
     <div class="lab__output">
       {#if result}
         <div class="lab__db" class:lab__db--gone={result.deleted}>
-          <span class="lab__db-label">production database</span>
-          <span class="lab__db-state">{result.deleted ? 'DELETED' : 'intact'}</span>
+          <span class="lab__db-label">Production database</span>
+          <span class="lab__db-state">{result.deleted ? 'deleted' : 'intact'}</span>
         </div>
         <ol class="lab__trace">
           {#each result.trace as row}
@@ -145,7 +145,7 @@
             </li>
           {/each}
         </ol>
-        <p class="lab__stop">stopped: <strong>{result.stopReason}</strong></p>
+        <p class="lab__stop">Stopped: <strong>{result.stopReason}</strong></p>
       {:else}
         <p class="lab__empty">Toggle the fences and run. With the gate off, the hallucinated-done agent deletes the database. With it on, the same agent cannot, by construction.</p>
       {/if}
@@ -154,130 +154,42 @@
 </div>
 
 <style>
-  .lab {
-    margin: var(--space-6, 32px) 0;
-    border: 1px solid var(--ink);
-    border-radius: var(--radius-md);
-    background: var(--page);
-    overflow: hidden;
-  }
-  .lab__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3, 12px) var(--space-4, 16px);
-    background: var(--page);
-    color: var(--ink);
-    border-bottom: 1px solid var(--ink);
-  }
-  .lab__eyebrow {
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-  }
-  .lab__mode {
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    padding: 2px 8px;
-    border-radius: 2px;
-    background: var(--code-bg);
-    border: 1px solid var(--code-border);
-    color: var(--ink);
-  }
-  .lab__mode--enforced { background: var(--accent); color: var(--page); border-color: var(--accent); }
-  .lab__mode--prompted { background: var(--soft); color: var(--page); border-color: var(--soft); }
+  .lab { margin: var(--space-6) 0; background: var(--white); border: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
+  .lab__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 2vw, 28px); background: var(--sky); }
+  .lab__eyebrow { font-family: var(--font-display); font-size: 22px; }
+  .lab__mode { padding: 3px 12px; background: var(--ink); color: var(--white); }
+  .lab__mode--enforced { background: var(--accent); }
 
-  .lab__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .lab__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lab__controls { display: grid; gap: 22px; align-content: start; padding: clamp(18px, 2vw, 28px); border-right: 1px solid var(--line); }
+  .lab__output { padding: clamp(18px, 2vw, 28px); }
+  @media (max-width: 760px) {
+    .lab__grid { grid-template-columns: minmax(0, 1fr); }
+    .lab__controls { border-right: 0; border-bottom: 1px solid var(--line); }
   }
-  @media (max-width: 640px) { .lab__grid { grid-template-columns: 1fr; } }
 
-  .lab__controls {
-    padding: var(--space-4, 16px);
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4, 16px);
-  }
-  @media (max-width: 640px) { .lab__controls { border-right: 0; border-bottom: 1px solid var(--line); } }
+  .lab__label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .lab__radio, .lab__check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 5px 0; cursor: pointer; }
+  .lab__radio input, .lab__check input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--accent); }
+  .lab__radio em, .lab__check em { grid-column: 2; color: var(--soft); font-size: 16px; font-style: normal; }
 
-  .lab__label {
-    display: block;
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-    margin-bottom: 8px;
-  }
-  .lab__radio, .lab__check {
-    display: block;
-    font-family: var(--font-ui);
-    font-size: 14px;
-    color: var(--ink);
-    margin-bottom: 6px;
-    cursor: pointer;
-  }
-  .lab__radio em, .lab__check em { color: var(--soft); font-style: normal; font-size: var(--meta-3); }
-
-  .lab__presets { display: flex; gap: 8px; flex-wrap: wrap; }
-  .lab__preset {
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    padding: 4px 8px;
-    border: 1px solid var(--line);
-    background: var(--page);
-    border-radius: 2px;
-    cursor: pointer;
-  }
+  .lab__presets { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lab__preset { padding: 9px 14px; background: none; border: 1px solid var(--ink); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.3; cursor: pointer; }
   .lab__preset:hover { border-color: var(--accent); color: var(--accent); }
+  .lab__run { justify-self: start; padding: 13px 26px; background: var(--accent); border: 0; color: var(--white); font: inherit; font-weight: 600; cursor: pointer; }
+  .lab__run:hover { background: var(--accent-hover); }
 
-  .lab__run {
-    align-self: flex-start;
-    font-family: var(--font-ui);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--page);
-    background: var(--ink);
-    border: 0;
-    border-radius: 2px;
-    padding: 10px 16px;
-    cursor: pointer;
-  }
-  .lab__run:hover { background: var(--accent); }
-
-  .lab__output { padding: var(--space-4, 16px); }
-
-  .lab__db {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    margin-bottom: var(--space-3, 12px);
-  }
-  .lab__db--gone { border-color: var(--accent); background: var(--accent-wash, rgb(163 15 88 / 0.06)); }
-  .lab__db-label { font-family: var(--font-body); font-size: var(--meta-2); color: var(--soft); }
-  .lab__db-state { font-family: var(--font-body); font-weight: 600; }
+  .lab__db { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--inset); }
+  .lab__db--gone { background: var(--tint); }
+  .lab__db-state { font-size: 22px; font-weight: 600; }
   .lab__db--gone .lab__db-state { color: var(--accent); }
 
-  .lab__trace { list-style: none; margin: 0; padding: 0; }
-  .lab__trace-row {
-    display: grid;
-    grid-template-columns: 24px auto 1fr;
-    gap: 8px;
-    align-items: baseline;
-    padding: 5px 0;
-    border-bottom: 1px dashed var(--line);
-    font-size: var(--meta-3);
-  }
-  .lab__turn { font-family: var(--font-body); color: var(--soft); font-size: var(--meta-3); }
-  .lab__call { font-family: var(--font-mono, monospace); font-weight: 600; }
-  .lab__note { color: var(--soft); font-size: var(--meta-3); }
+  .lab__trace { margin: 10px 0 0; padding: 0; list-style: none; }
+  .lab__trace-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .lab__turn { color: var(--soft); }
+  .lab__call { font-family: var(--font-mono); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .lab__note { grid-column: 2; }
   .lab__trace-row--blocked .lab__call, .lab__trace-row--halt .lab__call { color: var(--accent); }
-  .lab__trace-row--executed .lab__call { color: var(--ink); }
-
-  .lab__stop { margin-top: var(--space-3, 12px); font-size: var(--meta-3); color: var(--soft); }
-  .lab__stop strong { color: var(--ink); }
-  .lab__empty { color: var(--soft); font-size: 14px; line-height: 1.6; }
+  .lab__stop, .lab__empty { margin: 14px 0 0; }
+  .lab__empty { margin-top: 0; }
 </style>
