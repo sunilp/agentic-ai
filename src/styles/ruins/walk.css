@@ -64,9 +64,10 @@
 
 /* On a phone the picture is on top and the words are below it on plain ground. */
 @media (max-width: 820px) {
-  .walk { --cut: 48svh; }
+  .walk { --cut: clamp(200px, calc(100svh - 400px), 54svh); } /* the words need about 350px */
   .scene { height: var(--cut); }
-  .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 16%; background: linear-gradient(rgb(238 243 253 / 0), var(--page)); }
+  .place--avenue .scene { height: var(--stage); }
+  .place:not(.place--avenue) .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 16%; background: linear-gradient(rgb(238 243 253 / 0), var(--page)); }
   .place--hall .pillar { display: block; }
   .pillar img { top: -4%; height: 102%; }
   .place--hall .pillar--l img { left: 7.5%; }
@@ -88,7 +89,19 @@
   .words--end .acts { justify-content: center; }
   .words--end .coin-box { width: 92px; }
 }
-@media (max-width: 820px) and (max-height: 700px) { .walk { --cut: 40svh; } }
 
 /* While the walk gets ready, only the hall is fetched. */
 .walk[data-walk="pending"] .place:not(.place--hall) .scene { display: none; }
+
+/* ---- Walking: every place stands in the same spot, and only one is open. ---- */
+.walk[data-walk="on"] .walk__stage { position: sticky; top: var(--stuck); height: var(--stage); overflow: hidden; isolation: isolate; }
+.walk[data-walk="on"] .place { position: absolute; inset: 0; height: auto; padding: 0; overflow: visible; pointer-events: none; }
+.walk[data-walk="on"] .place:not([data-near]) :is(.scene, .words img) { display: none; }
+.walk[data-walk="on"] .painting img { will-change: transform; }
+/* Hidden words stay reachable: a keyboard or a screen reader can still get to them. */
+.walk[data-walk="on"] .words { z-index: 2; }
+.walk[data-walk="on"] .words[data-seen] { pointer-events: auto; }
+.walk[data-walk="on"] .words--key { position: absolute; top: 7svh; left: 27.5%; width: 45%; max-width: none; margin: 0; padding: 0; gap: 22px; }
+@media (max-width: 820px) {
+  .walk[data-walk="on"] .words--key { top: calc(var(--cut) + 2px); left: 20px; right: 20px; width: auto; gap: 14px; }
+}

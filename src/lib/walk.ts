@@ -34,3 +34,13 @@ export const toLoad = (p: number, stops: Stop[]): number[] => {
 
 /** Where to stand to read a place. */
 export const spotFor = (i: number, stops: Stop[]): number => (i === 0 ? 0 : stops[i].at + stops[i].hold * 0.4);
+
+const SHAPE = 3 / 2; // every painting is 3 wide to 2 high
+
+/** Where a point of the painting falls on screen. The same rule as `.painting img` in walk.css. */
+export const pointOn = ([fx, fy]: number[], centre: number, width: number, height: number): { x: number; y: number } => {
+  const w = Math.max(width, height * SHAPE);
+  const h = w / SHAPE;
+  const left = clamp(width / 2 - centre * w, width - w, 0);
+  return { x: clamp(left + fx * w, 0, width), y: clamp((height - h) * 0.6 + fy * h, 0, height) };
+};

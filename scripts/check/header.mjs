@@ -60,7 +60,15 @@ const coin = async (page) => {
   const faults = [];
   const img = await page.$('header .coin img');
   if (!img) return ['no coin in the header'];
+  const side = (where) => page.$$eval(`${where} .coin img`, (all) => all.map((i) => +getComputedStyle(i).opacity).join());
+  await page.waitForTimeout(1900);
+  if (await side('header') !== '1,0') faults.push(`the coin rests on the wrong side: ${await side('header')}`);
+  await page.hover('header a.brand');
+  await page.waitForTimeout(1000);
+  if (await side('header') !== '0,1') faults.push('the header coin does not turn when touched');
   await page.click('footer .coin-turn').catch(() => faults.push('no coin to turn in the footer'));
+  await page.waitForTimeout(1000);
+  if (await side('footer') !== '0,1') faults.push(`a turned coin shows ${await side('footer')}`);
   if (!await page.$('footer .coin-turn.is-turned')) faults.push('the footer coin does not turn');
   // Go to another page and turn it again: the listener must survive the page change.
   await page.evaluate(() => scrollTo(0, 0));

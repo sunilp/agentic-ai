@@ -28,6 +28,7 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
   <script is:inline>
     // Keeps the browser from fetching nine paintings while the walk gets ready. If it never does, everything shows.
     (function (walk) {
+      if (walk.dataset.walk) return;
       walk.dataset.walk = 'pending';
       setTimeout(function () { if (walk.dataset.walk === 'pending') delete walk.dataset.walk; }, 4000);
     })(document.currentScript.parentElement);
@@ -83,3 +84,7 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
     ))}
   </div>
 </div>
+
+<script>
+  import '~/scripts/walk';
+</script>

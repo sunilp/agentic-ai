@@ -38,18 +38,27 @@ const spoken = 'Turn the coin over. One side reads Agentic Lab, Sunil Prakash. T
 
   .coin {
     display: block; position: relative; width: 100%; height: 100%;
-    transform-style: preserve-3d; transform: perspective(700px) rotateY(0);
-    transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1);
+    transform: perspective(700px) rotateY(0); transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1);
   }
-  .coin img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .coin img + img { transform: rotateY(180deg); }
+  /* The two sides change places at the moment the coin is edge-on, 0.266 s into a turn.
+     Hiding the far side with backface-visibility would be simpler, but Safari's engine shows it anyway. */
+  .coin img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0s 0.266s; }
+  .coin img + img { transform: scaleX(-1); opacity: 0; }
 
   :global(a:hover) > .coin-box .coin, .is-turned .coin { transform: perspective(700px) rotateY(180deg); }
+  :global(a:hover) > .coin-box .coin img, .is-turned .coin img { opacity: 0; }
+  :global(a:hover) > .coin-box .coin img + img, .is-turned .coin img + img { opacity: 1; }
+
+  /* Three half-turns, so it is edge-on three times. */
   .coin--arriving { animation: coin-toss 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards; }
+  .coin--arriving img { animation: coin-front 1.5s step-end 0.2s backwards; }
+  .coin--arriving img + img { animation-name: coin-back; }
   @keyframes coin-toss { from { transform: perspective(700px) rotateY(-540deg); } }
+  @keyframes coin-front { 0% { opacity: 0; } 4.6% { opacity: 1; } 14.4% { opacity: 0; } 34.1%, 100% { opacity: 1; } }
+  @keyframes coin-back { 0% { opacity: 1; } 4.6% { opacity: 0; } 14.4% { opacity: 1; } 34.1%, 100% { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .coin { transition: none; }
-    .coin--arriving { animation: none; }
+    .coin, .coin img { transition: none; }
+    .coin--arriving, .coin--arriving img { animation: none; }
   }
 </style>

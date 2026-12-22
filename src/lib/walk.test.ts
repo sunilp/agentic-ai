@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spotFor, timeline, toLoad, wordsOpacity } from './walk';
+import { pointOn, spotFor, timeline, toLoad, wordsOpacity } from './walk';
 
 const HOLDS = [1.55, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.5];
 const { stops, total } = timeline(HOLDS);
@@ -53,5 +53,20 @@ describe('spotFor', () => {
     expect(spotFor(0, stops)).toBe(0);
     expect(spotFor(1, stops)).toBeCloseTo(2.55 + 0.32);
     expect(spotFor(8, stops)).toBeCloseTo(stops[8].at + 0.2);
+  });
+});
+
+describe('pointOn', () => {
+  it('finds a point of the painting on a wide screen, where the painting is cut top and bottom', () => {
+    // 1500 wide makes the painting 1000 high; a 700 high scene hides 180 above and 120 below.
+    expect(pointOn([0.5, 0.735], 0.5, 1500, 700)).toEqual({ x: 750, y: 555 });
+  });
+  it('keeps the centre in view on a phone, where the painting is cut left and right', () => {
+    // 400 high makes it 600 wide on a 390 screen: 0.25 across would leave a gap on the left, so it stops at the edge.
+    expect(pointOn([0.6, 0.5], 0.25, 390, 400)).toEqual({ x: 360, y: 200 });
+    expect(pointOn([0.8, 0.5], 0.78, 390, 400).x).toBeCloseTo(270);
+  });
+  it('never leaves the screen', () => {
+    expect(pointOn([0.99, 0.99], 0.1, 390, 400).x).toBe(390);
   });
 });

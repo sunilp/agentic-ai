@@ -42,6 +42,7 @@ export const readLines = () => {
         color: css.color.match(/[\d.]+/g).map(Number).slice(0, 4),
         cut: clip?.how === 'cuts' && (r.right > clip.r.right + 2 || r.bottom > clip.r.bottom + 4 || r.left < clip.r.left - 2),
         onPicture: !!el.closest('[data-on-picture]'),
+        ofPlace: !!el.closest('[data-words]'),
         text: node.data.trim().replace(/\s+/g, ' ').slice(0, 40),
       });
     }

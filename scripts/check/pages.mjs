@@ -12,7 +12,7 @@
 import * as playwright from 'playwright-core';
 import { look } from './look.mjs';
 import { header } from './header.mjs';
-import { homePlain } from './home.mjs';
+import { homePlain, speed, walk, walkWords } from './home.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,18 +23,19 @@ const list = (name, fallback) => arg(name)?.split(',') ?? fallback;
 export const SIZES = ['1920x1080', '1440x900', '1280x720', '1190x800', '1024x768', '820x1180', '390x844', '360x740'];
 const base = arg('base', 'http://localhost:4321');
 const browserName = arg('browser', 'chromium');
-const CHECKS = { look, header, 'home-plain': homePlain };
+const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walkWords, speed };
 
 const browser = await playwright[browserName].launch();
 
 /** Opens a page, runs `job`, and returns what went wrong, errors in the page included. */
-const visit = async (path, size, { noPictures, noScript, ...options }, job) => {
+const visit = async (path, size, { noPictures, noScript, noWalk, init, quiet, ...options }, job) => {
   const [width, height] = size.split('x').map(Number);
   const context = await browser.newContext({ viewport: { width, height }, ...options });
   const page = await context.newPage();
   const faults = [];
-  page.on('pageerror', (e) => faults.push(`script error: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && !/analytics|ERR_FAILED/.test(m.text() + m.location().url) && faults.push(`console: ${m.text().slice(0, 120)}`));
+  if (init) await page.addInitScript(init);
+  if (!quiet) page.on('pageerror', (e) => faults.push(`script error: ${e.message}`));
+  if (!quiet) page.on('console', (m) => m.type() === 'error' && !/analytics|ERR_FAILED/.test(m.text() + m.location().url) && faults.push(`console: ${m.text().slice(0, 120)}`));
   page.on('response', (r) => r.status() > 399 && r.url().startsWith(base) && faults.push(`${r.status()} ${r.url().slice(base.length)}`));
   // Nothing outside this machine: no analytics, no video embeds.
   await context.route((u) => !u.href.startsWith(base) && !/^(data|blob):/.test(u.protocol), (r) => r.abort());
@@ -44,6 +45,7 @@ const visit = async (path, size, { noPictures, noScript, ...options }, job) => {
     const answer = await r.fetch();
     return r.fulfill({ response: answer, body: (await answer.text()).replace(/<script[\s\S]*?<\/script>/g, '') });
   });
+  if (noWalk) await context.route(/walk.*\.js$|Walk.*\.js$/i, (r) => r.abort());
   if (noPictures) await context.route(/\.(webp|png|jpe?g|avif)$/, (r) => r.abort());
   try {
     await page.goto(base + path, { waitUntil: 'load' });
@@ -77,7 +79,7 @@ if (process.argv.includes('--selftest')) {
 } else {
   for (const name of list('only', Object.keys(CHECKS))) {
     const started = Date.now();
-    const faults = await inTurn(CHECKS[name].jobs(tools));
+    const faults = await inTurn(CHECKS[name].jobs(tools), CHECKS[name].alone ? 1 : 5);
     faults.sort().forEach((f) => console.log(`  ${f}`));
     console.log(`${name}: ${faults.length ? `${faults.length} faults` : 'clear'} (${((Date.now() - started) / 1000).toFixed(0)} s, ${browserName})`);
     failed += faults.length;
