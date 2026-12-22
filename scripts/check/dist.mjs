@@ -55,9 +55,8 @@ export const inspect = (dist) => {
   const there = new Set(files);
   const pages = new Map();
   for (const file of files.filter((f) => f.endsWith('.html'))) {
-    const html = readFileSync(join(dist, file), 'utf8');
-    const nodes = [...walk(parse(html))];
-    pages.set(file, { path: file.replace(/index\.html$/, ''), html, nodes, ids: new Set(nodes.flatMap((n) => [attr(n, 'id'), n.tagName === 'a' ? attr(n, 'name') : undefined]).filter(Boolean)) });
+    const nodes = [...walk(parse(readFileSync(join(dist, file), 'utf8')))];
+    pages.set(file, { path: file.replace(/index\.html$/, ''), nodes, ids: new Set(nodes.flatMap((n) => [attr(n, 'id'), n.tagName === 'a' ? attr(n, 'name') : undefined]).filter(Boolean)) });
   }
 
   /** The file behind an address on this site, or undefined for somewhere else. */
@@ -70,16 +69,17 @@ export const inspect = (dist) => {
   };
 
   const faults = [];
-  for (const { path, html, nodes, ids } of pages.values()) {
+  for (const { path, nodes } of pages.values()) {
     const found = new Set();
     const picture = (address, what) => {
       const at = local(address, path);
-      if (at && !at.file) found.add(`${what} ${at.path} is missing`);
+      if (at && (!at.file || at.file.endsWith('.html'))) found.add(`${what} ${at.path} is missing`);
     };
     for (const n of nodes) {
       if (n.tagName === 'meta' && ['og:image', 'twitter:image'].includes(attr(n, 'property') ?? attr(n, 'name'))) picture(attr(n, 'content'), 'share picture');
       if (n.tagName === 'img') {
         if (attr(n, 'src')) picture(attr(n, 'src'), 'picture');
+        else if (!attr(n, 'srcset')) found.add('a picture has no address');
         if (attr(n, 'alt') === undefined) found.add(`picture ${attr(n, 'src')} has no alt text`);
       }
       if (['img', 'source'].includes(n.tagName)) (attr(n, 'srcset') ?? '').split(/,\s+|,(?=\/)/).filter(Boolean).forEach((s) => picture(s.trim().split(/\s+/)[0], 'picture'));
@@ -87,13 +87,14 @@ export const inspect = (dist) => {
         const to = local(attr(n, 'href'), path);
         if (!to) continue;
         if (!to.file) found.add(`link to ${to.path} leads nowhere`);
-        else if (to.place && !(pages.get(to.file)?.ids ?? ids).has(to.place)) found.add(`link to ${to.path}#${to.place}: no such place on the page`);
+        else if (to.place && to.place !== 'top' && pages.has(to.file) && !pages.get(to.file).ids.has(to.place)) found.add(`link to ${to.path}#${to.place}: no such place on the page`);
       }
     }
     if (!isRedirect(nodes)) {
       const headings = nodes.filter((n) => n.tagName === 'h1').length;
       if (headings !== 1) found.add(`${headings} main headings`);
-      styleFaults(html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, '')).forEach((f) => found.add(f));
+      // What the page is drawn with, not what it says: an article may well name a style or a colour.
+      styleFaults(nodes.flatMap((n) => [...n.tagName === 'style' ? n.childNodes.map((c) => c.value ?? '') : [], ...['style', 'fill', 'stroke'].map((name) => attr(n, name) ?? '')]).join('\n')).forEach((f) => found.add(f));
       for (const n of nodes) if (n.tagName === 'style') asked(n.childNodes.map((c) => c.value ?? '').join('')).forEach((address) => picture(address, 'picture'));
     }
     faults.push(...[...found].map((f) => `${path}: ${f}`));

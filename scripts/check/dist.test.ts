@@ -56,6 +56,25 @@ describe('the built-site check', () => {
     expect(inspect(site('<h1>From demo → production</h1><a href="/book/#part-1">Book · Free</a>'))).toEqual([]);
   });
 
+  it.each([
+    ['a title or a sentence that names a style', '<h1>Why text-transform: uppercase fails</h1><p>It was #9b4a3f.</p>'],
+    ['a link to the top of the page', '<h1>x</h1><a href="#top">Up</a>'],
+    ['a link to a page of a PDF', '<h1>x</h1><a href="/sheet.pdf#page=3">Page 3</a>'],
+  ])('never stops a publish because of %s', (_, body) => {
+    expect(inspect(site(body, { 'sheet.pdf': 'x' }))).toEqual([]);
+  });
+
+  it.each([
+    ['that is a page', '<img src="/book/" alt="">', 'picture /book/ is missing'],
+    ['without an address', '<img src="" alt="">', 'a picture has no address'],
+  ])('finds a picture %s', (_, body, fault) => {
+    expect(inspect(site(`<h1>x</h1>${body}`))).toEqual([`/: ${fault}`]);
+  });
+
+  it('finds an old colour inside a drawing on the page', () => {
+    expect(inspect(site(`${good}<svg><path fill="#9b4a3f"/></svg>`))).toEqual(['/: the old brick colour']);
+  });
+
   it('reads the stylesheets too', () => {
     expect(inspect(site(good, { '_astro/x.css': '.a{text-transform:uppercase;color:#9b4a3f}' }))).toEqual(['/_astro/x.css: capitals by stylesheet', '/_astro/x.css: the old brick colour']);
   });

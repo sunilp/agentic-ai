@@ -15,7 +15,7 @@ const files = (dir: string): string[] =>
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8');
 
 /** The words and code of an article are its own: it may speak of brick, or show a stylesheet. */
-const OWN_WORDS = /^src\/content\//;
+const OWN_WORDS = /^src\/(content\/|pages\/course\/_)/;
 
 /** 'file: word' for every old value still in a folder. */
 const filesContaining = (dir: string, words: string[]) =>
@@ -81,9 +81,10 @@ describe('the palette', () => {
     expect(filesContaining('scripts/diagrams', ['#9b4a3f', '#1a1a1a', '#6b6b6b', '#fafaf8', '#e8e8e8', '#f5ece9'])).toEqual([]);
   });
 
-  it('has no sentence that still calls the colour brick', () => {
+  // Not in the pages and articles: those may speak of real bricks.
+  it('has no component or drawing that still calls the colour brick', () => {
     const says = (dir: string) => files(dir).filter((f) => /\bbricks?\b(?!-stamp)/i.test(read(f)));
-    expect([...says('src/pages'), ...says('src/layouts'), ...says('src/components'), ...says('public/assets/diagrams')]).toEqual([]);
+    expect([...says('src/layouts'), ...says('src/components'), ...says('public/assets/diagrams')]).toEqual([]);
   });
 
   it('leaves no old colour, token or font in src', () => {
