@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { buildHomeFeed, formatFeedDate, latest, type FeedItem } from './home-feed';
 
 const d = (s: string) => new Date(s);
@@ -137,6 +137,11 @@ describe('latest', () => {
 });
 
 describe('formatFeedDate', () => {
+  it('gives the same day and year wherever the site is built', () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+    expect(formatFeedDate(d('2026-01-01T00:00:00Z'), d('2026-06-01T00:00:00Z'))).toBe('Jan 1');
+    vi.unstubAllEnvs();
+  });
   it('omits the year when it matches the reference year', () => {
     expect(formatFeedDate(d('2026-08-14'), d('2026-08-19'))).toBe('Aug 14');
   });

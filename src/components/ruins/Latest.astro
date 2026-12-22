@@ -3,10 +3,11 @@
 import { getCollection } from 'astro:content';
 import { formatFeedDate, latest } from '~/lib/home-feed';
 import { stepBySlug } from '~/data/governance-path';
+import { bySlug } from '~/data/pattern-language';
 
-const [notes, signal, recipes, labs, blueprints, steps] = await Promise.all([
+const [notes, signal, recipes, labs, blueprints, patterns, steps] = await Promise.all([
   getCollection('fieldNotes'), getCollection('signal'), getCollection('recipes'),
-  getCollection('labs'), getCollection('architecture'), getCollection('governance'),
+  getCollection('labs'), getCollection('architecture'), getCollection('patterns'), getCollection('governance'),
 ]);
 
 const pieces = latest({
@@ -15,6 +16,10 @@ const pieces = latest({
   recipes: recipes.map((e) => ({ ...e.data, slug: e.id })),
   labs: labs.map((e) => ({ ...e.data, slug: e.id })),
   architecture: blueprints.map((e) => ({ ...e.data, slug: e.id })),
+  patterns: patterns.flatMap((e) => {
+    const p = bySlug(e.id);
+    return p ? [{ id: e.id, slug: e.id, title: p.name, dek: p.oneLine, order: 0, updated: e.data.updated, readingTime: e.data.readingTime }] : [];
+  }),
   governance: steps.flatMap((e) => {
     const s = stepBySlug(e.id);
     return s ? [{ id: `Step ${s.n}`, slug: e.id, title: s.title, dek: e.data.dek, order: s.n, updated: e.data.updated, status: e.data.status }] : [];

@@ -8,6 +8,8 @@
 export const settlePictures = async () => {
   const shown = [...document.images].filter((i) => i.offsetWidth);
   shown.forEach((i) => { i.decoding = 'sync'; i.loading = 'eager'; });
+  // Ask for the two typefaces by name: `ready` alone can come before a busy browser has begun to fetch them.
+  await Promise.all(['Marcellus', 'Albert Sans Variable'].map((f) => document.fonts.load(`20px "${f}"`)));
   await document.fonts.ready;
   await Promise.all(shown.map((i) => i.decode().catch(() => {})));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -26,6 +28,9 @@ export const readLines = () => {
     const css = getComputedStyle(el);
     if (css.visibility !== 'visible' || !el.checkVisibility({ opacityProperty: true })) continue;
     id += 1;
+    // Half-transparent words are as pale as they look.
+    let strength = Number(css.color.match(/[\d.]+/g)[3] ?? 1);
+    for (let p = el; p; p = p.parentElement) strength *= getComputedStyle(p).opacity;
     const range = document.createRange();
     range.selectNodeContents(node);
     let clip = null;
@@ -39,8 +44,9 @@ export const readLines = () => {
       if (clip?.how === 'scrolls' && (r.right > clip.r.right || r.left < clip.r.left || r.bottom > clip.r.bottom || r.top < clip.r.top)) continue;
       out.push({
         id, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, size: parseFloat(css.fontSize),
-        color: css.color.match(/[\d.]+/g).map(Number).slice(0, 4),
-        cut: clip?.how === 'cuts' && (r.right > clip.r.right + 2 || r.bottom > clip.r.bottom + 4 || r.left < clip.r.left - 2),
+        color: css.color.match(/[\d.]+/g).map(Number).slice(0, 3),
+        strength,
+        cut: clip?.how === 'cuts' && (r.right > clip.r.right + 2 || r.bottom > clip.r.bottom + 4 || r.left < clip.r.left - 2 || r.top < clip.r.top - 4),
         onPicture: !!el.closest('[data-on-picture]'),
         ofPlace: !!el.closest('[data-words]'),
         text: node.data.trim().replace(/\s+/g, ' ').slice(0, 40),
@@ -67,8 +73,9 @@ const measure = async ({ png, top, lines }) => {
     for (let i = 0; i < d.length; i += 4 * 3) all.push(lum(d[i], d[i + 1], d[i + 2]));
     all.sort((a, b) => a - b);
     const at = (q) => all[Math.min(all.length - 1, Math.floor(q * all.length))];
-    const text = lum(...l.color);
-    const worst = text < at(0.5) ? at(0.03) : at(0.97);
+    const seen = (behind) => l.strength * lum(...l.color) + (1 - l.strength) * behind;
+    const worst = lum(...l.color) < at(0.5) ? at(0.03) : at(0.97);
+    const text = seen(worst);
     return { ratio: (Math.max(worst, text) + 0.05) / (Math.min(worst, text) + 0.05), spread: at(0.97) - at(0.03) };
   });
 };
