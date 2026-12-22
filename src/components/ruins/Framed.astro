@@ -1,0 +1,18 @@
+---
+/**
+ * A 16 by 9 picture hung in a carved stone frame, with the brick and flowers of Nalanda.
+ * The slot holds the picture. scripts/art/sizes.py cuts the frame and prints where its opening is.
+ */
+---
+<span class="framed">
+  <slot />
+  <img class="framed__stone" src="/assets/ruins/frame.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" />
+</span>
+
+<style>
+  .framed { position: relative; display: block; aspect-ratio: 1100 / 733; }
+  /* The opening is 12.45% from the left, 19.78% from the top, 75.09% wide and 63.71% high. The picture goes a little under the gold. */
+  .framed > :global(picture) { position: absolute; left: 11.95%; top: 19.08%; width: 76.09%; height: 65.11%; }
+  .framed > :global(picture img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .framed__stone { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>

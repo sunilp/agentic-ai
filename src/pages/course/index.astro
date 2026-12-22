@@ -6,6 +6,7 @@
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
 import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import Framed from '~/components/ruins/Framed.astro';
 import SceneFigure from '~/components/ruins/SceneFigure.astro';
 import WalkOn from '~/components/ruins/WalkOn.astro';
 import { neighbours } from '~/data/places';
@@ -42,10 +43,12 @@ import { AMAZON_URL } from '~/lib/book';
   <Container maxWidth="1080px">
     <div class="course">
       <a class="course-poster" href={first.href}>
-        <picture>
-          <source srcset={webp(COVER)} type="image/webp" />
-          <img src={COVER} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-        </picture>
+        <Framed>
+          <picture>
+            <source srcset={webp(COVER)} type="image/webp" />
+            <img src={COVER} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+          </picture>
+        </Framed>
         <span>
           <span class="course-poster__title">Lesson 1: {first.title}</span>
           <span class="course-poster__dek">{first.summary}</span>
@@ -158,8 +161,7 @@ import { AMAZON_URL } from '~/lib/book';
 
 <style>
   .course-poster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 48px); align-items: center; padding-bottom: var(--space-6); border-bottom: 1px solid var(--ink); color: var(--ink); }
-  @media (min-width: 760px) { .course-poster { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
-  .course-poster img { display: block; width: 100%; height: auto; }
+  @media (min-width: 760px) { .course-poster { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
   .course-poster span { display: block; }
   .course-poster__title { font-family: var(--font-display); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; }
   .course-poster:hover .course-poster__title { text-decoration: underline 2px var(--accent); text-underline-offset: 5px; }

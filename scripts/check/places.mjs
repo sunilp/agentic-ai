@@ -1,5 +1,5 @@
 /** The seven section pages: the painting beside the words, the scene, then everything the page held before. */
-import { look } from './look.mjs';
+import { look, settlePictures } from './look.mjs';
 
 const PLACES = [
   { path: '/book/', h1: 'Agentic AI for Serious Engineers', line: 'Start in the library', scene: 'candle', back: '/', next: '/patterns/', buy: ['book-hero', 'book-cover', 'book-row', 'book-end'], keeps: ['.book-contents', '.book-why', '.book-author'] },
@@ -177,6 +177,26 @@ const track = async (page) => {
   return faults;
 };
 
+/** The course film hangs in a stone frame: its picture fills the opening on every side, and does not stick out behind the stone. */
+const framed = async (page) => {
+  await page.evaluate(settlePictures);
+  return page.evaluate(() => {
+    const picture = document.querySelector('.framed picture img')?.getBoundingClientRect(), stone = document.querySelector('.framed__stone');
+    if (!picture || !stone?.naturalWidth) return ['the film has no frame'];
+    const at = stone.getBoundingClientRect(), c = Object.assign(document.createElement('canvas'), { width: stone.naturalWidth, height: stone.naturalHeight }), pen = c.getContext('2d');
+    pen.drawImage(stone, 0, 0);
+    const clear = (x, y) => pen.getImageData(x, y, 1, 1).data[3] < 250;
+    // From the middle of the opening to the first solid stone, each way.
+    const [mx, my] = [c.width >> 1, c.height >> 1], reach = (dx, dy) => { let n = 0; while (clear(mx + dx * n, my + dy * n) && n < c.width) n++; return n; };
+    const k = at.width / c.width;
+    const gaps = {
+      left: picture.left - (at.left + (mx - reach(-1, 0)) * k), right: (at.left + (mx + reach(1, 0)) * k) - picture.right,
+      top: picture.top - (at.top + (my - reach(0, -1)) * k), bottom: (at.top + (my + reach(0, 1)) * k) - picture.bottom,
+    };
+    return Object.entries(gaps).flatMap(([side, gap]) => gap > 0.5 ? [`${gap.toFixed(1)}px of nothing ${side} of the film`] : gap < -at.width * 0.03 ? [`the film sticks out ${(-gap).toFixed(1)}px behind the stone, ${side}`] : []);
+  });
+};
+
 export const places = {
   jobs: ({ visit, sizes, allSizes, pages }) => {
     const wanted = PLACES.filter((p) => !pages || pages.includes(p.path));
@@ -185,6 +205,7 @@ export const places = {
       ...wanted.flatMap((p) => (sizes ?? allSizes).map((s) => () => visit(p.path, s, { reducedMotion: 'reduce' }, beside))),
       ...['1440x900', '390x844'].map((s) => () => visit('/patterns/', s, {}, wheel)),
       () => visit('/patterns/', '390x844', { init: MOVED }, wheelLeftAlone),
+      ...(wanted.some((p) => p.path === '/course/') ? sizes ?? allSizes : []).map((s) => () => visit('/course/', s, { reducedMotion: 'reduce' }, framed)),
       () => visit('/labs/', '320x640', { reducedMotion: 'reduce' }, small),
       () => visit('/governance/', '390x844', {}, track),
       () => visit('/', '1440x900', {}, goingIn),

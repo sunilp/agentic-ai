@@ -55,3 +55,20 @@ def coin(im):
     square = Image.new('RGBA', (n, n), (0, 0, 0, 0))
     square.paste(out, ((n - out.width) // 2, (n - out.height) // 2))
     return square
+
+
+def frame(im):
+    """The stone frame, painted on flat blue outside and inside. Only its own edges are softened."""
+    cut = from_blue(im, 60, 1.05, 8)
+    rows = np.where((np.asarray(cut)[..., 3] > 40).sum(1) > 2)[0]
+    return cut.crop((0, rows[0], cut.width, rows[-1] + 1))
+
+
+def opening(im):
+    """The clear rectangle in the middle of a cut frame: left, top, width and height, each as a share of the whole."""
+    clear = np.asarray(im)[..., 3] < 128
+    y, x = im.height // 2, im.width // 2
+    across, down = np.where(~clear[y])[0], np.where(~clear[:, x])[0]
+    left, right = across[across < x][-1] + 1, across[across > x][0]
+    top, bottom = down[down < y][-1] + 1, down[down > y][0]
+    return left / im.width, top / im.height, (right - left) / im.width, (bottom - top) / im.height
