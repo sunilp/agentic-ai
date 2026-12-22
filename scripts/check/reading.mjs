@@ -10,12 +10,12 @@ const CHAPTERS = { items: '.chapter-map__chips a', count: 19, here: '[aria-curre
 
 /** What every page must have. `next` is where the page leads on to, `book` is the link in the book block. */
 export const PAGES = [
-  { path: STEP, scene: 'door', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/16-bound-reliability-safety-privacy/', book: '/book/05-human-in-the-loop/' },
-  { path: '/governance/17-govern-models-vendors-prompts-retrieval/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/18-agents-identity-and-bounded-authority/', book: '/book/01-what-agentic-means/' },
-  { path: '/governance/22-walk-one-system-through-it-all/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/#the-path', book: '/book/01-what-agentic-means/' },
-  { path: NOTE, scene: 'lisbon', where: ['Field notes', '/field-notes/'], next: '/field-notes/008-build-an-ai-agent-with-jamjet/', book: '/book/05-human-in-the-loop/' },
-  { path: '/field-notes/010-how-hackers-break-ai-agents/', where: ['Field notes', '/field-notes/'], next: NOTE, book: '/book/11-security/' },
-  { path: '/field-notes/001-multi-agent-papers-nobody-cites/', where: ['Field notes', '/field-notes/'], next: '/field-notes/', book: '/book/04-multi-agent-without-theater/' },
+  { path: STEP, scene: 'door', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/16-bound-reliability-safety-privacy/', book: '/book/05-human-in-the-loop/', sources: true, back: '/governance/14-explain-disclose-allow-appeal/' },
+  { path: '/governance/17-govern-models-vendors-prompts-retrieval/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/18-agents-identity-and-bounded-authority/', book: '/book/01-what-agentic-means/', sources: true, back: '/governance/16-bound-reliability-safety-privacy/' },
+  { path: '/governance/22-walk-one-system-through-it-all/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/#the-path', book: '/book/01-what-agentic-means/', sources: true, back: '/governance/21-reuse-controls-and-evidence/' },
+  { path: NOTE, scene: 'lisbon', where: ['Field notes', '/field-notes/'], next: '/field-notes/008-build-an-ai-agent-with-jamjet/', book: '/book/05-human-in-the-loop/', sources: true, back: null },
+  { path: '/field-notes/010-how-hackers-break-ai-agents/', where: ['Field notes', '/field-notes/'], next: NOTE, book: '/book/11-security/', sources: true, back: null },
+  { path: '/field-notes/001-multi-agent-papers-nobody-cites/', where: ['Field notes', '/field-notes/'], next: '/field-notes/', book: '/book/04-multi-agent-without-theater/', sources: true, back: null },
 ];
 
 const at = (section, href) => ({ where: [section, href], book: '/book/01-what-agentic-means/' });
@@ -23,22 +23,23 @@ const LAB = at('Labs', '/labs/'), PATTERN = at('Patterns', '/patterns/'), CHAPTE
 
 /** The longest page of each other kind, and the ones that differ in some way. */
 export const ARTICLES = [
-  { path: '/book/01-what-agentic-means/', ...CHAPTER, next: '/book/02-tools-context-agent-loop/', book: '/book/', buy: ['chapter-end'] },
-  { path: '/book/05-human-in-the-loop/', ...CHAPTER, next: '/book/06-evaluating-and-hardening/', facts: 2, buy: ['chapter-preview'] },
-  { path: '/book/13-agent-protocols-in-production/', ...CHAPTER, next: '/book/', facts: 2, buy: ['chapter-preview'] },
-  { path: '/patterns/workflow-in-an-agent-costume/', ...PATTERN, scene: 'costume' },
-  { path: '/patterns/verdict-composition/', ...PATTERN },
-  { path: '/architecture/003-measuring-detectors/', ...at('Architecture', '/architecture/'), next: '/architecture/004-the-decision-layer/', anchors: true, spot: true },
-  { path: '/architecture/008-production-execution/', ...at('Architecture', '/architecture/'), next: '/architecture/', anchors: true },
+  { path: '/book/01-what-agentic-means/', ...CHAPTER, next: '/book/02-tools-context-agent-loop/', book: '/book/', buy: ['chapter-end'], back: '/book/00f-the-production-boundary/' },
+  { path: '/book/05-human-in-the-loop/', ...CHAPTER, next: '/book/06-evaluating-and-hardening/', facts: 2, buy: ['chapter-preview'], back: '/book/04-multi-agent-without-theater/', words: 100 },
+  { path: '/book/13-agent-protocols-in-production/', ...CHAPTER, next: '/book/', facts: 2, buy: ['chapter-preview'], back: '/book/12-memory-management/', words: 100 },
+  { path: '/patterns/workflow-in-an-agent-costume/', ...PATTERN, scene: 'costume', sources: true },
+  { path: '/patterns/verdict-composition/', ...PATTERN, sources: true },
+  { path: '/architecture/003-measuring-detectors/', ...at('Architecture', '/architecture/'), next: '/architecture/004-the-decision-layer/', anchors: true, spot: true, back: '/architecture/002-detector-architecture/' },
+  { path: '/architecture/008-production-execution/', ...at('Architecture', '/architecture/'), next: '/architecture/', anchors: true, sources: true, back: '/architecture/007-telemetry-audit-and-review/' },
   { path: '/labs/three-tests-for-your-own-agent/', ...LAB, next: '/labs/what-a-corpus-has-to-be/', anchors: true, slab: true, spot: true },
-  { path: '/labs/outcome-versus-trajectory/', ...LAB, anchors: true, slab: true, scene: 'gate' },
-  { path: '/signal/003-multi-agent-decision-variable/', ...at('Signal', '/signal/'), next: '/signal/002-when-long-context-replaces-rag/' },
+  { path: '/labs/outcome-versus-trajectory/', ...LAB, anchors: true, slab: true, scene: 'gate', words: 300 },
+  { path: '/signal/003-multi-agent-decision-variable/', ...at('Signal', '/signal/'), next: '/signal/002-when-long-context-replaces-rag/', sources: true },
   { path: '/recipes/001-strands-on-agentcore-runtime/', ...at('Recipes', '/recipes/'), next: '/recipes/', book: '/book/09-deployment/', spot: true },
   { path: '/evidence/failure-cases/', ...at('Evidence', '/evidence/') },
-  { path: '/projects/memory-agent/', ...at('Projects', '/projects/'), next: '/projects/research-agent/', facts: 1 },
+  { path: '/projects/memory-agent/', ...at('Projects', '/projects/'), next: '/projects/research-agent/', facts: 1, words: 150 },
+  { path: '/projects/framework-comparison/', ...at('Projects', '/projects/'), facts: 1, words: 150 },
   { path: '/course/lesson-1/', ...at('Course', '/course/'), next: /^\/course\/(lesson-2\/)?$/, book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'] },
-  { path: '/course/lesson-3/', ...at('Course', '/course/'), next: '/course/', book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'] },
-  { path: '/manifesto/', where: null, next: null, book: '/book/01-what-agentic-means/', facts: 2, scene: 'pebble' },
+  { path: '/course/lesson-3/', ...at('Course', '/course/'), next: '/course/', book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'], words: 200 },
+  { path: '/manifesto/', where: null, next: null, book: '/book/01-what-agentic-means/', facts: 2, scene: 'pebble', words: 300 },
 ];
 
 const VINE_FROM = 1380, RAIL_FROM = 1061;
@@ -51,7 +52,7 @@ const parts = (want) => async (page, info) => {
     const box = (e) => { const r = e?.getBoundingClientRect(); return r && r.width ? { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY, width: r.width, height: r.height } : undefined; };
     const shown = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth);
     const words = (s) => el(s)?.textContent.trim().replace(/\s+/g, ' ');
-    const text = shown('.reading__main p, .reading__main li, .reading__main h2, .reading__main h3').filter((e) => !e.closest('figure, .gov-figure, table, svg'));
+    const text = shown('.reading__main p, .reading__main li, .reading__main h2, .reading__main h3').filter((e) => !e.closest('figure, .gov-figure, table, svg, .section-anchors'));
     return {
       h1: document.querySelectorAll('main h1').length,
       where: [words('.reading-head__where a'), el('.reading-head__where a')?.getAttribute('href')],
@@ -60,6 +61,8 @@ const parts = (want) => async (page, info) => {
       head: box(el('.reading-head')), headWords: box(el('.reading-head__words')), painting: box(el('.reading-head .painting img')),
       name: el('.reading-head__painting') && getComputedStyle(el('.reading-head__painting')).viewTransitionName,
       main: box(el('.reading__main')), textWide: Math.max(0, ...text.map((e) => e.getBoundingClientRect().width)),
+      textFrom: Math.min(...text.map((e) => e.getBoundingClientRect().left)), textTo: Math.max(...text.map((e) => e.getBoundingClientRect().right)),
+      words: ((el('.reading__main article') ?? el('.reading__main'))?.innerText ?? '').split(/\s+/).length, back: el('.next-piece__back a')?.getAttribute('href'),
       wide: shown('.reading__main figure, .reading__main .gov-figure, .reading__main table, .reading__main pre, .reading__main :is(.gov-table-wrap, .scroll-table)').filter((e) => !e.parentElement.closest('.gov-table-wrap, .scroll-table')).map((e) => ({ ...box(e), what: e.className || e.tagName })),
       vine: box(el('.vine img')), rail: box(el('.reading__rail')), railItems: rail && shown(`.reading__rail :is(${rail.items})`).length, railHere: rail && box(el(`.reading__rail ${rail.here}`)),
       narrow: rail && box(el(rail.narrow)), readingBar: box(el('.progress-reader')),
@@ -93,7 +96,7 @@ const parts = (want) => async (page, info) => {
   } else faults.push('no reading page');
   if (w >= VINE_FROM) {
     bad(!got.vine, 'no vine');
-    const near = Math.max(got.main?.left + got.textWide, ...got.wide.map((f) => f.right));
+    const near = Math.max(got.textTo, ...got.wide.map((f) => f.right));
     if (got.vine) bad(got.vine.left < near + 16, `the vine is ${Math.round(got.vine.left - near)}px from the page's widest piece`);
     if (got.vine) bad(got.vine.right > w, 'the vine is cut by the window');
   } else bad(got.vine, 'the vine shows where it does not fit');
@@ -101,6 +104,7 @@ const parts = (want) => async (page, info) => {
     if (w >= RAIL_FROM) {
       bad(got.railItems !== want.rail.count, `${got.railItems} entries in the list on the left`);
       bad(got.narrow, 'the list shows twice');
+      bad(got.rail && got.rail.right > Math.min(got.textFrom, ...got.wide.map((f) => f.left)), 'the list on the left covers the text');
       bad(!got.rail || !got.railHere || got.railHere.top < got.rail.top || got.railHere.bottom > got.rail.bottom, 'the current entry is out of view in the list');
     } else bad(!got.narrow || got.rail, 'no list where there is no room beside the text');
   } else bad(got.rail, 'an empty column on the left');
@@ -112,7 +116,10 @@ const parts = (want) => async (page, info) => {
   bad(got.old.length, `still here: ${got.old.join(' ')}`);
   if (want.next instanceof RegExp) bad(!want.next.test(got.next), `walks on to ${got.next}`); // the next lesson may not be out yet
   else if (want.next !== undefined) bad((got.next ?? null) !== want.next, `walks on to ${got.next}`);
-  else bad(!got.next || got.next === want.where[1], `walks on to ${got.next}`);
+  else bad(!got.next || got.next === want.where[1] || got.next === want.path, `walks on to ${got.next}`);
+  bad(want.back !== undefined && (got.back ?? null) !== want.back, `leads back to ${got.back}`);
+  bad(got.words < (want.words ?? 400), `${got.words} words of text`);
+  bad(!!want.sources !== (got.order[0] !== undefined), want.sources ? 'the sources are gone' : 'sources, where none are expected');
   bad(got.scene !== want.scene, `opens with the scene "${got.scene}"`);
   bad(got.spot && got.scene, 'a scene and an engraving');
   bad(want.spot && !got.spot, 'the engraving is gone');
@@ -120,7 +127,7 @@ const parts = (want) => async (page, info) => {
   bad(!!want.anchors !== !!got.anchors || got.deadAnchors.length, `section links: ${got.anchors ? `dead ${got.deadAnchors}` : 'none'}`);
   bad(want.rail === CHAPTERS && !!got.readingBar !== (w < VINE_FROM), 'the thin reading bar and the vine should take turns');
   bad(got.book !== want.book, `the book block leads to ${got.book}`);
-  bad(got.order.slice(want.next === null ? 2 : 1).some((t, i, a) => t === undefined || (i && t <= a[i - 1])), `end of the page, from top to bottom: ${got.order.map((t) => t && Math.round(t)).join(' ')}`);
+  bad(got.order.slice(want.next === null ? 2 : want.sources ? 0 : 1).some((t, i, a) => t === undefined || (i && t <= a[i - 1])), `end of the page, from top to bottom: ${got.order.map((t) => t && Math.round(t)).join(' ')}`);
   return faults;
 };
 
@@ -162,10 +169,16 @@ const vineGrows = async (page) => {
   const seen = [await to(0), await to(0.3), await to(0.6), await to(1)];
   if (!(seen[0] < 0.2 && seen[1] > seen[0] && seen[2] > seen[1] && seen[3] > 0.99)) faults.push(`the vine grew ${seen.join(', ')}`);
   const before = (await vineAt(page)).listening;
-  for (const link of ['.next-piece .btn', '.next-piece .btn']) {
-    await page.locator(link).click();
-    await page.waitForFunction(() => scrollY < 50);
+  await page.evaluate(() => { window.__samePage = true; });
+  for (let n = 0; n < 2; n++) {
+    const going = await page.locator('.next-piece .btn').getAttribute('href');
+    await page.locator('.next-piece .btn').click();
+    await page.waitForFunction((to) => location.pathname === to && scrollY < 50, going);
     await page.waitForTimeout(900);
+    if (!await page.evaluate(() => window.__samePage)) faults.push(`${going} loads as a new document`);
+    const grew = [await to(0), await to(1)];
+    if (!(grew[0] < 0.2 && grew[1] > 0.99)) faults.push(`on ${going} the vine grew ${grew.join(', ')}`);
+    await to(0);
   }
   const after = await vineAt(page);
   if (after.listening !== before) faults.push(`${before} scroll listeners became ${after.listening}`);
@@ -175,41 +188,64 @@ const vineGrows = async (page) => {
 
 const vineCalm = async (page) => {
   const { mask, g } = await vineAt(page);
-  return mask === 'none' ? [] : [`with reduced motion the vine is not complete (${g}, ${mask.slice(0, 60)})`];
+  const faults = mask === 'none' ? [] : [`with reduced motion the vine is not complete (${g}, ${mask.slice(0, 60)})`];
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForTimeout(100);
+  const after = await vineAt(page);
+  if (!(after.g < 0.2)) faults.push(`when reduced motion is switched off the vine stays at ${after.g}`);
+  return faults;
 };
 
 /** The list on the left follows the section you are in. On a phone it folds out and folds back. */
 const list = async (page, { width }) => {
   const faults = [];
-  await page.evaluate(() => { const h = document.querySelector('#deep-dive'); scrollTo(0, h.getBoundingClientRect().top + scrollY - 120); });
+  await page.evaluate(() => { const h = document.querySelector('#deep-dive'); scrollTo(0, h.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.3)); });
   await page.waitForTimeout(150);
   const nav = width >= RAIL_FROM ? '.reading__rail' : '.gov-bar';
   const here = await page.evaluate((nav) => [...document.querySelectorAll(`${nav} [aria-current="location"]`)].map((a) => a.getAttribute('href')), nav);
   if (here.join() !== '#deep-dive') faults.push(`reading the deep dive, the list marks ${here.join() || 'nothing'}`);
   if (width < RAIL_FROM) {
     await page.locator('.gov-bar summary').click();
-    const open = await page.evaluate(() => ({ steps: [...document.querySelectorAll('.gov-bar ol > li')].filter((l) => l.offsetWidth).length, top: document.querySelector('.gov-bar').getBoundingClientRect().top, bar: getComputedStyle(document.documentElement).getPropertyValue('--stuck') }));
+    await page.waitForTimeout(100);
+    const open = await page.evaluate(() => ({ here: (() => { const l = document.querySelector('.gov-bar .is-current > a').getBoundingClientRect(), n = document.querySelector('.gov-bar .gov-nav').getBoundingClientRect(); return l.top >= n.top && l.bottom <= Math.min(n.bottom, innerHeight); })(), below: document.querySelector('.gov-bar').getBoundingClientRect().bottom - innerHeight, steps: [...document.querySelectorAll('.gov-bar ol > li')].filter((l) => l.offsetWidth).length, top: document.querySelector('.gov-bar').getBoundingClientRect().top, bar: getComputedStyle(document.documentElement).getPropertyValue('--stuck') }));
+    if (!open.here) faults.push('the foldout opens away from the step you are on');
+    if (open.below > 0) faults.push(`the foldout runs ${Math.round(open.below)}px out of the window`);
     if (open.steps !== 22) faults.push(`the foldout shows ${open.steps} steps`);
     if (Math.abs(open.top - parseFloat(open.bar)) > 1) faults.push(`the foldout sits ${open.top}px from the top`);
-    await page.locator('.gov-bar .gov-nav__sections a').first().click();
-    if (await page.evaluate(() => document.querySelector('.gov-bar').open)) faults.push('the foldout stays open after a choice');
-    await page.waitForTimeout(700);
+    await page.locator('.gov-bar summary').click();
   }
-  // A section link must not land under what stays on screen.
-  const under = await page.evaluate((nav) => {
-    const a = document.querySelector(`${nav} .gov-nav__sections a`); a.click();
-    return new Promise((r) => setTimeout(() => { const h = document.getElementById(a.hash.slice(1)).getBoundingClientRect(); const bars = [...document.querySelectorAll('.topnav, .gov-bar')].filter((b) => b.offsetWidth && getComputedStyle(b).position === 'sticky').map((b) => b.getBoundingClientRect()).filter((b) => b.top >= -1 && b.bottom > 0); r(Math.max(0, ...bars.map((b) => b.bottom)) - h.top); }, 700));
-  }, nav);
-  if (under > 0) faults.push(`a section link lands ${Math.round(under)}px under the bar`);
+  // Each section link lands in view, clear of what stays on screen.
+  const links = await page.locator(`${nav} .gov-nav__sections a`).count();
+  if (!links) faults.push('no section links');
+  for (let n = 0; n < links; n++) {
+    if (width < RAIL_FROM) await page.locator('.gov-bar summary').click();
+    await page.locator(`${nav} .gov-nav__sections a`).nth(n).click();
+    await page.waitForTimeout(250);
+    const at = await page.evaluate(() => {
+      const h = document.getElementById(location.hash.slice(1)).getBoundingClientRect();
+      const bars = [...document.querySelectorAll('.topnav, .gov-bar')].filter((b) => b.offsetWidth && getComputedStyle(b).position === 'sticky').map((b) => b.getBoundingClientRect()).filter((b) => b.top >= -1 && b.bottom > 0);
+      return { where: location.hash, open: document.querySelector('.gov-bar').open, under: Math.max(0, ...bars.map((b) => b.bottom)) - h.top, low: h.top - innerHeight * 0.8 };
+    });
+    if (at.open) faults.push('the foldout stays open after a choice');
+    if (at.under > 0) faults.push(`${at.where} lands ${Math.round(at.under)}px under the bar`);
+    if (at.low > 0) faults.push(`${at.where} does not come into view`);
+  }
   return faults;
 };
+
+/** In a low window the list of chapters opens at the one you are on. */
+const chapterInView = async (page) => page.evaluate(() => {
+  const r = document.querySelector('.reading__rail').getBoundingClientRect(), a = document.querySelector('.reading__rail [aria-current]').getBoundingClientRect();
+  return a.top >= r.top && a.bottom <= r.bottom ? [] : [`the current chapter is ${Math.round(a.bottom - r.bottom)}px below the list`];
+});
 
 /** On paper: the words, without the paintings, the lists and the vine. */
 const paper = async (page) => {
   await page.emulateMedia({ media: 'print' });
   return page.evaluate(() => {
-    const seen = ['.topnav', '.site-footer', '.reading-head__painting', '.reading__rail', '.gov-bar', '.vine', '.next-piece', '.book-end'].filter((s) => document.querySelector(s)?.offsetWidth);
-    return seen.length ? [`on paper: ${seen.join(' ')}`] : [];
+    const seen = ['.topnav', '.site-footer', '.reading-head__painting', '.reading__rail', '.gov-bar', '.vine', '.next-piece', '.book-end', '.chapter-map', '.section-anchors'].filter((s) => [...document.querySelectorAll(s)].some((e) => e.offsetWidth));
+    const words = document.querySelector('.reading__main article')?.innerText.split(/\s+/).length ?? 0;
+    return [...(seen.length ? [`on paper: ${seen.join(' ')}`] : []), ...(words < 60 || !document.querySelector('main h1').offsetWidth ? [`on paper: ${words} words`] : [])];
   });
 };
 
@@ -228,7 +264,7 @@ export const reading = {
     if (has(STEP)) {
       jobs.push(() => visit(STEP, '1440x900', { init: countScrolls }, vineGrows));
       jobs.push(() => visit(STEP, '1440x900', plain, vineCalm));
-      for (const size of ['1440x900', '1040x800', '390x844']) jobs.push(() => visit(STEP, size, plain, list));
+      for (const size of ['1440x900', '1040x800', '390x844', '320x256']) jobs.push(() => visit(STEP, size, plain, list), () => visit('/governance/21-reuse-controls-and-evidence/', size, plain, list));
       jobs.push(() => visit(STEP, '1024x768', plain, paper));
     }
     return jobs;
@@ -254,12 +290,35 @@ const scenes = async (page) => {
   return faults;
 };
 
+/** Walking on from each piece follows the list the reader came from, and never leads to a lesson that is not out. */
+const order = async (page) => page.evaluate(async () => {
+  const faults = [];
+  const read = async (path) => new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
+  const next = (doc) => doc.querySelector('.next-piece .btn')?.getAttribute('href');
+  for (const [index, links] of [['/field-notes/', '.entry-list a'], ['/labs/', '.entry-list a'], ['/signal/', '.entry-list a'], ['/recipes/', '.entry-list a'], ['/evidence/', '.ledger__name a'], ['/projects/', '.ledger__name a']]) {
+    const list = [...new Set([...(await read(index)).querySelectorAll(links)].map((a) => a.getAttribute('href')))];
+    if (!list.length) faults.push(`${index} lists nothing`);
+    for (const [i, path] of list.entries()) {
+      const to = next(await read(path));
+      if (to !== (list[i + 1] ?? index)) faults.push(`${path} walks on to ${to}, the list on ${index} goes on to ${list[i + 1] ?? 'its end'}`);
+    }
+  }
+  for (const n of [1, 2, 3]) {
+    for (const a of (await read(`/course/lesson-${n}/`)).querySelectorAll('.next-piece a[href^="/course/lesson"]')) {
+      if (/This lesson is out/.test((await read(a.getAttribute('href'))).body.textContent)) faults.push(`lesson ${n} links to ${a.getAttribute('href')}, which is not out`);
+    }
+  }
+  return faults;
+});
+
 export const articles = {
   jobs: ({ visit, pages, sizes }) => {
     const at = sizes ?? ['1920x1080', '1440x900', '1190x800', '820x1180', '390x844', '360x740'];
     const some = ARTICLES.filter((p) => !pages || pages.includes(p.path));
     const jobs = some.flatMap((p) => at.map((size) => () => visit(p.path, size, plain, parts(p))));
-    if (!pages) jobs.push(() => visit('/', '1024x768', plain, scenes));
+    for (const p of some.filter((p) => p.anchors || p.rail)) jobs.push(() => visit(p.path, '1024x768', plain, paper));
+    if (some.some((p) => p.rail)) jobs.push(() => visit('/book/13-agent-protocols-in-production/', '1190x400', plain, chapterInView));
+    if (!pages) jobs.push(() => visit('/', '1024x768', plain, scenes), () => visit('/', '1024x768', plain, order));
     return jobs;
   },
 };

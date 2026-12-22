@@ -11,6 +11,7 @@ import NextPiece from '~/components/ruins/NextPiece.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
 import { longDate } from '~/lib/article-head';
+import { newestFirst } from '~/lib/newest-first';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -21,7 +22,7 @@ const { entry } = Astro.props;
 const d = entry.data;
 
 const recipes = (await getCollection('recipes'))
-  .sort((a, b) => b.data.verifiedOn.getTime() - a.data.verifiedOn.getTime() || b.id.localeCompare(a.id))
+  .sort(newestFirst((e) => e.data.verifiedOn))
   .map((r) => ({ href: `/recipes/${r.id}/`, title: r.data.title }));
 const next = nextPiece(recipes, `/recipes/${entry.id}/`);
 const all = { href: '/recipes/', label: 'See all recipes' };

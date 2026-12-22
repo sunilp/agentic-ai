@@ -28,4 +28,7 @@ button { font: inherit; cursor: pointer; }
 
 ul, ol { margin: 0; padding: 0; }
 
+/* Words only a screen reader gets. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 ::selection { background: var(--accent); color: var(--white); }

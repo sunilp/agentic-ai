@@ -30,13 +30,13 @@ const se = s.session;
       <div>
         <dt>Lead</dt>
         {se.leadSmall ? (
-          <><Track for="enterprise"><dd>{se.lead}</dd></Track><Track for="small"><dd>{se.leadSmall}</dd></Track></>
+          <dd><Track for="enterprise">{se.lead}</Track><Track for="small">{se.leadSmall}</Track></dd>
         ) : <dd>{se.lead}</dd>}
       </div>
       <div>
         <dt>With</dt>
         {se.withSmall ? (
-          <><Track for="enterprise"><dd>{se.with}</dd></Track><Track for="small"><dd>{se.withSmall}</dd></Track></>
+          <dd><Track for="enterprise">{se.with}</Track><Track for="small">{se.withSmall}</Track></dd>
         ) : <dd>{se.with}</dd>}
       </div>
       <div><dt>Bring</dt><dd>{se.bring}</dd></div>

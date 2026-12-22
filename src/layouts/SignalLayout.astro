@@ -10,6 +10,7 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 import Banner from '~/components/universal/Banner.astro';
 import Sources from '~/components/universal/Sources.astro';
 import { longDate } from '~/lib/article-head';
+import { newestFirst } from '~/lib/newest-first';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -21,7 +22,7 @@ const d = entry.data;
 
 // Newest first, so the way on leads back through the older ones.
 const pieces = (await getCollection('signal'))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id))
+  .sort(newestFirst((e) => e.data.date))
   .map((s) => ({ href: `/signal/${s.id}/`, title: s.data.title }));
 const next = nextPiece(pieces, `/signal/${entry.id}/`);
 const all = { href: '/signal/', label: 'See all of Signal' };

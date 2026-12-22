@@ -15,6 +15,6 @@ const { heading, title, go, all, back } = Astro.props;
   <h2>{heading}</h2>
   {title && <p class="next-piece__title">{title}</p>}
   <slot />
-  <p class="acts"><a class="btn" href={go.href}>{go.label}</a>{all && <a class="link" href={all.href}>{all.label}</a>}</p>
+  <p class="acts"><a class="btn" href={go.href}>{go.label}{title && <span class="visually-hidden">: {title}</span>}</a>{all && <a class="link" href={all.href}>{all.label}</a>}</p>
   {back && <p class="next-piece__back"><a class="link" rel="prev" href={back.href}>{back.label}</a></p>}
 </nav>

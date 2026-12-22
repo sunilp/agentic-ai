@@ -49,8 +49,11 @@ const href = writtenHref(new Set(written));
     const rail = document.querySelector<HTMLElement>('.reading__rail');
     const now = rail?.querySelector<HTMLElement>('.is-current');
     if (rail && now) rail.scrollTop = now.offsetTop - 140;
-    // Fold the steps away again after a section is chosen.
+    // The folded list opens there too, and folds away again after a section is chosen.
     const bar = document.querySelector<HTMLDetailsElement>('details.gov-bar');
+    const steps = bar?.querySelector<HTMLElement>('.gov-nav');
+    const step = steps?.querySelector<HTMLElement>('.is-current');
+    bar?.addEventListener('toggle', () => { if (bar.open && steps && step) steps.scrollTop += step.getBoundingClientRect().top - steps.getBoundingClientRect().top - 40; });
     bar?.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => { bar.open = false; }));
   });
 </script>

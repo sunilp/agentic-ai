@@ -1,12 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
+import { newestFirst } from '~/lib/newest-first';
 import PageLayout from '~/layouts/PageLayout.astro';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import EntryList from '~/components/universal/EntryList.astro';
 
-const entries = (await getCollection('recipes')).sort((a, b) => b.data.verifiedOn.getTime() - a.data.verifiedOn.getTime());
+const entries = (await getCollection('recipes')).sort(newestFirst((e) => e.data.verifiedOn));
 const items = entries.map((e) => ({
   href: `/recipes/${e.id}/`, id: e.data.id.toUpperCase(), title: e.data.title, line: e.data.description,
   date: e.data.verifiedOn, dateLabel: 'Verified', minutes: e.data.estimatedMinutes, image: e.data.spot, imageKind: 'spot' as const,

@@ -56,7 +56,7 @@ export function renderMachineSvg(o: MachineSvgOptions): string {
       ? `<text class="machine__label" x="${rx}" y="${ry}" transform="rotate(-90 ${rx} ${ry})">${label}</text>`
       : `<text class="machine__label" x="${p.x + 10}" y="${p.y + (p.h > 30 ? 25 : 15)}">${label}</text>`;
     const shape = `<rect class="machine__part" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/>`;
-    const name = esc(`Step ${p.n}: ${step.title}`);
+    const name = esc(`${machineLabel(p.n).replace(/\s+/g, ' ')}: ${step.title}`);
     const attrs = `class="machine__node is-${state}" data-step="${p.n}"`;
     const href = o.href?.(p.n) ?? null;
     if (o.interactive) {

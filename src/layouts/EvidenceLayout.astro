@@ -9,6 +9,7 @@ import CitedBy from '~/components/ruins/CitedBy.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import Figures from '~/components/universal/Figures.astro';
 import { longDate } from '~/lib/article-head';
+import { newestFirst } from '~/lib/newest-first';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -19,7 +20,7 @@ const { entry } = Astro.props;
 const d = entry.data;
 
 const reports = (await getCollection('evidence'))
-  .sort((a, b) => b.data.measuredOn.getTime() - a.data.measuredOn.getTime() || a.id.localeCompare(b.id))
+  .sort(newestFirst((e) => e.data.measuredOn))
   .map((e) => ({ href: `/evidence/${e.id}/`, title: e.data.title }));
 const next = nextPiece(reports, `/evidence/${entry.id}/`);
 const all = { href: '/evidence/', label: 'See all the evidence' };

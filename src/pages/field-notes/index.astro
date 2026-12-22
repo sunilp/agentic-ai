@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { newestFirst } from '~/lib/newest-first';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
 import PlaceHead from '~/components/ruins/PlaceHead.astro';
@@ -8,7 +9,7 @@ import WalkOn from '~/components/ruins/WalkOn.astro';
 import { neighbours } from '~/data/places';
 import EntryList from '~/components/universal/EntryList.astro';
 
-const entries = (await getCollection('fieldNotes')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const entries = (await getCollection('fieldNotes')).sort(newestFirst((e) => e.data.date));
 const items = entries.map((e) => ({
   href: `/field-notes/${e.id}/`, id: e.data.id.toUpperCase(), title: e.data.title, line: e.data.dek,
   date: e.data.date, minutes: e.data.readingTime, image: e.data.spot, imageKind: 'spot' as const,

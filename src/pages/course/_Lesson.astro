@@ -99,7 +99,7 @@ function chapterUrl(at: string) {
             <p class="sittings__head">
               <b>{s.name}</b>
               {s.needs && <span>{s.needs}</span>}
-              <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`${s.name} starts at ${s.at} on YouTube`}>from {s.at}</a>
+              <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`from ${s.at}: ${s.name}, on YouTube`}>from {s.at}</a>
             </p>
             <p class="sittings__covers">{s.covers}</p>
           </li>
@@ -126,7 +126,7 @@ function chapterUrl(at: string) {
       title={next?.title}
       go={next && nextIsOut ? { href: next.href, label: 'Start the lesson' } : all}
       all={next && nextIsOut ? all : undefined}
-      back={previous && { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` }}
+      back={previous && !upcomingTime(previous) && { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` }}
     >
       {next && !nextIsOut && <p>Out {upcomingTime(next)}.</p>}
       {Astro.slots.has('next') && <p><slot name="next" /></p>}

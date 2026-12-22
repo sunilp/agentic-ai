@@ -1,13 +1,14 @@
 /** Grows the vine beside an article as you read. With reduced motion the stylesheet shows it complete, and this does nothing. */
 import { growth } from '~/lib/vine';
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let stop = () => {};
 
 const start = () => {
   stop();
   const vine = document.querySelector<HTMLElement>('.vine');
   const text = document.querySelector<HTMLElement>('.reading__main');
-  if (!vine || !text || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!vine || !text || calm.matches) return;
   const page = new AbortController();
   let frame = 0;
   const grow = () => {
@@ -23,4 +24,5 @@ const start = () => {
 };
 
 document.addEventListener('astro:page-load', start);
+calm.addEventListener('change', start);
 document.addEventListener('astro:before-swap', () => stop());

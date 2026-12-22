@@ -11,6 +11,7 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
 import Sources from '~/components/universal/Sources.astro';
 import { longDate } from '~/lib/article-head';
+import { newestFirst } from '~/lib/newest-first';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -22,7 +23,7 @@ const d = entry.data;
 
 // Newest first, so the way on leads back through the older ones.
 const notes = (await getCollection('fieldNotes'))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id))
+  .sort(newestFirst((e) => e.data.date))
   .map((n) => ({ href: `/field-notes/${n.id}/`, title: n.data.title }));
 const next = nextPiece(notes, `/field-notes/${entry.id}/`);
 const allNotes = { href: '/field-notes/', label: 'See all field notes' };

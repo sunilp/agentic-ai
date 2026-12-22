@@ -34,6 +34,12 @@ describe('bookEnd', () => {
     expect(end.link).toBe('See what the book covers');
   });
 
+  it('calls a Foundations chapter by its own name', () => {
+    const end = bookEnd('ch-00a', chapters);
+    expect(end.title).toBe('Go deeper in Foundations 00A of the book');
+    expect(end.link).toBe('Read Foundations 00A free');
+  });
+
   it('refuses a chapter that does not exist', () => {
     expect(() => bookEnd('ch-44', chapters)).toThrow('ch-44');
     expect(() => bookEnd('chapter five', chapters)).toThrow('chapter five');

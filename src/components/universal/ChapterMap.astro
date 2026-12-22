@@ -14,23 +14,23 @@ const { currentSlug, below = false } = Astro.props;
 
 const parts = [
   {
-    label: 'Foundations',
+    label: 'Foundations', at: 'foundations',
     chapters: ['00a-how-llms-work', '00b-api-to-tools', '00c-first-agent', '00d-frameworks', '00e-connecting-to-mcp', '00f-the-production-boundary'],
   },
   {
-    label: 'Part I, Build',
+    label: 'Part I, Build', at: 'part-1',
     chapters: ['01-what-agentic-means', '02-tools-context-agent-loop', '03-workflow-first-agent-second', '04-multi-agent-without-theater'],
   },
   {
-    label: 'Part II, Judge',
+    label: 'Part II, Judge', at: 'part-2',
     chapters: ['05-human-in-the-loop', '06-evaluating-and-hardening', '07-when-not-to-use-agents'],
   },
   {
-    label: 'Part III, Operate',
+    label: 'Part III, Operate', at: 'part-3',
     chapters: ['08-metacognition', '09-deployment', '10-governance', '11-security'],
   },
   {
-    label: 'Part IV, Advanced',
+    label: 'Part IV, Advanced', at: 'part-4',
     chapters: ['12-memory-management', '13-agent-protocols-in-production'],
   },
 ];
@@ -43,7 +43,7 @@ function chapterLabel(slug: string): string {
 <nav class:list={['chapter-map', below && 'chapter-map--below']} aria-label="Book chapter map">
   {parts.map((part) => (
     <div class="chapter-map__row">
-      <div class="chapter-map__label">{part.label}</div>
+      <div class="chapter-map__label"><a href={`/book/#${part.at}`}>{part.label}</a></div>
       <div class="chapter-map__chips">
         {part.chapters.map((slug) => (
           <a
@@ -62,9 +62,19 @@ function chapterLabel(slug: string): string {
   <p class="chapter-map__key"><span><i class="chapter-map__chip"></i> free to read</span><span><i class="chapter-map__chip chapter-map__chip--book"></i> in the book</span></p>
 </nav>
 
+<script>
+  // In a low window, open the list at the chapter you are on.
+  document.addEventListener('astro:page-load', () => {
+    const rail = document.querySelector<HTMLElement>('.reading__rail');
+    const now = rail?.querySelector<HTMLElement>('.chapter-map__chip--current');
+    if (rail && now) rail.scrollTop = now.getBoundingClientRect().bottom - rail.getBoundingClientRect().top - rail.clientHeight * 0.7;
+  });
+</script>
+
 <style>
   .chapter-map { display: grid; gap: 18px; }
   .chapter-map__label { margin-bottom: 7px; font-family: var(--font-display); font-size: 19px; line-height: 1.25; }
+  .chapter-map__label a:hover { text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
   .chapter-map__chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chapter-map__chip {
     display: grid; place-items: center; min-width: 40px; height: 36px; padding: 0 7px;

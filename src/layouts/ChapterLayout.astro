@@ -10,7 +10,7 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 import ProgressReader from '~/components/universal/ProgressReader.astro';
 import ChapterMap from '~/components/universal/ChapterMap.astro';
 import BuyCard from '~/components/universal/BuyCard.astro';
-import { BOOK_TITLE, chapterNumber, isFree } from '~/lib/book';
+import { BOOK_TITLE, chapterName, isFree } from '~/lib/book';
 import { longDate } from '~/lib/article-head';
 
 interface Props {
@@ -33,12 +33,6 @@ const PARTS: Record<string, string> = {
 };
 const partTitle = PARTS[d.part]; // in the page title, which search engines know
 
-/** '05-human-in-the-loop' is Chapter 5, '00a-how-llms-work' is Foundations 00A. */
-const nameOf = (id: string): string => {
-  const n = chapterNumber(id);
-  return /[a-z]$/.test(n) ? `Foundations ${n.toUpperCase()}` : `Chapter ${parseInt(n, 10)}`;
-};
-
 // A book-only chapter holds a preview, so it shows no date or reading time: both would describe the stub, not the chapter.
 const free = isFree(entry);
 const facts = ['Sunil Prakash', ...(free ? [longDate(d.date), `${d.readingTime} min`] : ['Preview'])];
@@ -52,7 +46,7 @@ const facts = ['Sunil Prakash', ...(free ? [longDate(d.date), `${d.readingTime} 
   <ReadingPage>
     <ReadingHead
       slot="head"
-      where={{ label: 'Book', href: '/book/', note: nameOf(entry.id) }}
+      where={{ label: 'Book', href: '/book/', note: chapterName(entry.id) }}
       title={d.title}
       dek={d.description}
       facts={facts}
@@ -88,11 +82,11 @@ const facts = ['Sunil Prakash', ...(free ? [longDate(d.date), `${d.readingTime} 
     <ChapterMap below currentSlug={entry.id} />
 
     <NextPiece
-      heading={next ? `Walk on to ${nameOf(next.id)}` : 'That was the last chapter'}
+      heading={next ? `Walk on to ${chapterName(next.id)}` : 'That was the last chapter'}
       title={next?.data.title}
       go={next ? { href: `/book/${next.id}/`, label: isFree(next) ? 'Read it' : 'See what it covers' } : { href: '/book/', label: 'Back to the book' }}
       all={next && { href: '/book/', label: 'See all chapters' }}
-      back={prev && { href: `/book/${prev.id}/`, label: `Back to ${nameOf(prev.id)}: ${prev.data.title}` }}
+      back={prev && { href: `/book/${prev.id}/`, label: `Back to ${chapterName(prev.id)}: ${prev.data.title}` }}
     />
     <BookEnd slot="end" />
   </ReadingPage>

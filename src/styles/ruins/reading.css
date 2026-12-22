@@ -166,7 +166,7 @@ body:has(.book-end) .site-footer__inner { border-top: 1px solid rgb(23 48 31 / 0
 
 @media print {
   .topnav, .skip-nav, .site-footer { display: none !important; }
-  .reading-head__painting, .reading__rail, .gov-bar, .gov-track-row, .vine, .next-piece, .book-end { display: none !important; }
+  .reading-head__painting, .reading__rail, .gov-bar, .gov-track-row, .vine, .chapter-map, .section-anchors, .next-piece, .book-end { display: none !important; }
   .reading-head { display: block; min-height: 0; background: none; }
   .reading-head__words, .reading-head--r .reading-head__words, .reading-head--c .reading-head__words { width: auto; max-width: none; margin: 0; padding: 0; text-align: left; }
   .reading-head h1, .reading-head--small h1 { font-size: 26pt; }

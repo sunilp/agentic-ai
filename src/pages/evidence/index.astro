@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { newestFirst } from '~/lib/newest-first';
 import PageLayout from '~/layouts/PageLayout.astro';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
@@ -8,7 +9,7 @@ import Figures from '~/components/universal/Figures.astro';
 import '~/styles/ruins/ledger.css';
 
 const entries = await getCollection('evidence');
-const sorted = entries.sort((a, b) => b.data.measuredOn.getTime() - a.data.measuredOn.getTime());
+const sorted = entries.sort(newestFirst((e) => e.data.measuredOn));
 
 // The comparison the book turns on, in the words of its own page.
 const headline = sorted.find((e) => e.id === 'workflow-vs-agent-comparison')!.data.heroStats;
