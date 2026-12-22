@@ -1,5 +1,6 @@
 ---
 /** The painting of one place. It is decoration: the words beside it say the same thing. */
+import { PREVIEWS } from '~/data/painting-previews';
 import { PLACES, type PlaceId } from '~/data/places';
 
 interface Props {
@@ -24,6 +25,6 @@ const src = (width: number) => `/assets/ruins/${painting}-${width}.webp`;
     decoding="async"
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}
-    style={`--centre: ${centre}`}
+    style={`--centre: ${centre}; --preview: url(${PREVIEWS[painting]})`}
   />
 </picture>

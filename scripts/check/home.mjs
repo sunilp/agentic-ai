@@ -437,6 +437,59 @@ const weight = (limit) => async (page, { asked }) => {
   return faults;
 };
 
+/** The menu marks the place you stand in, and nothing at the two ends. */
+const menuFollows = async (page) => {
+  await started(page);
+  const marked = () => page.$$eval('.topnav__items [aria-current]', (all) => all.map((a) => a.getAttribute('href')).join('+'));
+  const faults = [];
+  const at = async (where, want) => { const got = await marked(); if (got !== want) faults.push(`${where} the menu marks "${got}", not "${want}"`); };
+  await at('at the start', '');
+  for (const [i, name] of NAMES.entries()) {
+    await stand(page, i, 0.5);
+    await at(`in ${name}`, ['hall', 'avenue'].includes(name) ? '' : `/${name}/`);
+  }
+  await stand(page, 3, 0.5);
+  await page.click('[data-place="governance"] .btn');
+  await page.waitForURL('**/governance/');
+  await at('on the governance page', '/governance/');
+  return faults;
+};
+
+/** The next painting comes at the first movement, before any scrolling, and until it is here a soft one stands in. */
+const nextPainting = (first) => async (page, { asked }) => {
+  await started(page);
+  await settle(page, 1000);
+  const got = () => ['celsus', 'konark'].filter((name) => asked.some((u) => u.includes(`/${name}-`))).join();
+  const before = got();
+  await first(page);
+  await settle(page, 700);
+  const faults = [];
+  if (before) faults.push(`${before} is fetched before anyone moves`);
+  if (got() !== 'celsus') faults.push(`the first movement fetches "${got()}", not the library`);
+  const soft = await page.$$eval('.walk .painting img', (all) => all.filter((i) => getComputedStyle(i).backgroundImage.startsWith('url("data:image/webp')).length);
+  if (soft !== NAMES.length) faults.push(`${soft} of ${NAMES.length} paintings have a soft one behind them`);
+  return faults;
+};
+
+/** "What's new" at the top leads to the newest pieces, and Back returns to the start. */
+const whatsNew = async (page) => {
+  await started(page);
+  const top = () => page.$eval('#latest', (e) => Math.round(e.getBoundingClientRect().top));
+  const faults = [];
+  await page.click('.words--hero a[href="#latest"]');
+  await settle(page, 700);
+  if (await top() < -5 || await top() > 200) faults.push(`What's new stands ${await top()}px from the top`);
+  await page.goBack();
+  await settle(page, 700);
+  if (await placeNow(page) !== 'hall') faults.push(`Back lands in "${await placeNow(page)}"`);
+  await page.goto(new URL('/#latest', page.url()).href);
+  await page.reload();
+  await started(page);
+  await settle(page, 900);
+  if (await top() < -5 || await top() > 200) faults.push(`opened at #latest, it stands ${await top()}px from the top`);
+  return faults;
+};
+
 const hash = (name) => async (page) => {
   await started(page);
   await settle(page, 700);
@@ -572,6 +625,7 @@ export const walk = {
         () => visit('/', s, { init: BIG_LETTERS, noScript: true }, bigLetters),
         () => visit('/', s, {}, lettersGrow),
         () => visit('/', s, {}, calmLater),
+        () => visit('/', s, {}, whatsNew),
         () => visit('/#governance', s, {}, hash('governance')),
         () => visit('/#avenue', s, {}, hash('avenue')),
         () => visit('/#governance', s, { noScript: true }, hashStacked('governance')),
@@ -587,6 +641,9 @@ export const walk = {
       () => visit('/', '390x844', { deviceScaleFactor: 3, isMobile: true, hasTouch: true }, weight(500)),
       () => visit('/', '390x844', { isMobile: true, hasTouch: true }, turned),
       () => visit('/', '1280x800', {}, low),
+      () => visit('/', '1440x900', {}, menuFollows),
+      () => visit('/', '1440x900', {}, nextPainting((page) => page.mouse.move(400, 400))),
+      () => visit('/', '390x844', { isMobile: true, hasTouch: true }, nextPainting((page) => page.touchscreen.tap(20, 830))),
       () => visit('/', '1440x900', {}, scrolling),
       () => visit('/', '1440x900', { quiet: true }, breaksLater),
       () => visit('/', '844x390', { isMobile: true, hasTouch: true }, sideways),
