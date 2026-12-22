@@ -190,7 +190,7 @@ const vineCalm = async (page) => {
   const { mask, g } = await vineAt(page);
   const faults = mask === 'none' ? [] : [`with reduced motion the vine is not complete (${g}, ${mask.slice(0, 60)})`];
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.waitForTimeout(100);
+  await page.waitForFunction(() => document.querySelector('.vine').style.getPropertyValue('--g'), null, { timeout: 3000 }).catch(() => {}); // a busy computer takes a moment
   const after = await vineAt(page);
   if (!(after.g < 0.2)) faults.push(`when reduced motion is switched off the vine stays at ${after.g}`);
   return faults;
