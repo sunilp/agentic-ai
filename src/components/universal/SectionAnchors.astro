@@ -29,24 +29,13 @@ const { items, label = 'In this Lab' } = Astro.props;
 </nav>
 
 <script>
-  /** Marks the section you are reading: the last one whose heading has passed the upper third of the screen. */
-  const follow = () => {
-    const bar = document.querySelector('.section-anchors');
-    if (!bar) return;
-    const links = [...bar.querySelectorAll<HTMLAnchorElement>('[data-anchor]')];
-    const passed = (l: HTMLAnchorElement) => (document.getElementById(l.dataset.anchor!)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.33;
-    const link = links.findLast(passed);
-    if (link?.hasAttribute('aria-current')) return;
-    links.forEach((l) => l.removeAttribute('aria-current'));
-    link?.setAttribute('aria-current', 'location');
-    // Keep that link in view when the row slides, unless a keyboard is in the row. Move the row only, never the page.
-    const row = bar.querySelector('ul')!;
-    if (link && !row.contains(document.activeElement)) row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 24;
-  };
+  import { follow } from '~/scripts/follow';
 
-  let frame = 0;
-  addEventListener('scroll', () => { frame ||= requestAnimationFrame(() => { frame = 0; follow(); }); }, { passive: true });
-  document.addEventListener('astro:page-load', follow);
+  // Keep the current link in view when the row slides, unless a keyboard is in the row. Move the row only, never the page.
+  follow('.section-anchors', (bar, link) => {
+    const row = bar.querySelector('ul')!;
+    if (!row.contains(document.activeElement)) row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 24;
+  });
 </script>
 
 <style>

@@ -13,6 +13,12 @@ export const isFree = (c: { data: { status?: string } }): boolean => c.data.stat
 /** '02-tools-context-agent-loop' -> '02'; '00a-how-llms-work' -> '00a'. */
 export const chapterNumber = (id: string): string => id.match(/^(\d+[a-z]?)/)?.[1] ?? id;
 
+/** '05-human-in-the-loop' is Chapter 5, '00a-how-llms-work' is Foundations 00A. */
+export const chapterName = (id: string): string => {
+  const n = chapterNumber(id);
+  return /[a-z]$/.test(n) ? `Foundations ${n.toUpperCase()}` : `Chapter ${parseInt(n, 10)}`;
+};
+
 export interface PreviewPoint { title: string; text: string }
 export interface ChapterPreview { points: PreviewPoint[]; code?: { href: string; label: string } }
 

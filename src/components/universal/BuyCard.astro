@@ -29,7 +29,9 @@ const { title, text, location, secondary, compact = false } = Astro.props;
 <style>
   .buy-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: var(--space-7) 0; padding: var(--space-6) 0; border: solid var(--ink); border-width: 1px 0; }
   @media (min-width: 760px) { .buy-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-7); } }
-  .buy-card--compact { margin: var(--space-5) 0; padding: var(--space-4) 0; }
+  /* In an article there is only the text column, so the buttons go under the words. */
+  :global(.reading) .buy-card { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .buy-card--compact { margin: 0 0 var(--space-6); padding: var(--space-4) 0; }
   .buy-card p { margin: 0; }
   .buy-card__title { font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; }
   .buy-card--compact .buy-card__title { font-size: 21px; }

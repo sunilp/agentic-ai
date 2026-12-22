@@ -79,7 +79,7 @@ export async function GET(context: APIContext) {
 
   const body = `# Agent Engineering Lab
 
-> A working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, Lab Notes, Architecture blueprints, and an interactive Bench, grounded in evidence. Written by Sunil Prakash.
+> A working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, Lab Notes, and Architecture blueprints, grounded in evidence. Written by Sunil Prakash.
 
 - Site: ${base}/
 - Full text for ingestion: ${base}/llms-full.txt
@@ -88,7 +88,7 @@ export async function GET(context: APIContext) {
 
 ## What this is
 
-The Lab is a layered editorial system. The book is the canonical reference. Four ongoing streams sit alongside it: Field Notes are observations from inside the work, Signals are commentary on the discourse around agent engineering, Recipes are buildable-in-an-afternoon walkthroughs with verified code, and Lab Notes are empirical experiments with measured results. Evidence, Patterns, and Projects are reference material. The Bench is an interactive, in-browser playground.
+The Lab is a layered editorial system. The book is the canonical reference. Four ongoing streams sit alongside it: Field Notes are observations from inside the work, Signals are commentary on the discourse around agent engineering, Recipes are buildable-in-an-afternoon walkthroughs with verified code, and Lab Notes are empirical experiments with measured results. Evidence, Patterns, and Projects are reference material.
 
 ## AI governance, from scratch
 
@@ -132,10 +132,6 @@ ${lab}
 
 Index: ${base}/labs/
 
-## The Bench (interactive)
-
-- [Loop Lab](${base}/bench/): toggle the external fences on an agent loop and watch the same agent either delete a production database or get stopped, in the browser, no setup.
-
 ## The book
 
 ${ch}
@@ -146,7 +142,6 @@ ${ch}
 - About: ${base}/about/
 - Start here: ${base}/start/
 - Manifesto: ${base}/manifesto/
-- The Bench: ${base}/bench/
 - Patterns: ${base}/patterns/
 
 ## Voice and audience

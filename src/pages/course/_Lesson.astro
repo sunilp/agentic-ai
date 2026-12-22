@@ -1,15 +1,14 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import Reader from '~/components/layout/Reader.astro';
-import Breadcrumb from '~/components/universal/Breadcrumb.astro';
-import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import YouTube from '~/components/universal/YouTube.astro';
-import { AMAZON_URL } from '~/lib/book';
 import { READING } from './_book';
 import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
-import LessonLink from './_LessonLink.astro';
-import { upcomingTime, type Lesson } from './_lessons';
+import { AMAZON_URL, chapterNumber } from '~/lib/book';
+import { first, second, third, upcomingTime, type Lesson } from './_lessons';
 
 interface Props {
   lesson: Lesson;
@@ -17,14 +16,21 @@ interface Props {
   dek: string;
   sittings: { name: string; needs?: string; at: string; covers: string }[];
   chapters: Chapter[];
-  previous?: Lesson;
 }
 
-const { lesson, description, dek, sittings, chapters, previous } = Astro.props;
+const { lesson, description, dek, sittings, chapters } = Astro.props;
 const time = upcomingTime(lesson);
 const label = `Lesson ${lesson.n}`;
 const sittingTitle = sittings.length === 3 ? 'Three sittings' : 'Four sittings';
 const reading = READING[lesson.n] ?? [];
+// The first chapter in the reading list with a number, so not one of the Foundations.
+const chapter = reading.map((x) => chapterNumber(x.slug)).find((n) => /^\d+$/.test(n));
+
+const lessons: Lesson[] = [first, second, third];
+const at = lessons.findIndex((l) => l.n === lesson.n);
+const [previous, next] = [lessons[at - 1], lessons[at + 1]];
+const nextIsOut = next && !upcomingTime(next);
+const all = { href: '/course/', label: 'See all lessons' };
 const sheet = `${COURSE_REPO}/blob/main/lesson-${String(lesson.n).padStart(2, '0')}/practice-sheet.pdf`;
 
 // The shared watchUrl expects minutes and seconds, including for videos over an hour.
@@ -41,53 +47,47 @@ function chapterUrl(at: string) {
   description={description}
   ogImage={lesson.poster}
 >
-  <Container maxWidth="920px">
-    <Breadcrumb items={[{ label: 'Course', href: '/course/' }, { label }]} />
-    <ArticleHeader
-      rubric={`${COURSE_TITLE} · ${label}`}
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Course', href: '/course/', note: `lesson ${lesson.n}` }}
       title={lesson.title}
       dek={dek}
-      byline={[`${lesson.minutes} min`, sittingTitle, 'Free']}
+      facts={['Sunil Prakash', `${lesson.minutes} min`, sittingTitle, 'Free']}
     />
 
     {time ? (
       <>
-        <img src={lesson.poster} alt={lesson.title} style="width: 100%; height: auto;" />
+        <img class="lesson-poster" src={lesson.poster} alt={lesson.title} width="1280" height="720" />
         <p>This lesson is out {time}.</p>
       </>
     ) : (
       <YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager />
     )}
     <p class="lesson-links">
-      <a href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
-      <a href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
-      <a href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>
+      <a class="link" href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
+      <a class="link" href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
+      <a class="link" href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>
     </p>
     {reading.length > 0 && (
       <section class="lesson-book" aria-labelledby="book-h">
-        <h2 id="book-h" class="lesson-book__h">Read it in the book</h2>
-        <p class="lesson-book__dek">This lesson follows the book <a href="/book/">Agentic AI for Serious Engineers</a>. These chapters go with it.</p>
-        <ul class="lesson-book__list">
+        <h2 id="book-h">Read it in the book</h2>
+        <p class="lesson-book__dek">This lesson follows the book <a class="link" href="/book/">Agentic AI for Serious Engineers</a>. These chapters go with it.</p>
+        <ul>
           {reading.map((r) => (
             <li>
-              <a class="lesson-book__chapter" href={`/book/${r.slug}/`}>
-                <span class="lesson-book__label">{r.label}</span>
-                <span class="lesson-book__title">{r.title}</span>
-              </a>
-              <span class={`lesson-book__tag${r.free ? ' is-free' : ''}`}>{r.free ? 'Free on this site' : 'In the book'}</span>
-              <span class="lesson-book__why">{r.why}</span>
+              <a class="lesson-book__chapter" href={`/book/${r.slug}/`}>{r.label}: {r.title}</a>
+              <p>{r.why} {r.free ? 'Free on this site.' : 'In the book.'}</p>
             </li>
           ))}
         </ul>
         <p class="lesson-links">
-          <a href="/book/">All chapters</a>
-          <a href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="course-lesson">Get the book</a>
+          <a class="link" href="/book/">All chapters</a>
+          <a class="link" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="course-lesson">Get the book</a>
         </p>
       </section>
     )}
-  </Container>
 
-  <Reader>
     <article class="prose lesson-body">
       <slot />
 
@@ -99,7 +99,7 @@ function chapterUrl(at: string) {
             <p class="sittings__head">
               <b>{s.name}</b>
               {s.needs && <span>{s.needs}</span>}
-              <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`${s.name} starts at ${s.at} on YouTube`}>from {s.at}</a>
+              <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`from ${s.at}: ${s.name}, on YouTube`}>from {s.at}</a>
             </p>
             <p class="sittings__covers">{s.covers}</p>
           </li>
@@ -119,67 +119,49 @@ function chapterUrl(at: string) {
       </ol>
 
       <slot name="afterChapters" />
-
-      {previous && (
-        <>
-          <h2 id="previous">Previous</h2>
-          <p><LessonLink lesson={previous} text={`Lesson ${previous.n}: ${previous.title}`} /></p>
-        </>
-      )}
-      <h2 id="next">Next</h2>
-      <p><slot name="next" /></p>
-      <p><a href="/course/">All lessons in the course</a></p>
     </article>
-  </Reader>
+
+    <NextPiece
+      heading={next ? `Walk on to lesson ${next.n}` : 'That is the course so far'}
+      title={next?.title}
+      go={next && nextIsOut ? { href: next.href, label: 'Start the lesson' } : all}
+      all={next && nextIsOut ? all : undefined}
+      back={previous && !upcomingTime(previous) && { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` }}
+    >
+      {next && !nextIsOut && <p>Out {upcomingTime(next)}.</p>}
+      {Astro.slots.has('next') && <p><slot name="next" /></p>}
+    </NextPiece>
+    <BookEnd slot="end" chapter={chapter && `ch-${chapter}`} />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .lesson-book { margin: var(--space-6) 0 0; padding: var(--space-5) 0 var(--space-2); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .lesson-book__h { font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 var(--space-2); }
-  .lesson-book__dek { font-family: var(--font-body); font-size: 18px; line-height: 1.5; margin: 0 0 var(--space-4); max-width: 64ch; }
-  .lesson-book__dek a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
-  .lesson-book__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
-  .lesson-book__list li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
-  .lesson-book__chapter { color: var(--ink); text-decoration: none; }
-  .lesson-book__chapter:hover .lesson-book__title { color: var(--accent); }
-  .lesson-book__label { display: block; font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); }
-  .lesson-book__title { font-family: var(--font-display); font-size: 21px; line-height: 1.25; }
-  .lesson-book__tag { align-self: start; font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); white-space: nowrap; }
-  .lesson-book__tag.is-free { color: var(--accent); }
-  .lesson-book__why { grid-column: 1 / -1; font-family: var(--font-body); font-size: 16.5px; line-height: 1.45; color: var(--soft); }
-  @media (max-width: 600px) { .lesson-book__list li { grid-template-columns: 1fr; } }
-  .lesson-links {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6);
-    margin: calc(var(--space-3) * -1) 0 var(--space-5); font-family: var(--font-body); font-size: 18px;
-  }
-  .lesson-links a {
-    color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent);
-    text-decoration-thickness: 1.5px; text-underline-offset: 3px;
-  }
-  .lesson-links a:hover { color: var(--accent); }
+  .lesson-poster { display: block; width: 100%; height: auto; }
+  .lesson-poster + p { margin: 14px 0 20px; font-size: 18px; line-height: 1.5; }
+  .lesson-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 var(--space-6); font-size: 18px; line-height: 1.5; }
 
-  .lesson-body { margin-bottom: var(--space-8); }
-  .lesson-body :global(h2:first-child) { margin-top: var(--space-5); }
+  .lesson-book { margin: 0 0 var(--space-7); padding: clamp(20px, 2.2vw, 30px) clamp(20px, 2.4vw, 32px); background: var(--sky); }
+  .lesson-book h2 { margin: 0; font-size: var(--display-3); }
+  .lesson-book__dek { margin: 10px 0 0; font-size: 18px; line-height: 1.5; }
+  .lesson-book ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  .lesson-book li { padding: 13px 0; border-top: 1px solid rgb(23 48 31 / 0.18); font-size: 17px; line-height: 1.45; }
+  .lesson-book li p { margin: 0; }
+  .lesson-book__chapter { font-size: 18px; font-weight: 600; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+  .lesson-book__chapter:hover { color: var(--accent); }
+  .lesson-book .lesson-links { margin: 16px 0 0; }
 
-  .sittings { list-style: none; margin: 0 0 var(--space-4); padding: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  .sittings li { margin: 0; padding: var(--space-3) 0; }
-  .sittings li + li { border-top: 1px solid var(--line); }
-  .sittings__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-4); margin: 0; }
-  .sittings__head b { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
-  .sittings__head span { font-style: italic; color: var(--soft); }
-  .sittings__head a { margin-left: auto; font-family: var(--font-body); font-size: var(--meta-3); white-space: nowrap; }
-  .sittings__covers { margin: 2px 0 0; color: var(--soft); }
+  .sittings, .chapters { list-style: none; margin: 0 0 var(--space-5); padding: 0; }
+  .sittings li, .chapters li { margin: 0; border-top: 1px solid var(--line); }
+  .sittings li:last-child, .chapters li:last-child { border-bottom: 1px solid var(--line); }
+  .sittings li { padding: 16px 0; }
+  .sittings__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0; }
+  .sittings__head b { font-family: var(--font-display); font-weight: 400; font-size: 22px; }
+  .sittings__head a { margin-left: auto; font-size: 17px; white-space: nowrap; }
+  .sittings__covers { margin: 4px 0 0; font-size: 18px; line-height: 1.5; }
+  .chapters a { display: grid; grid-template-columns: var(--time-width, 58px) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; font-size: 18px; line-height: 1.45; text-decoration: none; }
+  .chapters__at { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .chapters a:hover .chapters__title { text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+  .chapters--long { --time-width: 74px; }
 
-  .chapters { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
-  .chapters li { margin: 0; }
-  .chapters li + li { border-top: 1px solid var(--line); }
-  .chapters a { display: grid; grid-template-columns: var(--time-width, 58px) minmax(0, 1fr); gap: var(--space-3); align-items: baseline; padding: 7px 0; text-decoration: none; }
-  .chapters__at { font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); }
-  .chapters a:hover .chapters__title { color: var(--accent); }
-
-  .chapters--long { --time-width: 66px; }
-
-  @media (max-width: 560px) {
-    .sittings__head a { margin-left: 0; }
-  }
+  @media (max-width: 560px) { .sittings__head a { margin-left: 0; } }
 </style>

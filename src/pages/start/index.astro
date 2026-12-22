@@ -1,9 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import { STEPS } from '~/data/governance-path';
+import '~/styles/ruins/ledger.css';
 
 const [chapters, recipes, labs, arch, gov] = await Promise.all([
   getCollection('chapters'), getCollection('recipes'), getCollection('labs'), getCollection('architecture'), getCollection('governance'),
@@ -71,16 +73,15 @@ const paths: { name: string; who: string; items: Item[] }[] = [
   title="Start — Agent Engineering Lab"
   description="Pick a path based on where you are: new to agents, building, running in production, or setting up governance."
 >
-  <Container maxWidth="1080px">
-    <IndexHeader title="Start" dek="Pick the path that matches where you are. Each one is a short reading list, in order." />
-
-    <div class="paths">
+  <ReadingPage wide>
+    <ReadingHead slot="head" title="Start" dek="Pick the path that matches where you are. Each one is a short reading list, in order." />
+    <div class="ledger">
       {paths.map((p) => (
-        <section class="path">
-          <header class="path__header">
-            <h2 class="path__name">{p.name}</h2>
+        <section class="ledger__entry">
+          <div>
+            <h2 class="ledger__name">{p.name}</h2>
             <p class="path__who">{p.who}</p>
-          </header>
+          </div>
           <ol class="path__list">
             {p.items.map((i) => (
               <li>
@@ -95,28 +96,22 @@ const paths: { name: string; who: string; items: Item[] }[] = [
         </section>
       ))}
     </div>
-  </Container>
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .paths { margin-bottom: var(--space-8); }
-  .path { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
-  .path:first-child { padding-top: var(--space-3); }
-  @media (min-width: 900px) { .path { grid-template-columns: 290px minmax(0, 1fr); gap: var(--space-8); } }
-  .path__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; margin: 0; }
-  .path__who { font-family: var(--font-body); font-size: 18px; line-height: 1.45; color: var(--soft); margin: var(--space-2) 0 0; }
-
-  .path__list { list-style: none; margin: 0; padding: 0; }
+  .path__who { margin: 10px 0 0; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+  .path__list { margin: 0; padding: 0; list-style: none; }
   .path__list li + li { border-top: 1px solid var(--line); }
-  .path__item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: 13px 0; color: var(--ink); }
-  .path__list li:first-child .path__item { padding-top: 4px; }
-  .path__id { font-family: var(--font-body); font-size: var(--meta-2); color: var(--accent); }
-  .path__title { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.3; transition: color var(--dur-micro) var(--ease-out); }
+  .path__item { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 13px 0; }
+  .path__list li:first-child .path__item { padding-top: 2px; }
+  .path__id { font-size: 17px; color: var(--accent); white-space: nowrap; }
+  .path__title { font-size: 20px; line-height: 1.35; text-wrap: pretty; }
   .path__item:hover .path__title { color: var(--accent); }
-  .path__note { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); white-space: nowrap; }
-
+  .path__note { font-size: 16px; color: var(--soft); white-space: nowrap; }
   @media (max-width: 560px) {
-    .path__item { grid-template-columns: minmax(0, 1fr) auto; }
+    .path__item { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; }
     .path__id { grid-column: 1 / -1; }
     .path__id:empty { display: none; }
   }

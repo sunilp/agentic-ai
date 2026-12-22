@@ -19,9 +19,9 @@
 /* In-page links land below whatever stays on screen. */
 html { scroll-padding-top: calc(var(--stuck) + 22px); }
 html:has(.section-anchors) { scroll-padding-top: calc(var(--stuck) + var(--anchors) + 22px); }
-@media (max-width: 1000px) {
+@media (max-width: 1060px) {
   /* Governance step pages keep a sticky step bar on narrow screens. */
-  html:has(.gov-bar) { scroll-padding-top: 60px; }
+  html:has(.gov-bar) { scroll-padding-top: calc(var(--stuck) + 78px); }
 }
 
 /* Baseline element styles */

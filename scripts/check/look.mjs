@@ -19,7 +19,7 @@ export const settlePictures = async () => {
 export const readLines = () => {
   const out = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const skip = 'script,style,noscript,svg,canvas,iframe,.skip-nav,[data-check="skip"]';
+  const skip = 'script,style,noscript,svg,canvas,iframe,.skip-nav,.visually-hidden,[data-check="skip"]';
   let id = 0;
   while (walker.nextNode()) {
     const node = walker.currentNode;
@@ -112,6 +112,7 @@ const examine = async (page) => {
   if (wide > 0) faults.push(`scrolls sideways by ${wide}px`);
 
   const lines = await page.evaluate(readLines);
+  [...new Set(lines.filter((l) => l.size < 13.99).map((l) => `${l.size.toFixed(1)}px text: "${l.text}"`))].slice(0, 5).forEach((f) => faults.push(f));
   lines.filter((l) => l.cut).slice(0, 5).forEach((l) => faults.push(`cut off: "${l.text}"`));
   const sorted = [...lines].sort((a, b) => a.y - b.y);
   const hit = new Set();
@@ -146,6 +147,7 @@ export const look = {
       'scrolls sideways': 'main h1{width:3000px}',
       'overlaps': 'main h1+*{margin-top:-60px!important}',
       'cut off': 'main p{height:14px;overflow:hidden}',
+      'px text': 'main p{font-size:12px!important}',
       'contrast': 'main p{color:#b9c6d8!important}',
       'over a busy part': 'main h1{background:url(/assets/ruins/konark-1536.webp) 0 65%/900px}',
     };

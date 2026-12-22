@@ -1,6 +1,6 @@
 /** The header, the phone menu and the bar that stays on screen. */
 const SECTIONS = ['Book', 'Patterns', 'Governance', 'Architecture', 'Field notes', 'Labs', 'Course'];
-const ALSO = ['Start', 'Signal', 'Videos', 'Topics', 'Glossary', 'Evidence', 'Recipes', 'Bench', 'About'];
+const ALSO = ['Start', 'Signal', 'Videos', 'Topics', 'Glossary', 'Evidence', 'Recipes', 'About'];
 const missing = (want, got) => want.filter((w) => !got.includes(w));
 
 /** `how` is "page" on the section's own page and "true" on the pages inside it. Both menus say the same. */
@@ -38,7 +38,7 @@ const phoneMenu = async (page) => {
 /** A link inside the page must leave its heading clear of everything that stays on screen. */
 const anchor = async (page) => {
   const id = await page.evaluate(() => {
-    const links = [...document.querySelectorAll('.section-anchors a, .gov-rail .gov-nav__sections a, .chapter-sidebar a')]
+    const links = [...document.querySelectorAll('.section-anchors a, .reading__rail .gov-nav__sections a, .chapter-sidebar a')]
       .filter((a) => a.checkVisibility() && a.hash && document.getElementById(a.hash.slice(1)));
     const link = links[Math.min(2, links.length - 1)];
     link?.setAttribute('data-try', '');
@@ -110,7 +110,7 @@ export const header = {
     () => visit('/governance/15-make-human-oversight-real/', '1440x900', {}, current('Governance', 'true')),
     () => visit('/course/', '1440x900', {}, current('Course', 'page')),
     () => visit('/projects/memory-agent/', '1440x900', {}, current('Book', 'true')),
-    () => visit('/bench/', '1440x900', {}, current('Bench', 'page')),
+    () => visit('/about/', '1440x900', {}, current('About', 'page')),
     () => visit('/', '1440x900', {}, current('')),
     () => visit('/labs/three-tests-for-your-own-agent/', '390x844', {}, barKeepsFocus),
     () => visit('/about/', '390x844', { noPalette: true, quiet: true }, searchTooEarly),

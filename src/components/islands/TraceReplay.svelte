@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * TraceReplay — homepage agent demo.
+   * TraceReplay: recorded agent runs, played back on the Bench.
    * User picks a sample query chip; the trace JSON loads from /trace-replay/;
    * the response is replayed token-by-token. No live agent invocation.
    * Svelte 5 runes API.
@@ -127,138 +127,26 @@
 </section>
 
 <style>
-  .trace-replay {
-    margin: var(--space-7, 48px) 0;
-    background: var(--page);
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    padding: 32px 28px 28px;
-    border-radius: var(--radius-md);
-  }
+  .trace-replay { margin: var(--space-6) 0; background: var(--white); border: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
+  .trace-replay__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 14px clamp(16px, 2vw, 28px); background: var(--sky); }
+  .trace-replay__label { font-family: var(--font-display); font-size: 22px; line-height: 1.3; }
+  .trace-replay__reset { padding: 0; background: none; border: 0; color: var(--ink); font: inherit; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; cursor: pointer; }
+  .trace-replay__reset:hover { color: var(--accent); }
 
-  .trace-replay__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
+  .trace-replay__chips { padding: 6px clamp(16px, 2vw, 28px); }
+  .trace-replay__chip { display: block; width: 100%; padding: 15px 0; background: none; border: 0; color: var(--ink); font: inherit; font-size: 19px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .trace-replay__chip + .trace-replay__chip { border-top: 1px solid var(--line); }
+  .trace-replay__chip:hover { color: var(--accent); }
+  .trace-replay__chip:focus-visible, .trace-replay__reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .trace-replay__chips-empty { display: block; padding: 12px 0; }
 
-  .trace-replay__label {
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-  }
-
-  .trace-replay__reset {
-    background: transparent;
-    border: 1px solid var(--code-border);
-    color: var(--soft);
-    padding: 4px 10px;
-    border-radius: 2px;
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    transition: all 150ms ease;
-  }
-
-  .trace-replay__reset:hover {
-    border-color: var(--ink);
-    color: var(--ink);
-  }
-
-  .trace-replay__chips {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .trace-replay__chip {
-    text-align: left;
-    background: var(--code-bg);
-    border: 1px solid var(--code-border);
-    color: var(--ink);
-    padding: 12px 16px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-size: 16px;
-    line-height: 1.4;
-    transition: all 150ms ease;
-  }
-
-  .trace-replay__chip:hover {
-    background: var(--page);
-    border-color: var(--accent);
-  }
-
-  .trace-replay__chip:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .trace-replay__chips-empty {
-    color: var(--soft);
-    font-style: italic;
-    font-family: var(--font-body);
-  }
-
-  .trace-replay__query {
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 1.35;
-    color: var(--ink);
-    margin-bottom: 16px;
-    padding-left: 12px;
-    border-left: 2px solid var(--accent);
-  }
-
-  .trace-replay__loading {
-    font-family: var(--font-body);
-    font-size: 18px;
-    color: var(--soft);
-  }
-
-  .trace-replay__response {
-    background: var(--code-bg);
-    border: 1px solid var(--code-border);
-    border-radius: var(--radius-sm);
-    padding: 16px;
-    margin: 0;
-    font-family: var(--font-body, system-ui);
-    font-size: 14px;
-    line-height: 1.65;
-    white-space: pre-wrap;
-    word-break: break-word;
-    color: var(--ink);
-    min-height: 100px;
-  }
-
-  .trace-replay__cursor {
-    display: inline-block;
-    width: 8px;
-    height: 14px;
-    background: var(--accent);
-    vertical-align: text-bottom;
-    margin-left: 2px;
-  }
-
-  .trace-replay__cursor--blink {
-    animation: trace-cursor 800ms infinite;
-  }
-
-  @keyframes trace-cursor {
-    0%, 50% { opacity: 1; }
-    51%, 100% { opacity: 0; }
-  }
-
-  .trace-replay__footer {
-    margin-top: 12px;
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .trace-replay__cursor--blink { animation: none; opacity: 1; }
-  }
+  .trace-replay__session { padding: clamp(18px, 2vw, 28px); }
+  .trace-replay__query { font-family: var(--font-display); font-size: 24px; line-height: 1.3; }
+  .trace-replay__loading { margin-top: 16px; }
+  .trace-replay__response { min-height: 100px; max-width: 700px; margin: 16px 0 0; padding: 0; background: none; border: 0; color: var(--ink); font: inherit; font-size: 18px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .trace-replay__cursor { display: inline-block; width: 8px; height: 16px; margin-left: 2px; background: var(--accent); vertical-align: text-bottom; }
+  .trace-replay__cursor--blink { animation: trace-cursor 800ms infinite; }
+  @keyframes trace-cursor { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+  .trace-replay__footer { margin-top: 16px; }
+  @media (prefers-reduced-motion: reduce) { .trace-replay__cursor--blink { animation: none; } }
 </style>

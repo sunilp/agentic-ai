@@ -1,15 +1,14 @@
 ---
+/** What a step is done when, and the session that gets it there. Cut into stone, because it is the rule. */
 import { stepByN } from '~/data/governance-path';
+import Slab from '~/components/ruins/Slab.astro';
 import Track from './Track.astro';
 interface Props { n: number }
 const s = stepByN(Astro.props.n);
 if (!s) throw new Error(`no step ${Astro.props.n}`);
 const se = s.session;
 ---
-<section class="gov-check" aria-label="Done when">
-  <p class="gov-check__line">
-    <span>{s.n} {s.checklist.item}</span><span class="gov-check__dots" aria-hidden="true"></span><span class="gov-check__resp">{s.checklist.response}</span>
-  </p>
+<Slab label="Done when">
   {s.doneWhenSmall ? (
     <>
       <Track for="enterprise"><p class="gov-check__done"><b>Done when</b> {s.doneWhen}</p></Track>
@@ -31,17 +30,17 @@ const se = s.session;
       <div>
         <dt>Lead</dt>
         {se.leadSmall ? (
-          <><Track for="enterprise"><dd>{se.lead}</dd></Track><Track for="small"><dd>{se.leadSmall}</dd></Track></>
+          <dd><Track for="enterprise">{se.lead}</Track><Track for="small">{se.leadSmall}</Track></dd>
         ) : <dd>{se.lead}</dd>}
       </div>
       <div>
         <dt>With</dt>
         {se.withSmall ? (
-          <><Track for="enterprise"><dd>{se.with}</dd></Track><Track for="small"><dd>{se.withSmall}</dd></Track></>
+          <dd><Track for="enterprise">{se.with}</Track><Track for="small">{se.withSmall}</Track></dd>
         ) : <dd>{se.with}</dd>}
       </div>
       <div><dt>Bring</dt><dd>{se.bring}</dd></div>
       <div><dt>Leave with</dt><dd>{se.leave}</dd></div>
     </dl>
   )}
-</section>
+</Slab>

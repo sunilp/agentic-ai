@@ -1,17 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import PageLayout from './PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import Reader from '~/components/layout/Reader.astro';
-import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import Opening from '~/components/ruins/Opening.astro';
+import Slab from '~/components/ruins/Slab.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import CitedBy from '~/components/ruins/CitedBy.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
-import HypothesisBlock from '~/components/universal/HypothesisBlock.astro';
-import StatHero from '~/components/universal/StatHero.astro';
+import Figures from '~/components/universal/Figures.astro';
 import SectionAnchors from '~/components/universal/SectionAnchors.astro';
-import ReproduceStrip from '~/components/universal/ReproduceStrip.astro';
-import { buildReverseIndex, getReverseLinks } from '~/lib/cross-links';
-import { entriesToContentEntries } from '~/lib/content-helpers';
+import { longDate } from '~/lib/article-head';
+import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
   entry: CollectionEntry<'labs'>;
@@ -20,91 +22,65 @@ interface Props {
 const { entry } = Astro.props;
 const d = entry.data;
 
-const [chapters, fieldNotes, recipes, labs, evidence, projects, signal] = await Promise.all([
-  getCollection('chapters'),
-  getCollection('fieldNotes'),
-  getCollection('recipes'),
-  getCollection('labs'),
-  getCollection('evidence'),
-  getCollection('projects'),
-  getCollection('signal'),
-]);
-const allEntries = [...chapters, ...fieldNotes, ...recipes, ...labs, ...evidence, ...projects, ...signal];
-const reverseIndex = buildReverseIndex(entriesToContentEntries(allEntries as any));
-const links = getReverseLinks(reverseIndex, d.id);
+const sections = (await render(entry)).headings.filter((h) => h.depth === 2).map((h) => ({ label: h.text, anchor: h.slug }));
 
-const dateLong = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
-const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`];
-
-const sections = [
-  { label: 'Setup', anchor: 'setup' },
-  { label: 'Method', anchor: 'method' },
-  { label: 'Results', anchor: 'results' },
-  { label: 'Conclusion', anchor: 'conclusion' },
-  { label: 'What we got wrong', anchor: 'what-we-got-wrong' },
-  { label: 'Caveats', anchor: 'caveats' },
-];
-
-const collectionRoute: Record<string, string> = {
-  chapters: '/book',
-  fieldNotes: '/field-notes',
-  recipes: '/recipes',
-  projects: '/projects',
-  evidence: '/evidence',
-  labs: '/labs',
-  patterns: '/patterns',
-  signal: '/signal',
-};
+// Newest first, so the way on leads back through the older ones.
+const labs = (await getCollection('labs'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.data.id.localeCompare(a.data.id))
+  .map((l) => ({ href: `/labs/${l.id}/`, title: l.data.title }));
+const next = nextPiece(labs, `/labs/${entry.id}/`);
+const all = { href: '/labs/', label: 'See all labs' };
 ---
 
 <PageLayout
   title={`${d.title} — Lab Report`}
   description={d.description}
 >
-  <Container>
-    <ArticleHeader rubric={`LAB NOTE · ${d.id.toUpperCase()}`} title={d.title} dek={d.description} byline={byline} />
-    {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Labs', href: '/labs/', note: d.id.toUpperCase() }}
+      title={d.title}
+      dek={d.description}
+      facts={['Sunil Prakash', longDate(d.date), `${d.readingTime} min`]}
+    />
+    <Opening>{d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}</Opening>
 
-    <HypothesisBlock>{d.hypothesis}</HypothesisBlock>
-
-    <StatHero value={d.result} label={d.resultLabel} />
+    <Slab label="Hypothesis">
+      <p class="lab-hypothesis__label">Hypothesis</p>
+      <p class="lab-hypothesis">{d.hypothesis}</p>
+    </Slab>
+    <Figures items={[{ value: d.result, label: d.resultLabel }]} />
 
     <SectionAnchors items={sections} />
 
-    <Reader>
-      <article class="lab-body prose">
-        <slot />
-      </article>
+    <article class="lab-body prose">
+      <slot />
+    </article>
 
-      {d.reproduceRepo && d.dataUrl && <ReproduceStrip repo={d.reproduceRepo} data={d.dataUrl} seed={d.seed} />}
+    {d.reproduceRepo && d.dataUrl && (
+      <section class="linked">
+        <h2>Run it yourself</h2>
+        <ul>
+          <li><a href={d.reproduceRepo} target="_blank" rel="noopener noreferrer">Code</a></li>
+          <li><a href={d.dataUrl} target="_blank" rel="noopener noreferrer">Data</a></li>
+          {d.seed !== undefined && <li>Seed {d.seed}</li>}
+        </ul>
+      </section>
+    )}
+    <CitedBy id={entry.id} />
 
-      {(links.referencedBy.length > 0 || links.citedBy.length > 0) && (
-        <section class="lab-cited-by">
-          <h2>Cited by</h2>
-          <ul>
-            {[...links.referencedBy, ...links.citedBy].map((l) => (
-              <li><a href={`${collectionRoute[l.collection] ?? ''}/${l.id}/`}>{l.collection}/{l.id}</a></li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </Reader>
-  </Container>
+    <NextPiece
+      heading={next ? 'Walk on to the lab before this' : 'This is where the labs begin'}
+      title={next?.title}
+      go={next ? { href: next.href, label: 'Read it' } : all}
+      all={next && all}
+    />
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .lab-cited-by {
-    margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--line);
-  }
-
-  .lab-cited-by h2 {
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-  }
-
-  .lab-cited-by ul { list-style: none; padding: 0; }
-  .lab-cited-by a { font-family: var(--font-body); font-size: var(--body-3); color: var(--ink); }
+  .lab-hypothesis__label { margin: 0; font-size: 17px; font-weight: 600; }
+  .lab-hypothesis { margin: 8px 0 0; font-family: var(--font-display); font-size: var(--display-3); line-height: 1.34; text-wrap: pretty; }
 </style>

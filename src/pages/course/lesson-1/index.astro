@@ -5,9 +5,8 @@
  * copied from RESULTS.md and RESULTS-emails.md in the course repo's lesson-01 folder.
  */
 import { COURSE_REPO, type Chapter } from '~/lib/course';
-import LessonLink from '../_LessonLink.astro';
 import Lesson from '../_Lesson.astro';
-import { first as lesson, second } from '../_lessons';
+import { first as lesson } from '../_lessons';
 
 const blob = `${COURSE_REPO}/blob/main/lesson-01`;
 
@@ -181,12 +180,10 @@ python3 refund.py agent --model llama3.2:3b</code></pre>
     </p>
   </Fragment>
 
-  <LessonLink slot="next" lesson={second} text="Lesson 2: you build this agent yourself, one line at a time." />
+  <Fragment slot="next">You build this agent yourself, one line at a time.</Fragment>
 </Lesson>
 
 <style>
-  li b { font-family: var(--font-display); font-weight: 400; }
-
   blockquote p { margin: 0; font-size: 22px; line-height: 1.45; }
 
   pre { margin: 0 0 var(--space-4); }

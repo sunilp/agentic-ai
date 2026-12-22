@@ -1,9 +1,9 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Reader from '~/components/layout/Reader.astro';
-import KineticHeading from '~/components/universal/KineticHeading.astro';
-import Dek from '~/components/universal/Dek.astro';
-import Tag from '~/components/universal/Tag.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
+import '~/styles/ruins/ledger.css';
 
 interface Link {
   label: string;
@@ -30,7 +30,6 @@ const topics: Topic[] = [
     blurb: 'What the loop actually is, why its stop condition is the hard part, and what an enforced brake looks like in code.',
     links: [
       { label: 'FN-004: Loop engineering is a 30-year-old loop with a new hashtag', href: '/field-notes/004-loop-engineering-30-year-old-loop/' },
-      { label: 'Loop Lab (interactive)', href: '/bench/' },
       { label: 'Glossary: stop condition, capability gate, maker-checker', href: '/glossary/' },
     ],
   },
@@ -90,42 +89,21 @@ const topics: Topic[] = [
   title="Topics — Agent Engineering Lab"
   description="The Lab by theme: loop engineering, the harness, evaluation, multi-agent systems, retrieval, tooling, and agent governance. Start here to go deep on one thread."
 >
-  <Reader>
-    <div class="topics__hero">
-      <Tag variant="accent">Topics</Tag>
-      <KineticHeading level={1}>Topics</KineticHeading>
-      <Dek italic>The Lab by theme. Pick a thread and follow it across the streams.</Dek>
-    </div>
-
-    <div class="topics__list">
+  <ReadingPage wide>
+    <ReadingHead slot="head" title="Topics" dek="The Lab by theme. Pick a thread and follow it across the streams." />
+    <div class="ledger">
       {topics.map((t) => (
-        <section class="topics__item">
-          <h2 class="topics__title">{t.title}</h2>
-          <p class="topics__blurb">{t.blurb}</p>
-          <ul class="topics__links">
-            {t.links.map((l) => (
-              <li><a href={l.href}>{l.label}</a></li>
-            ))}
-          </ul>
+        <section class="ledger__entry">
+          <h2 class="ledger__name">{t.title}</h2>
+          <div class="ledger__what">
+            <p>{t.blurb}</p>
+            <ul class="ledger__links">
+              {t.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            </ul>
+          </div>
         </section>
       ))}
     </div>
-  </Reader>
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
-
-<style>
-  .topics__hero { padding-top: var(--space-7); }
-  .topics__list { margin-top: var(--space-6); }
-  .topics__item { padding: var(--space-5) 0; border-bottom: 1px solid var(--line); }
-  .topics__title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--display-3);
-    margin: 0 0 var(--space-2);
-    color: var(--ink);
-  }
-  .topics__blurb { margin: 0 0 var(--space-3); color: var(--soft); font-size: var(--body-1); line-height: var(--lh-base); }
-  .topics__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-  .topics__links a { color: var(--accent); border-bottom: 1px solid transparent; }
-  .topics__links a:hover { border-bottom-color: var(--accent); }
-</style>

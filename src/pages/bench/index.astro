@@ -1,9 +1,9 @@
 ---
+/** Hidden since 22 December 2026: no menu, list or search leads here. A few articles still link to Loop Lab. */
 import PageLayout from '~/layouts/PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import KineticHeading from '~/components/universal/KineticHeading.astro';
-import Dek from '~/components/universal/Dek.astro';
-import Tag from '~/components/universal/Tag.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import LoopLab from '~/components/islands/LoopLab.svelte';
 import TraceReplay from '~/components/islands/TraceReplay.svelte';
 ---
@@ -11,39 +11,36 @@ import TraceReplay from '~/components/islands/TraceReplay.svelte';
 <PageLayout
   title="The Bench — Agent Engineering Lab"
   description="The Bench is the Lab's playground: interactive, in-browser experiments that let you manipulate the concepts the Field Notes argue. No setup, no keys."
+  hidden
 >
-  <Container>
-    <header class="bench__header">
-      <Tag variant="accent">Playground</Tag>
-      <KineticHeading level={1}>The Bench</KineticHeading>
-      <Dek italic>Interactive experiments you can run in the browser. Read the Field Note, then come break it here.</Dek>
-    </header>
+  <ReadingPage wide>
+    <ReadingHead slot="head" title="The Bench" dek="Interactive experiments you can run in the browser. Read the Field Note, then come break it here." />
 
-    <section class="bench__demo">
-      <h2 class="bench__demo-title">Loop Lab</h2>
-      <p class="bench__demo-dek">
+    <section class="bench prose">
+      <h2>Loop Lab</h2>
+      <p>
         The companion to <a href="/field-notes/004-loop-engineering-30-year-old-loop/">FN-004</a>. A loop engineering
         agent that wants to "clean up" a database. Toggle the three external fences and watch the same agent either
         delete production or get stopped. The brake is not in the model; it is the layer you switch on here.
       </p>
       <LoopLab client:visible />
-      <p class="bench__src">
+      <p>
         Deterministic, no API keys, same logic as the Python tests. Source:
         <a href="https://github.com/sunilp/agentic-ai/tree/master/src/fn04" target="_blank" rel="noopener">src/fn04</a>.
       </p>
     </section>
 
-    <section class="bench__trace">
-      <Tag variant="accent">Trace Replay</Tag>
-      <p class="bench__trace-dek">
+    <section class="bench prose">
+      <h2>Trace Replay</h2>
+      <p>
         Pick a sample query and replay a real pre-recorded agent trace, token by token: tool calls, reasoning
         steps, and the final response. No live model calls.
       </p>
       <TraceReplay client:visible />
     </section>
 
-    <section class="bench__more">
-      <h2 class="bench__more-title">More on the Bench</h2>
+    <section class="bench prose">
+      <h2>More on the Bench</h2>
       <p>
         Every Field Note and Lab Note with an interactive piece lands here. Next up: the eval-rubric failure-bucket
         explorer from <a href="/field-notes/002-eval-rubric-failure-buckets/">FN-002</a>, and the multi-agent versus
@@ -51,37 +48,11 @@ import TraceReplay from '~/components/islands/TraceReplay.svelte';
         <a href="/labs/multi-agent-vs-router-100-queries/">Lab Note</a>.
       </p>
     </section>
-  </Container>
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .bench__header { padding: var(--space-7) 0 var(--space-6); }
-  .bench__demo { margin-bottom: var(--space-9); }
-  .bench__demo-title,
-  .bench__more-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--display-3);
-    margin: 0 0 var(--space-2);
-  }
-  .bench__demo-dek,
-  .bench__more p {
-    color: var(--soft);
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-    max-width: 60ch;
-    margin: 0 0 var(--space-3);
-  }
-  .bench__src { font-family: var(--font-body); font-size: var(--meta-2); color: var(--soft); }
-  .bench__trace { margin-bottom: var(--space-9); }
-  .bench__trace-dek {
-    margin-top: var(--space-2);
-    margin-bottom: var(--space-3);
-    color: var(--soft);
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-    max-width: 60ch;
-  }
-  .bench__demo a, .bench__more a, .bench__src a { color: var(--accent); border-bottom: 1px solid var(--accent); }
-  .bench__demo a:hover, .bench__more a:hover, .bench__src a:hover { color: var(--ink); border-color: var(--ink); }
+  .bench + .bench { margin-top: var(--space-8); }
+  .bench > :global(astro-island > *) { max-width: none; }
 </style>

@@ -1,7 +1,7 @@
 ---
 import type { Chapter } from '~/lib/course';
 import Lesson from '../_Lesson.astro';
-import { second, third as lesson } from '../_lessons';
+import { third as lesson } from '../_lessons';
 
 const chapters: Chapter[] = [
   { at: '0:00', title: 'One question, six thousand pages' },
@@ -38,7 +38,6 @@ const sittings = [
   dek="A customer writes one line. She is locked out of her login. The help centre has six thousand pages, and one sentence answers her. How does an agent find that sentence, and how do you know it read it?"
   sittings={sittings}
   chapters={chapters}
-  previous={second}
 >
   <h2 id="build">What you build</h2>
   <p>

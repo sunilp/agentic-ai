@@ -257,7 +257,7 @@
           tabindex="0"
           role="button"
           aria-pressed={selectedSlug === p.slug}
-          aria-label={`${p.name}. ${p.kind === 'anti-pattern' ? 'Anti-pattern' : 'Pattern'}, ${p.layer} layer, ${p.primaryStage} stage. ${p.oneLine}`}
+          aria-label={`${String(p.key).padStart(2, '0')}, ${p.name}. ${p.kind === 'anti-pattern' ? 'Anti-pattern' : 'Pattern'}, ${p.layer} layer, ${p.primaryStage} stage. ${p.oneLine}`}
           onmouseenter={() => (hoveredSlug = p.slug)}
           onmouseleave={() => (hoveredSlug = null)}
           onfocus={() => (hoveredSlug = p.slug)}
@@ -478,7 +478,6 @@
 
   .wheel__mark {
     cursor: pointer;
-    outline: none;
   }
 
   /* Fill carries the layer hue; stroke stays a thin ink edge for crispness
@@ -542,6 +541,11 @@
   .wheel__mark-halo--selected {
     stroke-width: 2;
     opacity: 0.9;
+  }
+
+  .wheel__mark:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .wheel__mark:focus-visible .wheel__mark-shape,

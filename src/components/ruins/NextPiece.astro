@@ -1,0 +1,20 @@
+---
+/** Where an article leads on to. The slot can say more about the next piece. */
+interface Stop { href: string; label: string }
+interface Props {
+  heading: string;   // Walk on to step 16
+  title?: string;
+  go: Stop;          // the button
+  all?: Stop;
+  back?: Stop;
+}
+const { heading, title, go, all, back } = Astro.props;
+---
+
+<nav class="next-piece" aria-label="Walk on">
+  <h2>{heading}</h2>
+  {title && <p class="next-piece__title">{title}</p>}
+  <slot />
+  <p class="acts"><a class="btn" href={go.href}>{go.label}{title && <span class="visually-hidden">: {title}</span>}</a>{all && <a class="link" href={all.href}>{all.label}</a>}</p>
+  {back && <p class="next-piece__back"><a class="link" rel="prev" href={back.href}>{back.label}</a></p>}
+</nav>

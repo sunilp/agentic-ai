@@ -14,15 +14,17 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      // Light theme to match editorial off-white brand surface.
-      // github-dark fights the warm-paper aesthetic of the rest of the site.
       theme: 'github-light',
+      transformers: [{
+        name: 'darker orange', // the theme's own is too pale to read on white
+        span: (node) => { if (typeof node.properties.style === 'string') node.properties.style = node.properties.style.replace(/#e36209/i, '#A34400'); },
+      }],
     },
   },
   integrations: [
     mdx(),
     svelte(),
-    sitemap(),
+    sitemap({ filter: (page) => !page.endsWith('/bench/') }), // hidden, see src/pages/bench
   ],
   vite: {
     build: {

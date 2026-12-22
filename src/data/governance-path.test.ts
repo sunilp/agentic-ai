@@ -36,11 +36,8 @@ describe('governance path', () => {
     for (const s of STEPS) for (const r of s.related) expect(ids.has(r), `step ${s.n}: ${r}`).toBe(true);
   });
 
-  it('writes checklist lines in capitals', () => {
-    for (const s of STEPS) {
-      expect(s.checklist.item).toBe(s.checklist.item.toUpperCase());
-      expect(s.checklist.response).toBe(s.checklist.response.toUpperCase());
-    }
+  it('names a chapter only in the form the book block reads', () => {
+    for (const s of STEPS) if (s.book?.chapter) expect(s.book.note, `step ${s.n}`).toContain(`Chapter ${Number(s.book.chapter.slice(3))} `);
   });
 
   it('has no em dashes and no calendar language', () => {
