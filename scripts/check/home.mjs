@@ -77,6 +77,7 @@ const words = async (page, { width, height }) => {
   await started(page);
   const faults = new Set();
   const buttons = await page.$$eval('.words--hero .acts a', (all) => Math.max(...all.map((b) => b.getBoundingClientRect().bottom)));
+  if (!await page.$('.words--hero .btn')) faults.add('no first button');
   if (buttons > height) faults.add(`the first buttons end ${Math.round(buttons - height)}px below the first screen`);
   for (let i = 0; i < NAMES.length; i++) {
     for (const q of i === 0 ? [0, 0.62, 0.95] : i === NAMES.length - 1 ? [1] : [0.02, 0.5, 0.98]) {
@@ -443,7 +444,7 @@ const menuFollows = async (page) => {
   // Once in the row of links and once in the phone's menu.
   const marked = (how = 'location') => page.$$eval('.topnav [aria-current]', (all, how) => {
     const hrefs = all.map((a) => (a.getAttribute('aria-current') === how ? a.getAttribute('href') : `${a.getAttribute('href')} as ${a.getAttribute('aria-current')}`));
-    return hrefs.length === 2 && hrefs[0] === hrefs[1] ? hrefs[0] : hrefs.join('+');
+    return !hrefs.length ? '' : hrefs.length === 2 && hrefs[0] === hrefs[1] ? hrefs[0] : `${hrefs.join('+')}, ${hrefs.length} in all`;
   }, how);
   const faults = [];
   const at = async (where, want, how) => { const got = await marked(how); if (got !== want) faults.push(`${where} the menu marks "${got}", not "${want}"`); };
@@ -470,7 +471,7 @@ const nextPainting = (first) => async (page, { asked }) => {
   await settle(page, 1000);
   const later = await page.$$eval('[data-place]:not([data-place="hall"]) .painting img', (all) => all.map((i) => i.getAttribute('src').match(/ruins\/(\w+)-/)[1]));
   if (later.length !== NAMES.length - 1) return [`${later.length} later paintings`];
-  const got = () => later.filter((name) => asked.some((u) => u.includes(`/${name}-`))).join();
+  const got = () => later.filter((name) => asked.some((u) => u.includes(`/assets/ruins/${name}-`))).join();
   const before = got();
   await first(page);
   await settle(page, 700);
@@ -489,24 +490,25 @@ const nextPainting = (first) => async (page, { asked }) => {
 /** "What's new" at the top leads to the newest pieces, and Back returns to the start. */
 const whatsNew = async (page) => {
   await started(page);
-  const top = () => page.$eval('#latest', (e) => Math.round(e.getBoundingClientRect().top));
+  const top = () => page.$eval('#latest', (e) => (e.offsetHeight > 50 ? Math.round(e.getBoundingClientRect().top) : NaN));
+  const there = (y) => y >= -5 && y <= 200;
   const faults = [];
   await page.click('.words--hero a[href="#latest"]');
   await settle(page, 700);
-  if (await top() < -5 || await top() > 200) faults.push(`What's new stands ${await top()}px from the top`);
+  if (!there(await top())) faults.push(`What's new stands ${await top()}px from the top`);
   await page.goBack();
   await settle(page, 700);
   if (await placeNow(page) !== 'hall') faults.push(`Back lands in "${await placeNow(page)}"`);
   await page.goForward();
   await settle(page, 700);
-  if (await top() < -5 || await top() > 200) faults.push(`Forward stands ${await top()}px from What's new`);
+  if (!there(await top())) faults.push(`Forward stands ${await top()}px from What's new`);
   const address = new URL('/#latest', page.url()).href;
   await page.goto('about:blank');
   await page.goto(address);
   for (const how of ['opened', 'loaded again']) {
     await started(page);
     await settle(page, 900);
-    if (await top() < -5 || await top() > 200) faults.push(`${how} at #latest, it stands ${await top()}px from the top`);
+    if (!there(await top())) faults.push(`${how} at #latest, it stands ${await top()}px from the top`);
     if (how === 'opened') await page.reload();
   }
   return faults;
@@ -535,7 +537,7 @@ const movedEarly = async (page, { asked }) => {
   await settle(page, 1500);
   return asked.some((u) => u.includes('/celsus-')) ? [] : ['a movement before the page had loaded fetches nothing'];
 };
-const MOVE_EARLY = () => addEventListener('DOMContentLoaded', () => setTimeout(() => { if (document.readyState !== 'complete') dispatchEvent(new PointerEvent('pointermove')); }));
+const MOVE_EARLY = () => document.addEventListener('DOMContentLoaded', () => dispatchEvent(new PointerEvent('pointermove'))); // the walk has started, the pictures have not all come
 
 const hash = (name) => async (page) => {
   await started(page);
