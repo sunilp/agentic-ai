@@ -504,6 +504,20 @@ const COUNT_LISTENERS = () => {
 };
 const BREAK_START = () => { Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get() { if (this.classList.contains('walk__stage')) throw new Error('broken on purpose'); return this.getBoundingClientRect().height; } }); };
 
+/** A window made too small and large again gets its walk back, however often. */
+const smallAndBack = async (page, { width, height }) => {
+  const faults = [], state = () => page.evaluate(() => document.querySelector('#walk').dataset.walk);
+  for (const time of ['first', 'second', 'third']) {
+    await page.setViewportSize({ width: 180, height: 300 });
+    await page.waitForTimeout(150);
+    if (await state() !== 'below') faults.push(`in a tiny window the walk is "${await state()}"`);
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    if (await state() !== 'on') faults.push(`large again for the ${time} time, the walk is "${await state()}"`);
+  }
+  return faults;
+};
+
 export const walk = {
   jobs: ({ visit, sizes, allSizes }) => {
     const all = sizes ?? allSizes;
@@ -514,6 +528,7 @@ export const walk = {
         () => visit('/', s, {}, keyboard),
         () => visit('/', s, {}, walkInto),
         () => visit('/', s, {}, below),
+        () => visit('/', s, {}, smallAndBack),
         () => visit('/', s, { init: BIG_LETTERS }, bigLetters),
         () => visit('/', s, { init: BIG_LETTERS, noScript: true }, bigLetters),
         () => visit('/', s, {}, lettersGrow),

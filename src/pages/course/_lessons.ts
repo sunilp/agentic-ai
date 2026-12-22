@@ -47,6 +47,9 @@ export const third: Lesson = {
   codeUrl: `${COURSE_REPO}/tree/main/lesson-03`,
 };
 
+/** Every lesson with a page, in order. A new one is added here, and the staircase grows by a flight. */
+export const lessons: Lesson[] = [first, second, third];
+
 export interface Question {
   question: string;
   options: [string, string, string];

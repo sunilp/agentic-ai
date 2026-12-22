@@ -4,6 +4,7 @@
  *   node scripts/check/pages.mjs                      every check
  *   node scripts/check/pages.mjs --only look,header   some checks
  *   node scripts/check/pages.mjs --pages /book/,/labs/ --sizes 390x844
+ *   node scripts/check/pages.mjs --only look --pages all --sizes 1440x900   every page of the site
  *   node scripts/check/pages.mjs --browser webkit
  *   node scripts/check/pages.mjs --selftest           break a page on purpose and see each fault caught
  *
@@ -16,6 +17,8 @@ import { homePlain, speed, walk, walkWords } from './home.mjs';
 import { places } from './places.mjs';
 import { articles, reading } from './reading.mjs';
 import { others } from './others.mjs';
+import { access } from './access.mjs';
+import { load, weight } from './load.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -26,7 +29,7 @@ const list = (name, fallback) => arg(name)?.split(',') ?? fallback;
 export const SIZES = ['1920x1080', '1440x900', '1280x720', '1190x800', '1024x768', '820x1180', '390x844', '360x740'];
 const base = arg('base', 'http://localhost:4321');
 const browserName = arg('browser', 'chromium');
-const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walkWords, places, reading, articles, others, speed };
+const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walkWords, places, reading, articles, others, access, weight, speed, load };
 
 const browser = await playwright[browserName].launch();
 
@@ -66,7 +69,12 @@ const visit = async (path, size, { noPictures, noScript, noWalk, noPalette, init
   return faults.map((f) => `${path} ${size}: ${f}`);
 };
 
-const tools = { visit, base, browserName, sizes: list('sizes'), pages: list('pages'), allSizes: SIZES };
+const everyPage = async () => {
+  const pages = [...(await (await fetch(`${base}/sitemap-0.xml`)).text()).matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+  if (!pages.length) throw new Error(`no pages in ${base}/sitemap-0.xml`);
+  return pages;
+};
+const tools = { visit, base, browserName, sizes: list('sizes'), pages: arg('pages') === 'all' ? await everyPage() : list('pages'), allSizes: SIZES };
 
 /** Runs jobs a few at a time, so the computer stays usable. */
 const inTurn = async (jobs, lanes = 5) => {
@@ -85,7 +93,9 @@ if (process.argv.includes('--selftest')) {
 } else {
   for (const name of list('only', Object.keys(CHECKS))) {
     const started = Date.now();
-    const faults = await inTurn(CHECKS[name].jobs(tools), CHECKS[name].alone ? 1 : 5);
+    const jobs = CHECKS[name].jobs(tools);
+    if (!jobs.length) { console.log(`${name}: not run, there is nothing for it to look at (${browserName})`); continue; }
+    const faults = await inTurn(jobs, CHECKS[name].alone ? 1 : 5);
     faults.sort().forEach((f) => console.log(`  ${f}`));
     console.log(`${name}: ${faults.length ? `${faults.length} faults` : 'clear'} (${((Date.now() - started) / 1000).toFixed(0)} s, ${browserName})`);
     failed += faults.length;

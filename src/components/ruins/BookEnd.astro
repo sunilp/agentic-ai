@@ -16,7 +16,7 @@ const end = bookEnd(chapter, chapters, Astro.url.pathname);
 
 <aside class="book-end" aria-label="The book">
   <div class="book-end__inner">
-    <img src="/assets/ruins/book.webp" alt={`${BOOK_TITLE}, by Sunil Prakash`} width="760" height="1140" loading="lazy" decoding="async" />
+    <img src="/assets/ruins/book-small.webp" alt={`${BOOK_TITLE}, by Sunil Prakash`} width="360" height="540" loading="lazy" decoding="async" />
     <div>
       <h2>{end.title}</h2>
       <p>{note ?? end.text}</p>

@@ -90,6 +90,8 @@ export const paleLines = async (page, lines, { total, need = 4.5, onPicture = 6 
   for (let top = 0; top < (total ?? height); top += strip) {
     const here = lines.filter((l) => l.y >= top && l.y + l.h < top + strip);
     if (!here.length) continue;
+    // Taking a picture of a whole page shrinks the window for an instant, and the walk folds up and opens again.
+    if (total) await page.waitForFunction((t) => document.documentElement.scrollHeight === t, total);
     const png = await page.screenshot(total ? { fullPage: true, clip: { x: 0, y: top, width, height: Math.min(strip, total - top) } } : {});
     const results = await lab.evaluate(measure, { png: png.toString('base64'), top, lines: here });
     results.forEach((r, i) => {
@@ -107,6 +109,7 @@ export const paleLines = async (page, lines, { total, need = 4.5, onPicture = 6 
 
 const examine = async (page) => {
   const blank = await page.evaluate(settlePictures);
+  await page.evaluate(() => document.fonts.ready);
   const faults = blank.map((b) => `picture did not load: ${b}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) faults.push(`scrolls sideways by ${wide}px`);

@@ -38,7 +38,7 @@ export const ARTICLES = [
   { path: '/projects/memory-agent/', ...at('Projects', '/projects/'), next: '/projects/research-agent/', facts: 1, words: 150 },
   { path: '/projects/framework-comparison/', ...at('Projects', '/projects/'), facts: 1, words: 150 },
   { path: '/course/lesson-1/', ...at('Course', '/course/'), next: /^\/course\/(lesson-2\/)?$/, book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'] },
-  { path: '/course/lesson-3/', ...at('Course', '/course/'), next: '/course/', book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'], words: 200 },
+  { path: '/course/lesson-3/', ...at('Course', '/course/'), next: /^\/course\/(lesson-4\/)?$/, book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'], words: 200 },
   { path: '/manifesto/', where: null, next: null, book: '/book/01-what-agentic-means/', facts: 2, scene: 'pebble', words: 300 },
 ];
 
@@ -190,7 +190,7 @@ const vineCalm = async (page) => {
   const { mask, g } = await vineAt(page);
   const faults = mask === 'none' ? [] : [`with reduced motion the vine is not complete (${g}, ${mask.slice(0, 60)})`];
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.waitForTimeout(100);
+  await page.waitForFunction(() => document.querySelector('.vine').style.getPropertyValue('--g'), null, { timeout: 3000 }).catch(() => {}); // a busy computer takes a moment
   const after = await vineAt(page);
   if (!(after.g < 0.2)) faults.push(`when reduced motion is switched off the vine stays at ${after.g}`);
   return faults;
@@ -303,7 +303,9 @@ const order = async (page) => page.evaluate(async () => {
       if (to !== (list[i + 1] ?? index)) faults.push(`${path} walks on to ${to}, the list on ${index} goes on to ${list[i + 1] ?? 'its end'}`);
     }
   }
-  for (const n of [1, 2, 3]) {
+  const lessons = (await read('/course/')).querySelectorAll('.flight').length;
+  if (lessons < 3) faults.push(`${lessons} lessons on /course/`);
+  for (let n = 1; n <= lessons; n++) {
     for (const a of (await read(`/course/lesson-${n}/`)).querySelectorAll('.next-piece a[href^="/course/lesson"]')) {
       if (/This lesson is out/.test((await read(a.getAttribute('href'))).body.textContent)) faults.push(`lesson ${n} links to ${a.getAttribute('href')}, which is not out`);
     }

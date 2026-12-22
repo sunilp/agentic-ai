@@ -1,0 +1,81 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { inspect } from './dist.mjs';
+
+const made: string[] = [];
+/** A small built site: a home page and one more page, with `extra` files on top. */
+const site = (body: string, extra: Record<string, string> = {}, head = '') => {
+  const dir = mkdtempSync(join(tmpdir(), 'dist-'));
+  made.push(dir);
+  const files = { 'index.html': `<!doctype html><html><head>${head}</head><body><main>${body}</main></body></html>`, 'book/index.html': '<!doctype html><h1>Book</h1><h2 id="part-1">Build</h2>', 'a.png': 'x', ...extra };
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  }
+  return dir;
+};
+afterEach(() => made.splice(0).forEach((d) => rmSync(d, { recursive: true })));
+
+const SITE = 'https://agenticlab.sunilprakash.com';
+const good = '<h1>Home</h1><a href="/book/#part-1">Book</a><img src="/a.png" alt="">';
+
+describe('the built-site check', () => {
+  it('passes a sound site', () => {
+    expect(inspect(site(good, {}, `<meta property="og:image" content="${SITE}/a.png">`))).toEqual([]);
+  });
+
+  it.each([
+    ['a missing share picture', good, `<meta property="og:image" content="${SITE}/b.png">`, 'share picture /b.png is missing'],
+    ['a missing picture', `${good}<img src="/b.png" alt="">`, '', 'picture /b.png is missing'],
+    ['a missing picture in a set', `${good}<picture><source srcset="/a.png 1x, /b.webp 2x"></picture>`, '', 'picture /b.webp is missing'],
+    ['a missing picture in a set without spaces', `${good}<picture><source srcset="/a.png 1x,/b.webp 2x"></picture>`, '', 'picture /b.webp is missing'],
+    ['a missing picture in a style on the page', good, '<style>.a{background:url(/b.webp)}</style>', 'picture /b.webp is missing'],
+    ['a link to nowhere', `${good}<a href="/gone/">x</a>`, '', 'link to /gone/ leads nowhere'],
+    ['a full link to nowhere', `${good}<a href="${SITE}/gone/">x</a>`, '', 'link to /gone/ leads nowhere'],
+    ['a link to a missing place on a page', `${good}<a href="/book/#part-9">x</a>`, '', 'link to /book/#part-9: no such place on the page'],
+    ['a link to a missing place on this page', `${good}<a href="#top-9">x</a>`, '', 'link to /#top-9: no such place on the page'],
+    ['two main headings', `${good}<h1>Again</h1>`, '', '2 main headings'],
+    ['no main heading', '<p>x</p>', '', '0 main headings'],
+    ['a picture without alt', `<h1>x</h1><img src="/a.png">`, '', 'picture /a.png has no alt text'],
+    ['the old brick colour', `${good}<p style="color:#9B4A3F">x</p>`, '', 'the old brick colour'],
+    ['capital labels', good, '<style>.a{text-transform:uppercase}</style>', 'capitals by stylesheet'],
+    ['a middle dot in a label', `${good}<p>Book · Free</p>`, '', 'old style label: "Book · Free"'],
+    ['an arrow on a link', `${good}<a href="/book/">Next →</a>`, '', 'old style label: "Next →"'],
+  ])('finds %s', (_, body, head, fault) => {
+    expect(inspect(site(body, {}, head))).toEqual([`/: ${fault}`]);
+  });
+
+  it('reads the stylesheets too', () => {
+    expect(inspect(site(good, { '_astro/x.css': '.a{text-transform:uppercase;color:#9b4a3f}' }))).toEqual(['/_astro/x.css: capitals by stylesheet', '/_astro/x.css: the old brick colour']);
+  });
+
+  it('misses no picture a stylesheet asks for', () => {
+    expect(inspect(site(good, { '_astro/x.css': '.a{background:url("/b.webp")}.b{background:url(/a.png),url(data:image/png;base64,xx)}' }))).toEqual(['/_astro/x.css: picture /b.webp is missing']);
+  });
+
+  it('does not take a code sample for the style of the site', () => {
+    expect(inspect(site(`${good}<pre><code>.a { text-transform: uppercase; color: #9b4a3f }</code></pre>`))).toEqual([]);
+  });
+
+  it('leaves the words of an article, code and drawings alone', () => {
+    expect(inspect(site(`${good}<div class="prose"><p>a → b</p></div><pre>a · b</pre><svg><text>a → b</text></svg>`))).toEqual([]);
+  });
+
+  it('leaves a drawing alone, but reads what is written under it', () => {
+    expect(inspect(site(`${good}<figure><ol><li>a · b</li></ol><figcaption>Fig 1 · Flow</figcaption></figure>`))).toEqual(['/: old style label: "Fig 1 · Flow"']);
+  });
+
+  it('leaves the search tool’s own files alone', () => {
+    expect(inspect(site(good, { 'pagefind/ui.css': '.a{text-transform:uppercase}' }))).toEqual([]);
+  });
+
+  it('does not ask a redirect page for a heading', () => {
+    expect(inspect(site(good, { 'old/index.html': '<meta http-equiv="refresh" content="0;url=/book/"><a href="/book/">x</a>' }))).toEqual([]);
+  });
+
+  it('says so when there is nothing to check', () => {
+    expect(() => inspect(mkdtempSync(join(tmpdir(), 'empty-')))).toThrow(/no pages/);
+  });
+});

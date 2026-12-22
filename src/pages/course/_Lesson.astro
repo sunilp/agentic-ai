@@ -4,11 +4,12 @@ import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 import NextPiece from '~/components/ruins/NextPiece.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
+import FilmWall from '~/components/ruins/FilmWall.astro';
 import YouTube from '~/components/universal/YouTube.astro';
 import { READING } from './_book';
 import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
 import { AMAZON_URL, chapterNumber } from '~/lib/book';
-import { first, second, third, upcomingTime, type Lesson } from './_lessons';
+import { lessons, upcomingTime, type Lesson } from './_lessons';
 
 interface Props {
   lesson: Lesson;
@@ -26,7 +27,6 @@ const reading = READING[lesson.n] ?? [];
 // The first chapter in the reading list with a number, so not one of the Foundations.
 const chapter = reading.map((x) => chapterNumber(x.slug)).find((n) => /^\d+$/.test(n));
 
-const lessons: Lesson[] = [first, second, third];
 const at = lessons.findIndex((l) => l.n === lesson.n);
 const [previous, next] = [lessons[at - 1], lessons[at + 1]];
 const nextIsOut = next && !upcomingTime(next);
@@ -58,11 +58,11 @@ function chapterUrl(at: string) {
 
     {time ? (
       <>
-        <img class="lesson-poster" src={lesson.poster} alt={lesson.title} width="1280" height="720" />
-        <p>This lesson is out {time}.</p>
+        <FilmWall><img src={lesson.poster} alt={lesson.title} width="1280" height="720" /></FilmWall>
+        <p class="lesson-out">This lesson is out {time}.</p>
       </>
     ) : (
-      <YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager />
+      <FilmWall><YouTube videoId={lesson.videoId} title={`${lesson.title} ${COURSE_TITLE}, lesson ${lesson.n}`} poster={lesson.poster} eager /></FilmWall>
     )}
     <p class="lesson-links">
       <a class="link" href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>
@@ -126,7 +126,7 @@ function chapterUrl(at: string) {
       title={next?.title}
       go={next && nextIsOut ? { href: next.href, label: 'Start the lesson' } : all}
       all={next && nextIsOut ? all : undefined}
-      back={previous && !upcomingTime(previous) && { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` }}
+      back={previous && !upcomingTime(previous) ? { href: previous.href, label: `Back to lesson ${previous.n}: ${previous.title}` } : undefined}
     >
       {next && !nextIsOut && <p>Out {upcomingTime(next)}.</p>}
       {Astro.slots.has('next') && <p><slot name="next" /></p>}
@@ -136,8 +136,7 @@ function chapterUrl(at: string) {
 </PageLayout>
 
 <style>
-  .lesson-poster { display: block; width: 100%; height: auto; }
-  .lesson-poster + p { margin: 14px 0 20px; font-size: 18px; line-height: 1.5; }
+  .lesson-out { margin: 14px 0 20px; font-size: 18px; line-height: 1.5; }
   .lesson-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 var(--space-6); font-size: 18px; line-height: 1.5; }
 
   .lesson-book { margin: 0 0 var(--space-7); padding: clamp(20px, 2.2vw, 30px) clamp(20px, 2.4vw, 32px); background: var(--sky); }

@@ -1,5 +1,5 @@
 /** The seven section pages: the painting beside the words, the scene, then everything the page held before. */
-import { look } from './look.mjs';
+import { look, settlePictures } from './look.mjs';
 
 const PLACES = [
   { path: '/book/', h1: 'Agentic AI for Serious Engineers', line: 'Start in the library', scene: 'candle', back: '/', next: '/patterns/', buy: ['book-hero', 'book-cover', 'book-row', 'book-end'], keeps: ['.book-contents', '.book-why', '.book-author'] },
@@ -8,7 +8,7 @@ const PLACES = [
   { path: '/architecture/', h1: 'Architecture', line: 'Decide where the weight goes', scene: 'arch', back: '/governance/', next: '/field-notes/', keeps: ['.arch-figure', '.arch-ledger', '.arch-related'] },
   { path: '/field-notes/', h1: 'Field Notes', line: 'Keep the one that cracked', scene: 'lisbon', back: '/architecture/', next: '/labs/', keeps: ['.entry-list'] },
   { path: '/labs/', h1: 'Labs', line: 'Never trust an echo', scene: 'gate', back: '/field-notes/', next: '/course/', keeps: ['.entry-list'] },
-  { path: '/course/', h1: 'Agentic AI from Scratch', line: 'Answer the hard questions first', scene: 'pebble', back: '/labs/', next: '/#avenue', buy: ['course-index'], keeps: ['.course-poster', '.lessons', '.book-map', 'main a[href="/videos/"]'] },
+  { path: '/course/', h1: 'Agentic AI from Scratch', line: 'Answer the hard questions first', scene: 'pebble', back: '/labs/', next: '/#avenue', buy: ['course-index'], keeps: ['.stairs', '.queue', '.lesson-jump', '.book-map', 'main a[href="/videos/"]'] },
 ];
 
 const parts = (want) => async (page) => {
@@ -135,6 +135,15 @@ const wheel = async (page) => {
   if (!/anti-pattern/.test(panel) || !/Replaced by/.test(panel)) faults.push(`the panel says "${panel}"`);
   if (/→/.test(panel)) faults.push('an arrow on a link');
   if (!(await page.locator('.wheel__mark--selected .wheel__mark-halo--selected').count())) faults.push('nothing marks the chosen one');
+  // Choose one with the keyboard and walk on to the panel: it still leads to the one that was chosen.
+  const marks = page.locator('.wheel__mark'), chosen = marks.nth(await marks.count() - 2);
+  const tab = page.context().browser().browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab'; // Safari's way to reach a link
+  await chosen.focus();
+  await page.keyboard.press('Space');
+  const wanted = await page.locator('.wheel__detail-link').getAttribute('href');
+  for (let n = 0; n < 3 && !(await page.evaluate(() => document.activeElement.matches('.wheel__detail-link'))); n++) await page.keyboard.press(tab);
+  const link = await page.evaluate(() => document.activeElement.getAttribute('href'));
+  if (link !== wanted) faults.push(`the keyboard chose ${wanted}, and the panel leads to ${link}`);
   return faults;
 };
 
@@ -177,6 +186,111 @@ const track = async (page) => {
   return faults;
 };
 
+/** The film fills the opening of its stone on every side, and does not show behind it. Used in the page. */
+const FILL = `window.fill = (film, stone, under = 0.015) => {
+  const at = stone.getBoundingClientRect(), f = film.getBoundingClientRect(), k = at.width / 1000;
+  const c = Object.assign(document.createElement('canvas'), { width: 1000, height: Math.round(1000 * stone.naturalHeight / stone.naturalWidth) }), pen = c.getContext('2d');
+  pen.drawImage(stone, 0, 0, c.width, c.height);
+  const clear = (x, y) => pen.getImageData(x, y, 1, 1).data[3] < 250;
+  // From the middle of the film to the first solid stone, each way.
+  const mx = Math.round((f.left + f.width / 2 - at.left) / k), my = Math.round((f.top + f.height / 2 - at.top) / k);
+  const reach = (dx, dy) => { let n = 0; while (clear(mx + dx * n, my + dy * n) && n < c.width) n++; return n; };
+  const gaps = { left: f.left - (at.left + (mx - reach(-1, 0)) * k), right: at.left + (mx + reach(1, 0)) * k - f.right, top: f.top - (at.top + (my - reach(0, -1)) * k), bottom: at.top + (my + reach(0, 1)) * k - f.bottom };
+  return Object.entries(gaps).flatMap(([side, gap]) => gap > 0.5 ? [gap.toFixed(1) + 'px of nothing ' + side + ' of the film'] : gap < -at.width * under ? ['the film shows ' + (-gap).toFixed(1) + 'px behind the stone, ' + side] : []);
+}`;
+
+/** The course is one wall: a flight of stairs, a window and a learner for each lesson, then the queue for the lessons to come. */
+const staircase = async (page) => {
+  await page.evaluate(settlePictures);
+  await page.evaluate(FILL);
+  return page.evaluate(() => {
+    const flights = [...document.querySelectorAll('.stairs > .flight')], faults = [];
+    const listed = document.querySelectorAll('.book-map li').length;
+    if (flights.length < 3 || flights.length !== listed) return [`${flights.length} lessons on the stairs, ${listed} in the reading list`];
+    const box = (e) => e.getBoundingClientRect(), mirrored = (e) => new DOMMatrix(getComputedStyle(e).transform).a < 0;
+    const meet = (a, b, slack = 1) => a.left < b.right - slack && b.left < a.right - slack && a.top < b.bottom - slack && b.top < a.bottom - slack;
+    /** Is there stone at this point of the screen? */
+    const stoneAt = (img) => {
+      const at = box(img), c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight }), pen = c.getContext('2d');
+      pen.drawImage(img, 0, 0);
+      const data = pen.getImageData(0, 0, c.width, c.height).data;
+      return (x, y) => {
+        const k = getComputedStyle(img).objectFit === 'cover' ? Math.max(at.width / c.width, at.height / c.height) : 0, pos = getComputedStyle(img).objectPosition.split(' ').map((p) => parseFloat(p) / 100);
+        const u = mirrored(img) ? at.right - x : x - at.left, v = y - at.top;
+        const px = Math.floor(k ? (u - (at.width - c.width * k) * pos[0]) / k : u / at.width * c.width), py = Math.floor(k ? (v - (at.height - c.height * k) * pos[1]) / k : v / at.height * c.height);
+        return px >= 0 && py >= 0 && px < c.width && py < c.height && data[(py * c.width + px) * 4 + 3] > 128;
+      };
+    };
+    let before;
+    flights.forEach((li, i) => {
+      const say = (fault) => faults.push(`lesson ${i + 1}: ${fault}`), $ = (s) => li.querySelector(s);
+      const [wall, film, stone, stairs, learner, words] = ['.flight__wall', '.flight__film', '.flight__surround', '.flight__stairs', '.flight__learner', '.flight__words'].map($);
+      if (![film?.querySelector('img') ?? film, stone, stairs, learner, wall?.querySelector('.flight__bricks')].every((e) => e?.naturalWidth)) return say('a piece is missing');
+      if (li.id !== `lesson-${i + 1}` || !document.querySelector(`.lesson-jump a[href="#lesson-${i + 1}"]`)) say('nothing jumps to it');
+      if (!words.innerText.trim().startsWith(`Lesson ${i + 1}: `)) say('it does not say which lesson it is');
+      const coming = /Out \d/.test(words.innerText), links = [...li.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      if (coming ? links.length : links.length !== 2 || links.some((h) => h !== `/course/lesson-${i + 1}/`)) say(`${coming ? 'not out yet, but ' : ''}leads to ${links.join(' and ') || 'nothing'}`);
+      for (const f of fill(film, stone)) say(f);
+
+      const w = box(wall), f = box(film), l = box(learner), t = box(words), solid = stoneAt(stairs);
+      const right = !mirrored(stairs);
+      if (before && before.right === right) say('the stairs do not turn');
+      if (before && before.src === stone.currentSrc.replace(/-\d+\.webp/, '')) say('the same window as the lesson before');
+      if (before && Math.abs(before.foot - w.top) > w.height * 0.12) say(`the stairs above end ${Math.round(w.top - before.foot)}px from its landing`);
+      if (innerWidth >= 600 && (f.left + f.width / 2 > w.left + w.width / 2) !== right) say('the window is over the high end of the stairs');
+      if (mirrored(learner) !== right) say('the learner looks away from the window');
+      const brick = stoneAt($('.flight__bricks'));
+      for (const down of [0.3, 0.6, 0.99]) for (const across of [0.1, 0.5, 0.9]) if (!brick(Math.min(innerWidth - 1, w.left + w.width * across), w.top + w.height * down)) say(`no wall behind the stairs, ${Math.round(across * 100)}% across and ${Math.round(down * 100)}% down`);
+      const x = l.left + l.width / 2, sole = l.bottom - w.height * 0.008;
+      if (!solid(x, l.bottom + w.height * 0.006) || solid(x, sole - w.height * 0.02)) say('the learner does not stand on a step');
+      if (l.top < w.top) say('the learner has no room for the head');
+      if (meet(l, f)) say('the learner stands before the film');
+      // The film is in front of nothing and behind nothing: no step crosses it.
+      for (let n = 0; n <= 20; n++) if (solid(f.left + f.width * n / 20, f.bottom - 2)) { say('the stairs cross the film'); break; }
+      if (words.scrollWidth > words.clientWidth + 1 || words.scrollHeight > words.clientHeight + 1) say('the words do not fit');
+      if (innerWidth < 1100) {
+        if (meet(t, f) || meet(t, l)) say('the slab covers the film or the learner');
+        if (t.left < Math.max(w.left, 0) || t.right > Math.min(w.right, innerWidth) || t.bottom > w.bottom) say('the slab hangs over the edge');
+        const inner = right ? t.right : t.left;
+        let step = w.top; while (step < w.bottom && !solid(inner, step)) step++;
+        if (t.top < step + w.height * 0.02) say('the slab covers a step');
+      } else if (t.left < w.right) say('the words run into the wall');
+      let foot = w.bottom + w.height * 0.2; const end = right ? w.right - w.width * 0.05 : w.left + w.width * 0.05; while (foot > w.top && !solid(end, foot)) foot--; while (foot > w.top && solid(end, foot)) foot--;
+      before = { right, src: stone.currentSrc.replace(/-\d+\.webp/, ''), foot };
+    });
+    const queue = document.querySelector('.queue'), floor = queue?.querySelector('.queue__landing');
+    if (!floor || !/Lessons? \d.* coming|That is all/.test(queue.innerText)) faults.push('nobody waits for the next lesson');
+    else {
+      const people = [...queue.querySelectorAll('.queue__people img')].filter((p) => p.offsetWidth), at = people.map(box), top = box(floor).top;
+      if (people.length < 4) faults.push(`${people.length} people in the queue`);
+      at.forEach((p, i) => { if (Math.abs(p.bottom - top) > box(floor).height * 0.5) faults.push(`person ${i + 1} in the queue floats ${Math.round(p.bottom - top)}px`); if (at[i + 1] && meet(p, at[i + 1])) faults.push(`people ${i + 1} and ${i + 2} in the queue overlap`); });
+    }
+    return faults;
+  });
+};
+
+/** A lesson's own page: its film hangs in the wall at Nalanda. Pressed, it comes forward and fills the width. */
+const filmWall = async (page, info) => {
+  await page.evaluate(settlePictures);
+  await page.evaluate(FILL);
+  const read = () => page.evaluate(() => {
+    const film = document.querySelector('.film-wall__film').getBoundingClientRect(), wall = document.querySelector('.film-wall').getBoundingClientRect();
+    return { film: film.width, ratio: film.width / film.height, wall: wall.width, text: document.querySelector('.reading__main .prose p').getBoundingClientRect().width, stone: document.querySelector('.film-wall__stone').checkVisibility({ visibilityProperty: true }), player: document.querySelector('.film-wall iframe')?.getBoundingClientRect().width ?? 0, link: !!document.querySelector('.film-wall a'), coming: /This lesson is out/.test(document.querySelector('.reading__main').innerText) };
+  });
+  const faults = await page.evaluate(() => fill(document.querySelector('.film-wall__film'), document.querySelector('.film-wall__stone'), 0.005));
+  const { link, coming } = await read();
+  if (link === coming) faults.push(coming ? 'not out yet, but it plays' : 'nothing to press');
+  if (!link) return faults;
+  await page.click('.film-wall a');
+  const on = await read();
+  if (!on.player) faults.push('the film does not start');
+  else if (on.player < on.film - 1) faults.push(`the player is ${Math.round(on.player)}px wide in a frame of ${Math.round(on.film)}px`);
+  if (on.stone) faults.push('the wall stays in front of the playing film');
+  if (on.film < Math.min(on.text, info?.width ?? Infinity) - 1) faults.push(`the playing film is ${Math.round(on.film)}px wide, and the text ${Math.round(on.text)}px`);
+  if (Math.abs(on.ratio - 16 / 9) > 0.02) faults.push(`the playing film is ${on.ratio.toFixed(2)} to 1`);
+  return faults;
+};
+
 export const places = {
   jobs: ({ visit, sizes, allSizes, pages }) => {
     const wanted = PLACES.filter((p) => !pages || pages.includes(p.path));
@@ -185,6 +299,8 @@ export const places = {
       ...wanted.flatMap((p) => (sizes ?? allSizes).map((s) => () => visit(p.path, s, { reducedMotion: 'reduce' }, beside))),
       ...['1440x900', '390x844'].map((s) => () => visit('/patterns/', s, {}, wheel)),
       () => visit('/patterns/', '390x844', { init: MOVED }, wheelLeftAlone),
+      ...(wanted.some((p) => p.path === '/course/') ? sizes ?? allSizes : []).map((s) => () => visit('/course/', s, { reducedMotion: 'reduce' }, staircase)),
+      ...(!pages || pages.some((p) => p.startsWith('/course/')) ? ['1920x1080', '1440x900', '1024x768', '390x844'] : []).flatMap((s) => [1, 2, 3].map((n) => `/course/lesson-${n}/`).filter((path) => !pages || pages.includes('/course/') || pages.includes(path)).map((path) => () => visit(path, s, { reducedMotion: 'reduce' }, filmWall))),
       () => visit('/labs/', '320x640', { reducedMotion: 'reduce' }, small),
       () => visit('/governance/', '390x844', {}, track),
       () => visit('/', '1440x900', {}, goingIn),

@@ -1,8 +1,7 @@
 /* Global stylesheet — imports tokens + reset, sets baseline element styles. */
 
 /* Self-hosted fonts (fontsource). */
-@import '@fontsource/marcellus/latin-400.css';
-@import '@fontsource/marcellus/latin-ext-400.css';
+@import '@fontsource/marcellus/400.css';
 @import '@fontsource-variable/albert-sans/wght.css';
 @import '@fontsource-variable/albert-sans/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';

@@ -1,5 +1,5 @@
 /** The pages without a place of their own: the hall above, one column under it, and the book at the end. */
-import { look } from './look.mjs';
+import { look, settlePictures } from './look.mjs';
 
 /** `has` is what the page is for, and the least there must be of it. */
 export const OTHERS = [
@@ -116,11 +116,29 @@ const bench = async (page, info) => {
   return faults;
 };
 
+/** An engraving is printed on the page itself: its blank paper is never lighter than the page, and at most 5 of 255 darker, which is noise in the file. */
+const paper = (which) => async (page) => {
+  await page.evaluate(settlePictures);
+  const picture = page.locator('.entry-row__art--spot img, .spot__img')[which]();
+  await picture.scrollIntoViewIfNeeded();
+  const at = await picture.boundingBox(), shot = (await page.screenshot()).toString('base64');
+  return page.evaluate(async ({ at, shot }) => {
+    const im = Object.assign(new Image(), { src: `data:image/png;base64,${shot}` });
+    await im.decode();
+    const pen = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d');
+    pen.drawImage(im, 0, 0);
+    const colour = (x, y) => [...pen.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+    const [inside, outside] = [colour(at.x + 6, at.y + 6), colour(at.x - 6, at.y + 6)];
+    return inside.every((v, i) => v <= outside[i] && v >= outside[i] - 5) ? [] : [`the engraving shows as a box: its paper is ${inside}, the page is ${outside}`];
+  }, { at, shot });
+};
+
 export const others = {
   jobs: ({ visit, pages, sizes, allSizes }) => {
     const some = OTHERS.filter((p) => !pages || pages.includes(p.path));
     const jobs = some.flatMap((p) => (sizes ?? allSizes).map((size) => () => visit(p.path, size, plain, other(p))));
     if (!pages) jobs.push(() => visit('/', '1024x768', plain, hidden));
+    for (const path of ['/labs/', '/labs/what-survives-without-the-sdk/'].filter((p) => !pages || pages.includes(p))) for (const size of ['1440x900', '390x844']) jobs.push(...['first', 'last'].map((which) => () => visit(path, size, plain, paper(which)))); // in a list the first is large, the rest are small copies
     if (some.some((p) => p.path === '/bench/')) for (const size of sizes ?? ['1440x900', '390x844', '320x640']) jobs.push(() => visit('/bench/', size, plain, bench));
     return jobs;
   },

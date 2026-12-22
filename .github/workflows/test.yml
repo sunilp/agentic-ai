@@ -25,6 +25,10 @@ jobs:
 
       - run: pnpm test
 
+      - run: pnpm build
+
+      - run: pnpm check:dist
+
       # Lab 009's tests: standard library only. They start the Lab's services on localhost,
       # and include the check that the observer imports no other Lab module.
       - uses: actions/setup-python@v5
