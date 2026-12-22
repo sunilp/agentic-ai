@@ -37,6 +37,9 @@ jobs:
 
       - run: pnpm build
 
+      # Missing pictures, links that lead nowhere, leftovers of the old look. A fault stops the deploy.
+      - run: pnpm check:dist
+
       - uses: actions/configure-pages@v4
 
       - uses: actions/upload-pages-artifact@v3
