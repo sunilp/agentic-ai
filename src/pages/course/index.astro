@@ -12,6 +12,7 @@ import {
 import { first, second, third } from './_lessons';
 
 const lessons = [first, second, third];
+const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
 const webp = (src: string) => src.replace(/\.png$/, '.webp');
 const two = (n: number) => String(n).padStart(2, '0');
 ---
@@ -19,7 +20,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 <PageLayout
   title={`${COURSE_TITLE}: a free video course on AI agents`}
   description="A free video course on building AI agents, in nine lessons, from beginner to advanced. Each lesson has a video, code you can run and saved runs you can replay."
-  ogImage={first.poster}
+  ogImage={COVER}
 >
   <Container maxWidth="1080px">
     <IndexHeader
@@ -32,8 +33,8 @@ const two = (n: number) => String(n).padStart(2, '0');
       </div>
       <a slot="aside" class="course-poster" href={first.href} aria-label={`Lesson 1: ${first.title}`}>
         <picture>
-          <source srcset={webp(first.poster)} type="image/webp" />
-          <img src={first.poster} alt="" width="1280" height="720" loading="eager" decoding="async" />
+          <source srcset={webp(COVER)} type="image/webp" />
+          <img src={COVER} alt="" width="1280" height="720" loading="eager" decoding="async" />
         </picture>
       </a>
     </IndexHeader>
