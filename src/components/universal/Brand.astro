@@ -1,33 +1,27 @@
 ---
-/**
- * Brand — typographic wordmark, the name in Marcellus.
- * The ring-gate logo mark lives in the favicon + footer colophon, not here.
- */
-interface Props {
-  size?: 'sm' | 'md' | 'lg';
-}
-const { size = 'md' } = Astro.props;
+/** The coin, the Lab's name, and Sunil's name small below it. */
+import Coin from '~/components/ruins/Coin.astro';
 ---
 
-<a href="/" class:list={['brand', `brand--${size}`]}>
-  <span class="brand__title">Agent Engineering&nbsp;<span class="brand__accent">Lab</span></span>
+<a href="/" class="brand">
+  <Coin />
+  <span class="brand__name">Agent Engineering Lab<small>Sunil Prakash</small></span>
 </a>
 
 <style>
-  .brand { display: inline-flex; align-items: baseline; color: var(--ink); text-decoration: none; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+  .brand__name { font-family: var(--font-display); font-size: 22px; line-height: 1; white-space: nowrap; }
+  .brand__name small { display: block; margin-top: 5px; font-family: var(--font-body); font-size: 14px; color: var(--soft); }
+  .brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-  .brand__title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1;
+  @media (max-width: 1240px) {
+    .brand { gap: 9px; }
+    .brand__name { font-size: 19px; }
+    .brand :global(.coin-box) { width: 44px; }
   }
-
-  .brand__accent { color: var(--accent); }
-
-  .brand--sm .brand__title { font-size: 19px; }
-  .brand--md .brand__title { font-size: 24px; }
-  .brand--lg .brand__title { font-size: 32px; }
-
-  .brand:hover .brand__accent { color: var(--ink); }
+  @media (max-width: 1000px) {
+    .brand { gap: 8px; }
+    .brand__name { font-size: clamp(16px, 4.7vw, 20px); }
+    .brand :global(.coin-box) { width: 38px; }
+  }
 </style>

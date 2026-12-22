@@ -45,7 +45,6 @@ const n = (c: number) => (c === 0 ? 'No blueprint yet' : `${c} ${c === 1 ? 'blue
 <PageLayout
   title="Architecture — Agent Engineering Lab"
   description="Architectural blueprints for AI systems. Each one specifies a layer, names the decisions it forces, and says where the pattern breaks."
-  currentNav="Architecture"
 >
   <Container maxWidth="1080px">
     <header class="arch-hero">
@@ -172,7 +171,7 @@ const n = (c: number) => (c === 0 ? 'No blueprint yet' : `${c} ${c === 1 ? 'blue
   .arch-layer--empty { padding: var(--space-5) 0; }
   @media (min-width: 900px) {
     .arch-layer { grid-template-columns: 250px minmax(0, 1fr); gap: var(--space-8); }
-    .arch-layer__header { position: sticky; top: 96px; align-self: start; }
+    .arch-layer__header { position: sticky; top: calc(var(--stuck) + 24px); align-self: start; }
   }
   .arch-layer__title { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3.6vw, 40px); line-height: 1.05; margin: 0; }
   .arch-layer__question { font-family: var(--font-body); font-size: 19px; line-height: 1.35; color: var(--ink); margin: var(--space-2) 0 0; }

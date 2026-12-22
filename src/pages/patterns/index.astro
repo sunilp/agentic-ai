@@ -67,7 +67,6 @@ const patternTermSet = {
 <PageLayout
   title="Patterns, Agent Engineering Lab"
   description="A pattern language for shipping agentic systems. Authority, control and evidence patterns, each with its forces, its boundary and its attribution."
-  currentNav="Patterns"
   ogImage="/assets/og/patterns.png"
 >
   <Container>
@@ -297,7 +296,7 @@ const patternTermSet = {
   .pat-group__line { font-size: 17px; line-height: 1.45; color: var(--soft); margin-top: var(--space-2); }
   @media (min-width: 900px) {
     .pat-group { grid-template-columns: 250px minmax(0, 1fr); gap: var(--space-8); }
-    .pat-group__header { position: sticky; top: 96px; align-self: start; }
+    .pat-group__header { position: sticky; top: calc(var(--stuck) + 24px); align-self: start; }
   }
   .pat-list__item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: baseline; }
   .pat-list__item:first-child { padding-top: 4px; }

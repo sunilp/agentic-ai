@@ -1,0 +1,116 @@
+/*
+ * The homepage's walk. Each place is a section as tall as the screen under the header:
+ * a painting, sometimes a near pillar, and words on its open sky.
+ *
+ * Written so the first screen is the same before and after scripts/walk.ts starts.
+ * Everything that only applies to walking hangs off [data-walk="on"].
+ */
+.walk { --stage: max(calc(100svh - var(--stuck)), 540px); /* 540 is also in walk.ts */ position: relative; background: var(--page); }
+
+/* A place is as tall as the stage, and taller if a reader's letters need it. */
+.place { position: relative; display: grid; align-items: start; min-height: var(--stage); }
+.place--hall { display: block; }
+
+.scene { position: absolute; inset: 0; height: var(--stage); overflow: hidden; background: var(--sky); container-type: size; }
+
+/* The painting covers the scene, with its centre kept in view. */
+.scene .painting img {
+  --w: max(100cqw, 150cqh);
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  object-position: clamp(100cqw - var(--w), 50cqw - var(--centre) * var(--w), 0px) 60%;
+  transform: scale(var(--zoom, 1));
+}
+
+/* The near pillar stands on the side of the words. On a phone only the hall has them, one each side. */
+.pillar img {
+  position: absolute; top: -4%; height: 108%; width: auto; max-width: none;
+  --k: var(--near, 1); --lift: calc((1 - var(--k)) * 42%);
+}
+.pillar--l img { left: 8%; transform-origin: 0 0; transform: translate(calc(var(--shaft) * -100% - var(--slip, 0px)), var(--lift)) scale(var(--k)); }
+.pillar--r img { left: 92%; transform-origin: 50% 0; transform: translate(calc((var(--shaft) - 1) * 100% + var(--slip, 0px)), var(--lift)) scale(calc(var(--k) * -1), var(--k)); }
+.place--hall .pillar { display: none; }
+
+.words { position: relative; box-sizing: border-box; }
+.words h1 { margin: 0; font-size: clamp(40px, 4.7vw, 82px); line-height: 1.05; letter-spacing: -0.012em; }
+.words h2 { margin: 0; font-size: clamp(33px, 3.6vw, 60px); line-height: 1.08; letter-spacing: -0.01em; }
+.words p { margin: 18px 0 0; font-size: clamp(19px, 1.18vw, 25px); line-height: 1.5; text-wrap: pretty; }
+.words .acts { margin-top: 26px; }
+
+.words--hero { min-height: var(--stage); margin-left: 27%; width: 46%; padding: 6svh 0 24px; text-align: center; }
+.words--hero p { max-width: 44ch; margin-inline: auto; text-wrap: balance; }
+.words--hero .acts { justify-content: center; }
+
+.words--key { display: grid; gap: 28px; max-width: 720px; margin: 0 auto; padding: 64px 24px 72px; text-align: center; }
+.words--key h2 { font-size: clamp(27px, 2.6vw, 44px); line-height: 1.15; }
+.words--key p { margin-top: 4px; }
+
+.words--side { padding: 9svh 0 24px; width: clamp(300px, 27.5vw, 520px); }
+.words--l { margin-left: max(18vw, calc(8vw + 118px)); }
+.words--r { margin-left: 56vw; }
+.words--bare { width: clamp(330px, 34vw, 600px); }
+
+.words--end {
+  place-self: end center; margin: 7svh 0; width: min(1120px, calc(100% - 36px));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(22px, 3vw, 44px); align-items: center;
+  padding: clamp(18px, 2.6vw, 38px); background: #f6f9ff;
+}
+.words--end > img { display: block; height: clamp(230px, 44svh, 420px); width: auto; box-shadow: 0 16px 36px -10px rgb(74 52 0 / 0.53); }
+.words--end h2 { font-size: clamp(28px, 3.1vw, 46px); }
+
+@media (max-width: 1199px) {
+  .place:not(.place--hall) .pillar { display: none; }
+  .words--side, .words--bare { width: 36vw; }
+  .words--l { margin-left: 5vw; }
+  .words--r { margin-left: 59vw; width: 37vw; }
+}
+
+/* On a phone the picture is on top and the words are below it on plain ground. */
+@media (max-width: 820px) {
+  .walk { --cut: clamp(200px, calc(100svh - 400px), 54svh); } /* the words need about 350px */
+  .scene { height: var(--cut); }
+  .place--avenue .scene { height: var(--stage); }
+  .place:not(.place--avenue) .scene::after { content: ''; position: absolute; inset: auto 0 0; height: 16%; background: linear-gradient(rgb(238 243 253 / 0), var(--page)); }
+  .place--hall .pillar { display: block; }
+  .pillar img { top: -4%; height: 102%; }
+  .place--hall .pillar--l img { left: 7.5%; }
+  .place--hall .pillar--r img { left: 92.5%; }
+
+  .words--hero, .words--side, .words--bare { margin: 0 20px; padding-top: calc(var(--cut) + 2px); width: auto; text-align: left; }
+  .words h1 { font-size: clamp(31px, 8.6vw, 40px); }
+  .words h2 { font-size: clamp(28px, 7.6vw, 36px); }
+  .words p { margin-top: 10px; font-size: 17.5px; line-height: 1.45; }
+  .words .acts { margin-top: 16px; }
+  .words--hero p { margin-inline: 0; }
+  .words--hero .acts { justify-content: flex-start; }
+  .words--key { gap: 16px; padding: 28px 20px 40px; text-align: left; }
+  .words--key h2 { font-size: 24px; }
+  .words--key p { margin-top: 0; }
+
+  .words--end { place-self: start stretch; margin: 26px 18px; width: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
+  .words--end > img { height: 24svh; }
+  .words--end .acts { justify-content: center; }
+  .words--end .coin-box { width: 92px; }
+  @media (max-height: 640px) { .words--end { gap: 10px; } .words--end > img { height: 17svh; } }
+}
+
+/* While the walk gets ready, only the hall is fetched. */
+.walk[data-walk="pending"] .place:not(.place--hall) .scene { display: none; }
+
+/* The words would not fit beside the paintings, because the letters are very large: they go below them. */
+.walk[data-walk="below"] { --stage: 58svh; --cut: 58svh; }
+.walk[data-walk="below"] .words:not(.words--key, .words--end) { min-height: 0; margin-inline: auto; padding: calc(var(--cut) + 24px) 0 48px; width: min(100% - 40px, 760px); }
+.walk[data-walk="below"] .words--end { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+
+/* ---- Walking: every place stands in the same spot, and only one is open. ---- */
+.walk[data-walk="on"] .walk__stage { position: sticky; top: var(--stuck); height: var(--stage); overflow: hidden; isolation: isolate; }
+.walk[data-walk="on"] .place { position: absolute; inset: 0; min-height: 0; pointer-events: none; }
+.walk[data-walk="on"] .place:not([data-near]) :is(.scene, .words img) { display: none; }
+.walk[data-walk="on"] .painting img { will-change: transform; }
+/* Hidden words stay reachable: a keyboard or a screen reader can still get to them. */
+.walk[data-walk="on"] .words { z-index: 2; }
+.walk[data-walk="on"] :is(.words--hero, .words--side) { position: absolute; inset: 0 0 auto; min-height: 0; padding-bottom: 0; }
+.walk[data-walk="on"] .words[data-seen] { pointer-events: auto; }
+.walk[data-walk="on"] .words--key { position: absolute; top: 7svh; left: 27.5%; width: 45%; max-width: none; margin: 0; padding: 0; gap: 22px; }
+@media (max-width: 820px) {
+  .walk[data-walk="on"] .words--key { top: calc(var(--cut) + 2px); left: 20px; right: 20px; width: auto; gap: 14px; }
+}

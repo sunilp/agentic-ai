@@ -243,7 +243,7 @@ a.gov-step__row:hover .gov-step__t { text-decoration: underline; text-decoration
   .gov-shell { display: grid; grid-template-columns: var(--rail) minmax(0, var(--reader-max)); column-gap: var(--gap); }
   .gov-main { margin: 0; width: 100%; }
   .gov-bar { display: none; }
-  .gov-rail { display: block; position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 72px); overflow-y: auto; padding: var(--space-6) 8px var(--space-6) 8px; scrollbar-width: thin; }
+  .gov-rail { display: block; position: sticky; top: var(--stuck); align-self: start; max-height: calc(100vh - var(--stuck)); overflow-y: auto; padding: var(--space-6) 8px var(--space-6) 8px; scrollbar-width: thin; }
   /* Wide figures break out to the right only, into the space the rail leaves free. */
   .gov-shell .gov-figure--wide,
   .gov-shell .prose .gov-figure--wide,

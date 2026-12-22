@@ -1,9 +1,7 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import HeroEditorial from '~/components/homepage/HeroEditorial.astro';
-import LatestFeed from '~/components/homepage/LatestFeed.astro';
-import HomeContents from '~/components/homepage/HomeContents.astro';
+import Walk from '~/components/ruins/Walk.astro';
+import Latest from '~/components/ruins/Latest.astro';
 ---
 
 <PageLayout
@@ -11,9 +9,6 @@ import HomeContents from '~/components/homepage/HomeContents.astro';
   description="A field guide to building reliable, evaluable, production-grade agent systems. Book + Lab Reports + Field Notes + Recipes."
   ogImage="/og-default.png"
 >
-  <Container>
-    <HeroEditorial />
-    <HomeContents />
-    <LatestFeed />
-  </Container>
+  <Walk />
+  <Latest />
 </PageLayout>
