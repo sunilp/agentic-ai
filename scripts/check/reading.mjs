@@ -314,7 +314,7 @@ const order = async (page) => page.evaluate(async () => {
   const faults = [];
   const read = async (path) => new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
   const next = (doc) => doc.querySelector('.next-piece .btn')?.getAttribute('href');
-  for (const [index, links] of [['/field-notes/', '.entry-list a'], ['/labs/', '.entry-list a'], ['/signal/', '.entry-list a'], ['/recipes/', '.entry-list a'], ['/evidence/', '.ledger__name a'], ['/projects/', '.ledger__name a']]) {
+  for (const [index, links] of [['/field-notes/', '.entry-list a'], ['/labs/', '.entry-list a'], ['/signal/', '.entry-list a'], ['/recipes/', '.entry-list a'], ['/evidence/', '.ledger__name a[href^="/evidence/"]'], ['/projects/', '.ledger__name a']]) {
     const list = [...new Set([...(await read(index)).querySelectorAll(links)].map((a) => a.getAttribute('href')))];
     if (!list.length) faults.push(`${index} lists nothing`);
     for (const [i, path] of list.entries()) {

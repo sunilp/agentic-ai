@@ -7,17 +7,19 @@ import { readFileSync } from 'node:fs';
 export const RUN = 'docs/proof/runs/ref-sonnet55-2026-11-v22';
 export const REPEATS = 'docs/proof/runs/var-sonnet55-2026-11-v22';
 
-interface Answer { repeat: number; escalated: boolean; cost_usd: number; latency_ms: number; score: { passed: boolean } }
+interface Answer { case_id: string; answer: string; calls: unknown[]; repeat: number; escalated: boolean; cost_usd: number; latency_ms: number; score: { passed: boolean } }
 
 export interface Setup {
   arm: string;
   name: string;
   asked: number;
-  right: number;
-  /** Right, and given without sending the question to a person. */
-  rightAlone: number;
-  toPerson: number;
-  /** The 95 percent range of the share it gets right. */
+  passed: number;
+  /** Passed, and not flagged for a person. */
+  passedAlone: number;
+  flagged: number;
+  /** Stopped by the relevance check, before any call to the model. */
+  stopped: number;
+  /** The 95 percent range of the share that passes. */
   range: [number, number];
   /** Average cost of a question, in US dollars. */
   cost: number;
@@ -36,12 +38,12 @@ const NAMES: Record<string, string> = {
 };
 
 // Split on the newline only: an answer may hold other line separators.
-const answers = (dir: string, arm: string): Answer[] =>
+export const records = (dir: string, arm: string): Answer[] =>
   readFileSync(`${dir}/${arm}.jsonl`, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 /** Wilson's 95 percent range. */
-export function range(right: number, asked: number): [number, number] {
-  const z = 1.96, p = right / asked, z2 = z * z / asked;
+export function range(passed: number, asked: number): [number, number] {
+  const z = 1.96, p = passed / asked, z2 = z * z / asked;
   const mid = p + z2 / 2, half = z * Math.sqrt(p * (1 - p) / asked + z2 / (4 * asked));
   return [(mid - half) / (1 + z2), (mid + half) / (1 + z2)];
 }
@@ -52,19 +54,21 @@ const middle = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.ceil
 const count = <T>(xs: T[], yes: (x: T) => boolean) => xs.filter(yes).length;
 
 export const setups = (): Setup[] => Object.entries(NAMES).map(([arm, name]) => {
-  const all = answers(RUN, arm), right = count(all, (a) => a.score.passed);
+  const all = records(RUN, arm), passed = count(all, (a) => a.score.passed);
   return {
-    arm, name, asked: all.length, right,
-    rightAlone: count(all, (a) => a.score.passed && !a.escalated),
-    toPerson: count(all, (a) => a.escalated),
-    range: range(right, all.length),
+    arm, name, asked: all.length, passed,
+    passedAlone: count(all, (a) => a.score.passed && !a.escalated),
+    flagged: count(all, (a) => a.escalated),
+    stopped: count(all, (a) => a.calls.length === 0),
+    range: range(passed, all.length),
     cost: all.reduce((sum, a) => sum + a.cost_usd, 0) / all.length,
     ms: middle(all.map((a) => a.latency_ms)),
   };
 });
 
-/** How many of the questions a setup got right, each time it was run again. */
-export function repeats(arm: string): number[] {
-  const all = answers(REPEATS, arm);
-  return [...new Set(all.map((a) => a.repeat))].sort((a, b) => a - b).map((r) => count(all, (a) => a.repeat === r && a.score.passed));
+/** The repeat runs: how many answers passed each time and, in all, how many were asked and how many were not flagged. */
+export function repeats(arm: string): { passed: number[]; asked: number; unflagged: number } {
+  const all = records(REPEATS, arm);
+  const passed = [...new Set(all.map((a) => a.repeat))].sort((a, b) => a - b).map((r) => count(all, (a) => a.repeat === r && a.score.passed));
+  return { passed, asked: all.length, unflagged: count(all, (a) => !a.escalated) };
 }

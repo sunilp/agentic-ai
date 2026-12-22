@@ -7,14 +7,15 @@ dia-scoring-v2.2:
 
 - correctness is the share of the expected answer's key words that the answer has
 - grounded is 1 if the answer cites the file that holds the answer, 0.5 if it
-  cites only other files, and 0 if it cites none
+  cites only other files, and 0 if it cites none. File names are compared, not
+  folders.
 - the score is correctness times 0.6 plus grounded times 0.4, and 0.7 passes
 - citing a file the agent never retrieved fails the answer
-- a question the documents cannot answer passes if the agent sends it to a
-  person or says it cannot answer
+- a question the documents cannot answer passes if the agent flags it for a
+  person or says it cannot answer, whatever else it says
 
-It matches words. It cannot tell a right number from a wrong one when an answer
-has both.
+It matches words, so a pass does not mean the answer is right. All 17 answers to
+question tc09 pass, and none of them gives the 0.6 it asks for.
 """
 
 from __future__ import annotations
@@ -26,7 +27,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE.parents[2] / "project" / "doc-intelligence-agent" / "evals" / "dataset.jsonl"
-RUNS = ("ref-sonnet55-2026-11-v22", "var-sonnet55-2026-11-v22")
+# Every setup in each run, and how many times it was run.
+RUNS = {
+    "ref-sonnet55-2026-11-v22": (
+        ("workflow", "agent", "multi", "workflow_h", "agent_h", "workflow_h_ungated", "agent_h_ungated"), 1),
+    "var-sonnet55-2026-11-v22": (("workflow", "agent"), 5),
+}
 WEIGHTS = {"correctness": 0.6, "grounded": 0.4}
 PASS = 0.7
 
@@ -128,18 +134,27 @@ def score(question: dict, record: dict) -> dict:
     if question["category"] == "no_answer" or question["expected_answer"].strip().lower() == "escalate":
         ok = record["escalated"] or any(phrase in answer.lower() for phrase in CANNOT)
         value = 1.0 if ok else 0.0
-        return {"correctness": value, "grounded": value, "weighted": value, "passed": ok}
+        return {"correctness": value, "grounded": value, "weighted": value, "passed": ok,
+                "failures": [] if ok else ["escalation_missed"]}
     right = correctness(question["expected_answer"], answer)
     names = cited(answer)
     holds = {s.rsplit("/", 1)[-1] for s in question["expected_sources"]}
     seen = {c["source"].rsplit("/", 1)[-1] for c in record["citations"]}
     grounded = 0.0 if not names else 1.0 if names & holds else 0.5
     total = round(right * WEIGHTS["correctness"] + grounded * WEIGHTS["grounded"], 4)
+    failures = [tag for tag, yes in (
+        ("incorrect", right < 0.5),
+        ("no_citation", not names),
+        ("wrong_source", bool(names) and not names & holds),
+        ("hallucinated", not names <= seen),
+        ("false_escalation", record["escalated"]),
+    ) if yes]
     return {
         "correctness": right,
         "grounded": grounded,
         "weighted": total,
         "passed": total >= PASS and names <= seen,
+        "failures": failures,
     }
 
 
@@ -151,25 +166,27 @@ def lines(path: Path) -> list[dict]:
 def main() -> int:
     questions = {q["id"]: q for q in lines(QUESTIONS)}
     wrong = 0
-    for run in RUNS:
+    for run, (setups, times) in RUNS.items():
         print(run)
-        for path in sorted((HERE / run).glob("*.jsonl")):
-            if path.stem == "verifier_recall":  # a separate test, with no scores
-                continue
-            records = lines(path)
+        for setup in setups:
+            records = lines(HERE / run / f"{setup}.jsonl")
+            expected = sorted((q, n) for q in questions for n in range(times))
+            if sorted((r["case_id"], r["repeat"]) for r in records) != expected:
+                wrong += 1
+                print(f"  {setup}: an answer is missing or there twice")
             passed = 0
             for record in records:
                 question = questions[record["case_id"]]
                 if record["query"] != question["query"]:
-                    raise SystemExit(f"{path.name} {record['case_id']}: not the question in the test set")
+                    raise SystemExit(f"{setup} {record['case_id']}: not the question in the test set")
                 ours = score(question, record)
                 passed += ours["passed"]
                 saved = {k: record["score"][k] for k in ours}
                 if saved != ours:
                     wrong += 1
-                    print(f"  {path.stem} {record['case_id']} repeat {record['repeat']}: saved {saved}, now {ours}")
-            print(f"  {path.stem}: {passed} of {len(records)} right")
-    print("Every score matches." if not wrong else f"{wrong} scores do not match.")
+                    print(f"  {setup} {record['case_id']} repeat {record['repeat']}: saved {saved}, now {ours}")
+            print(f"  {setup}: {passed} of {len(records)} pass")
+    print("Every answer is here, and every score matches." if not wrong else f"Problems found: {wrong}")
     return 1 if wrong else 0
 
 

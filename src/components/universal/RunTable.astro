@@ -9,9 +9,9 @@ const rows = setups();
   <thead>
     <tr>
       <th scope="col">Setup</th>
-      <th scope="col">Right, of {rows[0].asked}</th>
-      <th scope="col">Right without a person</th>
-      <th scope="col">Sent to a person</th>
+      <th scope="col">Passed, of {rows[0].asked}</th>
+      <th scope="col">Passed, not flagged</th>
+      <th scope="col">Flagged for a person</th>
       <th scope="col">Average cost, US cents</th>
       <th scope="col">Typical time, seconds</th>
     </tr>
@@ -20,9 +20,9 @@ const rows = setups();
     {rows.map((s) => (
       <tr>
         <th scope="row">{s.name}</th>
-        <td>{s.right}</td>
-        <td>{s.rightAlone}</td>
-        <td>{s.toPerson}</td>
+        <td>{s.passed}</td>
+        <td>{s.passedAlone}</td>
+        <td>{s.flagged}</td>
         <td>{(s.cost * 100).toFixed(1)}</td>
         <td>{(s.ms / 1000).toFixed(1)}</td>
       </tr>

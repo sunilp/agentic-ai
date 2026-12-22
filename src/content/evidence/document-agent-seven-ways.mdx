@@ -22,30 +22,30 @@ export const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 export const pc = (x) => Math.round(x * 100);
 export const cents = (x) => (x * 100).toFixed(1);
 
-The [Document Intelligence Agent](/projects/doc-intelligence-agent/) answers questions about this project's own code and design notes. We ran it seven ways on the same {s.agent.asked} questions.
+The [Document Intelligence Agent](/projects/doc-intelligence-agent/) answers questions about this project's own code and design notes. We ran it seven ways on the same {s.agent.asked} questions. The next edition of the book uses this run in place of its older numbers.
 
 <RunTable />
 
-An answer is right when it has enough of the expected words and cites the file they come from. A question the documents cannot answer is right when the agent says so, or sends it to a person.
+A script scores each answer. Up to 60 points are for the expected words, and up to 40 for citing the file that holds the answer. It takes 70 to pass, and citing a file the agent never saw fails the answer. A question the documents cannot answer passes when the agent flags it for a person or says it cannot answer.
 
 ## What it shows
 
-**The single agent got the most right, and answered nothing alone.** It got {s.agent.right} of {s.agent.asked}, and sent all {s.agent.toPerson} to a person. It hands a question over when its confidence is below 0.6, and no answer got that far. The workflow and the multi-agent system hand over below 0.3. So the third column mostly shows where that line was set. It does not show that one design can be left alone and another cannot.
+**The single agent passed the most, and flagged everything.** It passed {s.agent.passed} of {s.agent.asked}, and flagged all {s.agent.flagged} answers for a person. It flags an answer when its confidence is below 0.6, and in this run no answer got that far. The workflow and the multi-agent system flag below 0.3. So the third column mostly shows where that line was set. It does not show that one design can be left alone and another cannot.
 
-**More agents cost more and did not help here.** The multi-agent system cost {cents(s.multi.cost)} cents a question against {cents(s.workflow.cost)} for the workflow, and got {s.multi.right} right against {s.workflow.right}.
+**More agents cost more and did not help here.** The multi-agent system cost {cents(s.multi.cost)} cents a question against {cents(s.workflow.cost)} for the workflow, and passed {s.multi.passed} against {s.workflow.passed}.
 
-**A strict check stopped too much.** The hardened setups send a question to a person, before the model sees it, when the best passage found scores below 0.5. That stopped {s.workflow_h.toPerson} of the {s.workflow_h.asked} questions, and only {s.workflow_h.right} came out right. With that check off, the same setups got {s.workflow_h_ungated.right} and {s.agent_h_ungated.right}. Test a limit like this on your own documents before you rely on it.
+**A strict check stopped too much.** The hardened setups flag a question before the model sees it, when the best passage found scores below 0.5. That stopped {s.workflow_h.stopped} of the {s.workflow_h.asked} questions, and only {s.workflow_h.passed} passed. With that check off, the same setups passed {s.workflow_h_ungated.passed} and {s.agent_h_ungated.passed}. Test a limit like this on your own documents before you rely on it.
 
 ## How steady it is
 
-We ran the workflow and the single agent {again.agent.length} more times. The workflow got {sum(again.workflow)} of {again.workflow.length * s.workflow.asked} right, between {Math.min(...again.workflow)} and {Math.max(...again.workflow)} each time. The single agent got {sum(again.agent)}, between {Math.min(...again.agent)} and {Math.max(...again.agent)}. The other setups ran once.
+We ran the workflow and the single agent {again.agent.passed.length} more times. The workflow passed {sum(again.workflow.passed)} of {again.workflow.asked}, between {Math.min(...again.workflow.passed)} and {Math.max(...again.workflow.passed)} each time. The single agent passed {sum(again.agent.passed)}, between {Math.min(...again.agent.passed)} and {Math.max(...again.agent.passed)}, and left {again.agent.unflagged} of its {again.agent.asked} answers unflagged. The other setups ran once.
 
 ## What it does not show
 
-- **It is a small test.** With {s.agent.asked} questions, {s.agent.right} right fits a true rate anywhere from {pc(s.agent.range[0])} to {pc(s.agent.range[1])} percent, and {s.multi.right} right fits {pc(s.multi.range[0])} to {pc(s.multi.range[1])}. Those overlap.
-- **The scoring matches words.** It cannot tell a right number from a wrong one when an answer has both.
+- **A pass does not mean the answer is right.** The script matches words. One question asks for the agent's own confidence limit. Every answer to it passed, and none of them gave the 0.6.
+- **It is a small test.** With {s.agent.asked} questions, {s.agent.passed} passes fit a true rate anywhere from {pc(s.agent.range[0])} to {pc(s.agent.range[1])} percent, and {s.multi.passed} fit {pc(s.multi.range[0])} to {pc(s.multi.range[1])}. Those overlap.
 - **It is one model on one set of documents,** and the documents are this project's own.
-- **You can check the scores, but you cannot repeat the run yet.** It used a newer version of the agent than the one in the repo.
+- **You can check the scores, but you cannot repeat the run yet.** It used a newer version of the agent, which comes out with the next edition.
 
 ## Check it yourself
 

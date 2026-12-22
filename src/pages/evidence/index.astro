@@ -21,10 +21,10 @@ const withdrawn = entries.filter((e) => e.data.status === 'withdrawn');
 
 <PageLayout
   title="Evidence — Agent Engineering Lab"
-  description="The lab experiments that publish their code and their results, and worked examples of traces and failures."
+  description="The experiments that publish their results, and worked examples of traces and failures."
 >
   <ReadingPage wide>
-    <ReadingHead slot="head" title="Evidence" dek="These experiments publish their code and their results, so you can check them yourself." />
+    <ReadingHead slot="head" title="Evidence" dek="These experiments publish their results, so you can check them yourself." />
     <div class="ledger">
       {measured.map((e) => (
         <section class="ledger__entry">
