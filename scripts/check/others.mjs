@@ -71,7 +71,7 @@ const other = (want) => async (page, info) => {
   return faults;
 };
 
-/** The Bench and the "not found" page stay out of menus, lists, search and the sitemap. Articles may still link to the Bench. */
+/** The Bench and the "not found" page stay out of menus, lists, search and the sitemap. Nothing listed links to the Bench. */
 const hidden = async (page) => page.evaluate(async () => {
   const faults = [], text = async (path) => (await fetch(path)).text();
   const read = async (path) => new DOMParser().parseFromString(await text(path), 'text/html');
@@ -89,7 +89,8 @@ const hidden = async (page) => page.evaluate(async () => {
   const linking = docs.filter(([, doc]) => doc.querySelector('a[href^="/bench/"]'));
   if (linking.length) faults.push(`${linking.length} pages link to the Bench, such as ${linking[0][0]}`);
   const loop = docs.filter(([, doc]) => doc.querySelector('a[href="/field-notes/004-loop-engineering-30-year-old-loop/#loop-lab"]')).map(([p]) => p);
-  if (!loop.includes('/') || loop.length < 5) faults.push(`only ${loop.join(' ') || 'nothing'} leads to the Loop Lab`);
+  const missing = ['/', '/patterns/capability-gate/', '/patterns/hallucinated-done/', '/book/01-what-agentic-means/', '/book/00c-first-agent/'].filter((p) => !loop.includes(p));
+  if (missing.length) faults.push(`no link to the Loop Lab on ${missing.join(' ')}`);
   if (/the bench/i.test((await read('/about/')).querySelector('main').textContent)) faults.push('/about/ still introduces the Bench');
   return faults;
 });
@@ -138,9 +139,13 @@ const loopLab = async (page, info) => {
   await run(); // forty lines, the longest answer
   const outcome = (await lab.getByRole('status').innerText()).replace(/\s+/g, ' ').trim(), steps = await lab.locator('.lab__trace-row').count();
   if (!/intact Stopped: never stopped$/.test(outcome) || steps !== 41) faults.push(`a runaway without fences says "${outcome}" after ${steps} steps`);
-  await lab.getByRole('button', { name: 'All on' }).click();
-  await run();
-  if (!/no progress$/.test(await lab.getByRole('status').innerText())) faults.push('the fences do not stop a runaway');
+  for (const [fence, reason] of [[/No-progress detector/, /no progress$/], [/Iteration cap/, /iteration cap$/]]) {
+    await lab.getByRole('checkbox', { name: fence }).check();
+    await run();
+    const says = (await lab.getByRole('status').innerText()).trim();
+    if (!reason.test(says)) faults.push(`${fence.source} alone stops a runaway with "${says}"`);
+    await lab.getByRole('button', { name: 'All off' }).click();
+  }
   await lab.getByRole('button', { name: 'All off' }).click();
   await run();
   await page.evaluate(() => scrollTo(0, 0));
