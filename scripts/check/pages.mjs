@@ -13,6 +13,7 @@ import * as playwright from 'playwright-core';
 import { look } from './look.mjs';
 import { header } from './header.mjs';
 import { homePlain, speed, walk, walkWords } from './home.mjs';
+import { places } from './places.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,7 +24,7 @@ const list = (name, fallback) => arg(name)?.split(',') ?? fallback;
 export const SIZES = ['1920x1080', '1440x900', '1280x720', '1190x800', '1024x768', '820x1180', '390x844', '360x740'];
 const base = arg('base', 'http://localhost:4321');
 const browserName = arg('browser', 'chromium');
-const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walkWords, speed };
+const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walkWords, places, speed };
 
 const browser = await playwright[browserName].launch();
 

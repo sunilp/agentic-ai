@@ -67,7 +67,7 @@ export const PLACES: Place[] = [
   },
   {
     id: 'field-notes', painting: 'obelisk', nav: 'Field notes', href: '/field-notes/', side: 'r',
-    hold: 0.8, through: [0.5, 0.645], close: [0.27, 0.74, 1.5], centre: 0.3, scene: 'lisbon',
+    hold: 0.8, through: [0.5, 0.645], close: [0.27, 0.74, 1.3], centre: 0.3, scene: 'lisbon',
     line: 'Keep the one that cracked',
     words: 'This would have been the largest obelisk Egypt ever raised. The granite cracked, so it was left in the quarry, where it still shows how the work was done. Our field notes keep the cracks in too.',
     go: () => 'Read the field notes',
@@ -98,4 +98,14 @@ const HALL = PLACES[0];
 export const placeFor = (pathname: string): Place => {
   const section = sectionOf(pathname);
   return PLACES.find((p) => p.href && p.href === section) ?? HALL;
+};
+
+export interface Stop { href: string; title: string }
+
+/** The places before and after a section, for the way on at the end of its page. */
+export const neighbours = (id: PlaceId): { back: Stop; next: Stop } => {
+  const i = PLACES.findIndex((p) => p.id === id);
+  const stop = (p: Place): Stop =>
+    p.href ? { href: p.href, title: p.nav! } : p === HALL ? { href: '/', title: 'the entrance' } : { href: `/#${p.id}`, title: 'the avenue' };
+  return { back: stop(PLACES[i - 1]), next: stop(PLACES[i + 1]) };
 };

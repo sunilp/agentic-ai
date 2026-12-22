@@ -2,6 +2,10 @@
 import { getCollection } from 'astro:content';
 import '~/styles/governance.css';
 import PageLayout from '~/layouts/PageLayout.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import Reader from '~/components/layout/Reader.astro';
 import TrackToggle from '~/components/governance/TrackToggle.astro';
 import Hourglass from '~/components/governance/Hourglass.astro';
@@ -14,6 +18,7 @@ import { PARTS, PART_LABEL, STEPS, RELEASE, FRAMEWORK_REPO, FRAMEWORK_TAG, kitUr
 const written = (await getCollection('governance')).filter((e) => e.data.status !== 'draft').map((e) => e.id);
 const href = writtenHref(new Set(written));
 const publishedCount = STEPS.filter((s) => href(s.n)).length;
+const allPublished = publishedCount === STEPS.length;
 const lastHref = href(STEPS.length) ?? undefined;
 const firstHref = href(1);
 const partId = (p: Part) => `part-${p.toLowerCase()}`;
@@ -55,16 +60,22 @@ const ON_PAGE = [
   description="Set up AI governance where there is none: a register, risk tiers, release gates and evidence. For AI agents: identity, tool limits and a kill switch."
   ogImage="/assets/og/governance.png"
 >
+  <PlaceHead
+    place="governance"
+    title="AI Governance, from Scratch"
+    dek="How to set up AI governance, agents included, in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order."
+  >
+    <p class="acts">
+      {firstHref && <a class="btn" href={firstHref}>Start at step 1</a>}
+      <a class="link" href="#the-path">See all 22 steps</a>
+    </p>
+  </PlaceHead>
+  <SceneFigure scene="door" />
+
   <Reader maxWidth="980px" class="gov-hub">
-    <header class="gov-hero">
+    <div class="gov-hero">
       <div class="gov-hero__text">
-        <h1 class="gov-hero__title">AI Governance, from Scratch</h1>
-        <p class="gov-hero__dek">How to set up AI governance, agents included, in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order.</p>
-        <p class="gov-hero__cta">
-          {firstHref && <a class="gov-btn" href={firstHref}>Start at step 1</a>}
-          <a class="gov-btn gov-btn--ghost" href="#the-path">See all 22 steps</a>
-        </p>
-        {publishedCount === STEPS.length ? (
+        {allPublished ? (
           <p class="gov-hero__status">All {STEPS.length} steps are published. One worked example, a customer support assistant, runs through the guide, and <a href={lastHref}>Step {STEPS.length}</a> walks it from first idea to production. Corrections appear in the <a href="/rss.xml">RSS feed</a>.</p>
         ) : (
           <p class="gov-hero__status">{publishedCount} of {STEPS.length} steps are published. They set {RELEASE.covers}. New steps appear in the <a href="/rss.xml">RSS feed</a>.</p>
@@ -75,15 +86,15 @@ const ON_PAGE = [
           <img
             src={recoloured('/assets/spots/governance-hub.png')}
             alt="Seen from behind, a cyclist leans into a bend on a mountain road; the outer wall at that bend is magenta and the open road winds on into the valley."
-            width="1024" height="768" loading="eager" fetchpriority="high" decoding="async"
+            width="1024" height="768" loading="lazy" decoding="async"
           />
         </picture>
         <figcaption>The wall is what lets the rider go fast.</figcaption>
       </figure>
-    </header>
+    </div>
 
     <section class="gov-howto" aria-labelledby="how-to-use">
-      <h2 id="how-to-use" class="gov-eyebrow">How to use this guide</h2>
+      <h2 id="how-to-use" class="gov-howto__h">How to use this guide</h2>
       <ol class="gov-rules">
         {RULES.map(([t, b]) => <li><b>{t}</b> {b}</li>)}
       </ol>
@@ -127,7 +138,7 @@ const ON_PAGE = [
         <section class="gov-part" id={partId(part)} aria-labelledby={`${partId(part)}-h`}>
           <header class="gov-part__head">
             <h3 id={`${partId(part)}-h`}><span class="gov-part__num">{partName(part)}</span>{partTitle(part)}</h3>
-            <span class:list={['gov-part__status', partStatus(part) === 'Published' && 'is-live']}>{partStatus(part)}</span>
+            {!allPublished && <span class:list={['gov-part__status', partStatus(part) === 'Published' && 'is-live']}>{partStatus(part)}</span>}
           </header>
           <ol class="gov-steps">
             {stepsInPart(part).map((s) => {
@@ -148,7 +159,7 @@ const ON_PAGE = [
                         <span class="gov-step__done"><b>Done when</b> {s.doneWhen}</span>
                       )}
                     </span>
-                    <span class="gov-step__tag">{link ? 'Read' : 'Coming'}</span>
+                    {!link && <span class="gov-step__tag">Coming</span>}
                   </Row>
                 </li>
               );
@@ -209,6 +220,7 @@ const ON_PAGE = [
       </a>
     )}
   </Reader>
+  <WalkOn {...neighbours('governance')} view />
 </PageLayout>
 
 <script>

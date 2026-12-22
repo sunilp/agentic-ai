@@ -1,6 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import Container from '~/components/layout/Container.astro';
 
 const entries = (await getCollection('architecture'))
@@ -46,11 +50,18 @@ const n = (c: number) => (c === 0 ? 'No blueprint yet' : `${c} ${c === 1 ? 'blue
   title="Architecture — Agent Engineering Lab"
   description="Architectural blueprints for AI systems. Each one specifies a layer, names the decisions it forces, and says where the pattern breaks."
 >
+  <PlaceHead
+    place="architecture"
+    title="Architecture"
+    dek="Blueprints for AI systems. Each one pins down a layer, names the decisions it forces on you, and says where the pattern stops working."
+  >
+    <p class="acts"><a class="btn" href="#blueprints">See the {entries.length} blueprints</a></p>
+  </PlaceHead>
+  <SceneFigure scene="arch" />
+
   <Container maxWidth="1080px">
-    <header class="arch-hero">
+    <div class="arch-hero">
       <div class="arch-hero__text">
-        <h1 class="arch-hero__title">Architecture</h1>
-        <p class="arch-hero__dek">Blueprints for AI systems. Each one pins down a layer, names the decisions it forces on you, and says where the pattern stops working.</p>
         <p class="arch-hero__body">
           Most published reference architectures are a capability diagram with a governance box drawn beside it.
           Capability is the part vendors will sell you. The other two layers are where systems fail in production,
@@ -84,12 +95,12 @@ const n = (c: number) => (c === 0 ? 'No blueprint yet' : `${c} ${c === 1 ? 'blue
           <path d="M214 109 H236" class="arch-figure__arrow" /><path d="M231 104 L237 109 L231 114" class="arch-figure__arrow" />
         </svg>
       </figure>
-    </header>
+    </div>
 
     {entries.length === 0 ? (
       <p class="arch-index__empty">No blueprints published yet.</p>
     ) : (
-      <div class="arch-ledger">
+      <div class="arch-ledger" id="blueprints">
         <p class="arch-ledger__note">
           Read the blueprints in order within a layer. They are revised in place, so a link stays good.
           {sharedApplies && <> Every one applies to {list(sharedApplies.map((a) => plural(a)))}.</>}
@@ -137,20 +148,16 @@ const n = (c: number) => (c === 0 ? 'No blueprint yet' : `${c} ${c === 1 ? 'blue
       </ul>
     </aside>
   </Container>
+  <WalkOn {...neighbours('architecture')} view />
 </PageLayout>
 
 <style>
   .arch-hero {
     display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6);
-    align-items: center; padding: var(--space-8) 0 var(--space-7);
+    align-items: center; padding: 0 0 var(--space-7);
   }
   @media (min-width: 900px) { .arch-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: var(--space-8); } }
-  .arch-hero__title {
-    font-family: var(--font-display); font-weight: 400; font-size: clamp(42px, 6vw, 72px);
-    line-height: 1.02; letter-spacing: var(--tracking-tight); margin: 0;
-  }
-  .arch-hero__dek { font-family: var(--font-body); font-style: italic; font-size: var(--dek-size); line-height: 1.5; color: var(--soft); max-width: 42ch; margin: var(--space-4) 0 0; }
-  .arch-hero__body { font-family: var(--font-body); font-size: 18px; line-height: 1.6; color: var(--soft); max-width: 52ch; margin: var(--space-4) 0 0; }
+  .arch-hero__body { font-family: var(--font-body); font-size: 18px; line-height: 1.6; color: var(--soft); max-width: 52ch; margin: 0; }
 
   .arch-figure { margin: 0; }
   .arch-figure svg { width: 100%; height: auto; display: block; font-family: var(--font-mono); }

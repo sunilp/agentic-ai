@@ -5,14 +5,14 @@ const missing = (want, got) => want.filter((w) => !got.includes(w));
 
 /** `how` is "page" on the section's own page and "true" on the pages inside it. Both menus say the same. */
 const current = (want, how) => async (page) => {
-  const got = await page.$$eval('header [aria-current]', (a) => a.map((x) => `${(x.querySelector('[data-label]') ?? x).textContent.trim()} ${x.getAttribute('aria-current')}`));
+  const got = await page.$$eval('.topnav [aria-current]', (a) => a.map((x) => `${(x.querySelector('[data-label]') ?? x).textContent.trim()} ${x.getAttribute('aria-current')}`));
   const wanted = want ? [`${want} ${how}`] : [];
   const both = [...new Set(got)];
   return both.join() === wanted.join() ? [] : [`current section is "${both.join()}", not "${wanted}"`];
 };
 
 const wideMenu = async (page) => {
-  const seen = await page.evaluate(() => [...document.querySelectorAll('header a, header button')]
+  const seen = await page.evaluate(() => [...document.querySelectorAll('.topnav a, .topnav button')]
     .filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.trim(), ...e.getBoundingClientRect().toJSON() })));
   const names = seen.map((s) => s.name);
   const faults = missing([...SECTIONS, 'Search the Lab', 'Subscribe'], names).map((m) => `menu has no ${m}`);

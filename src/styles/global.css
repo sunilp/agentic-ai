@@ -96,9 +96,15 @@ a:hover { color: var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+/* Pages follow each other: the header stays, and the painting of one place moves into the next. */
+.topnav { view-transition-name: topnav; }
+::view-transition-group(place) { overflow: clip; animation-duration: 700ms; animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1); }
+::view-transition-old(place), ::view-transition-new(place) { width: 100%; height: 100%; object-fit: cover; animation-duration: 700ms; }
+
 /* The one button, and the plain link that often stands beside it. */
 .acts { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
-.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--accent); color: var(--white); font-weight: 600; font-size: 18px; line-height: 1.2; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 26px; background: var(--accent); color: var(--white); font-weight: 600; font-size: 18px; line-height: 1.2; text-decoration: none; }
+.btn--small { min-height: 44px; padding: 8px 20px; font-size: 17px; }
 .btn:hover { background: var(--accent-hover); color: var(--white); }
 .link { color: inherit; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
 .link:hover { color: var(--accent); }

@@ -217,9 +217,11 @@ const below = async (page, { width, height }) => {
   await page.evaluate(() => scrollTo({ top: document.querySelector('.latest').getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
   await settle(page, 300);
   const from = await latest();
-  await page.setViewportSize({ width: width - 40, height: height - 40 });
-  await settle(page, 300);
-  if (Math.abs(await latest() - from) > 60) faults.push(`a change of window size moves Latest from ${from}px to ${await latest()}px`);
+  for (const [w, h] of [[width - 40, height - 40], [width, height - 200], [width, height]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await settle(page, 300);
+    if (Math.abs(await latest() - from) > 60) faults.push(`a window of ${w}x${h} moves Latest from ${from}px to ${await latest()}px`);
+  }
   await settle(page, 300);
   await page.reload();
   await started(page);
@@ -243,6 +245,17 @@ const turned = async (page, { width, height }) => {
   await started(page).catch(() => faults.push('the walk does not come back'));
   await settle(page, 400);
   if (await placeNow(page) !== 'architecture') faults.push(`turned back, you stand in "${await placeNow(page)}"`);
+  // Sideways, a little narrower, on to another place, and upright again.
+  await page.setViewportSize({ width: height, height: width });
+  await settle(page, 300);
+  await page.setViewportSize({ width: height - 44, height: width });
+  await settle(page, 300);
+  await page.evaluate(() => document.querySelector('#course').scrollIntoView({ behavior: 'instant' }));
+  await settle(page, 300);
+  await page.setViewportSize({ width, height });
+  await started(page).catch(() => faults.push('the walk does not come back a second time'));
+  await settle(page, 400);
+  if (await placeNow(page) !== 'course') faults.push(`read on sideways to the course, turned back you stand in "${await placeNow(page)}"`);
   return faults;
 };
 
@@ -266,6 +279,15 @@ const bigLetters = async (page, info) => {
   const faults = (await look.examine(page, info)).filter((f) => !info.noScript || !/^(contrast|over a busy)/.test(f));
   if (await page.$eval('#walk', (w) => w.dataset.walk === 'on')) faults.push('the walk runs although the words do not fit');
   return faults;
+};
+/** The letters grow while you are walking: the words come under their paintings, and you stay where you were. */
+const lettersGrow = async (page) => {
+  await started(page);
+  await stand(page, 4, 0.5);
+  await page.addStyleTag({ content: '.words :is(h1, h2) { font-size: 62px !important } .words :is(p, a) { font-size: 34px !important }' });
+  await settle(page, 400);
+  const got = await page.evaluate(() => ({ mode: document.querySelector('#walk').dataset.walk, top: Math.round(document.querySelector('#architecture').getBoundingClientRect().top) }));
+  return got.mode === 'below' && Math.abs(got.top) < 120 ? [] : [`letters grow in the middle: ${JSON.stringify(got)}`];
 };
 const BIG_LETTERS = () => document.addEventListener('DOMContentLoaded', () => {
   const s = document.createElement('style');
@@ -302,9 +324,16 @@ const scrolling = async (page) => {
 const calmLater = async (page) => {
   await started(page);
   const faults = [];
-  await stand(page, 2, 1.5);
+  // At the very top nothing moves, not even the header of a phone, which stands above the walk.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await settle(page, 200);
+  if (await page.evaluate(() => scrollY)) faults.push(`asking for calm at the top scrolls ${await page.evaluate(() => scrollY)}px`);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await stand(page, 2, 1.5);
+  const at = await page.evaluate(() => scrollY);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await settle(page, 200);
+  if (await page.$eval('#walk', (w) => w.dataset.walk) !== 'on' || Math.abs(await page.evaluate(() => scrollY) - at) > 2) faults.push('asking for calm half way stops the walk or moves the page');
   const left = await page.evaluate(() => [...document.querySelectorAll('.scene, .painting img')].filter((e) => { const c = getComputedStyle(e); return (c.maskImage ?? 'none') !== 'none' || (e.tagName === 'IMG' && new DOMMatrix(c.transform).a !== 1); }).length);
   if (left) faults.push(`${left} paintings keep their mask or zoom`);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -316,11 +345,13 @@ const calmLater = async (page) => {
 /** Something fails long after the start: the stacked page comes back. */
 const breaksLater = async (page) => {
   await started(page);
+  await stand(page, 7, 0.5);
   await page.evaluate(() => Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get() { throw new Error('broken on purpose'); } }));
   await page.setViewportSize({ width: 1200, height: 800 });
   await settle(page, 400);
   const state = await page.$eval('#walk', (w) => ({ mode: w.dataset.walk, styled: w.getAttribute('style'), hidden: [...w.querySelectorAll('[data-words]')].filter((e) => getComputedStyle(e).opacity !== '1').length }));
-  return state.mode || state.styled || state.hidden ? [`a later failure leaves ${JSON.stringify(state)}`] : [];
+  const top = await page.$eval('#course', (e) => Math.round(e.getBoundingClientRect().top));
+  return [...(state.mode || state.styled || state.hidden ? [`a later failure leaves ${JSON.stringify(state)}`] : []), ...(Math.abs(top) > 120 ? [`after a later failure the place you were in is ${top}px away`] : [])];
 };
 
 const keyboard = async (page) => {
@@ -485,6 +516,8 @@ export const walk = {
         () => visit('/', s, {}, below),
         () => visit('/', s, { init: BIG_LETTERS }, bigLetters),
         () => visit('/', s, { init: BIG_LETTERS, noScript: true }, bigLetters),
+        () => visit('/', s, {}, lettersGrow),
+        () => visit('/', s, {}, calmLater),
         () => visit('/#governance', s, {}, hash('governance')),
         () => visit('/#avenue', s, {}, hash('avenue')),
         () => visit('/#governance', s, { noScript: true }, hashStacked('governance')),
@@ -497,7 +530,6 @@ export const walk = {
       () => visit('/', '390x844', { isMobile: true, hasTouch: true }, turned),
       () => visit('/', '1280x800', {}, low),
       () => visit('/', '1440x900', {}, scrolling),
-      () => visit('/', '1440x900', {}, calmLater),
       () => visit('/', '1440x900', { quiet: true }, breaksLater),
       () => visit('/', '844x390', { isMobile: true, hasTouch: true }, sideways),
       () => visit('/', '1440x900', { noWalk: true, quiet: true }, neverComes),

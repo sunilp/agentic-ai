@@ -28,6 +28,9 @@
     type PlacedEntry,
   } from '~/lib/pattern-wheel';
 
+  /** On a narrow screen the wheel is wider than its frame. Start with its middle in view, unless someone has moved it. */
+  const fromTheMiddle = (frame: HTMLElement) => { frame.scrollLeft ||= (frame.scrollWidth - frame.clientWidth) / 2; };
+
   interface Props {
     essaySlugs?: string[];
   }
@@ -196,7 +199,7 @@
   </header>
 
   <div class="wheel__hero">
-  <div class="wheel__figure-wrap">
+  <div class="wheel__figure-wrap" use:fromTheMiddle>
     <svg
       viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`}
       class="wheel__svg"
@@ -309,7 +312,7 @@
         </p>
       {/if}
       {#if essaySet.has(activeEntry.slug)}
-        <a class="wheel__detail-link" href={`/patterns/${activeEntry.slug}/`}>Read the essay &rarr;</a>
+        <a class="wheel__detail-link" href={`/patterns/${activeEntry.slug}/`}>Read the essay</a>
       {:else}
         <span class="wheel__detail-unwritten">Essay not yet written</span>
       {/if}
@@ -552,16 +555,9 @@
     opacity: 0.25;
   }
 
-  /* Detail panel: fixed min-height so hovering different entries doesn't
-     jitter the page. Paper/ink treatment matches PatternCard.astro (accent
-     wash + left spine, no full border box) so this reads as the same family
-     of surface as the rest of the page, not a chart's sidebar. */
-  .wheel__detail {
-    min-height: 108px;
-    padding: var(--space-4, 16px) var(--space-5, 24px);
-    border-left: 3px solid var(--accent);
-    background: var(--accent-wash, rgb(163 15 88 / 0.06));
-  }
+  /* Detail panel: a fixed least height, so hovering different entries does not
+     move the page. */
+  .wheel__detail { min-height: 108px; padding: 16px 20px; background: var(--tint); }
 
   .wheel__detail-legend {
     display: flex;

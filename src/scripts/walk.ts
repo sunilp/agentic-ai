@@ -13,23 +13,26 @@ const phone = matchMedia('(max-width: 820px)');
 /** Under this height the stage no longer fits on the screen and the places stay stacked. The same number is in walk.css. */
 const LOWEST = 540;
 
-/** Where a reader is: how far along the walk, and how many pixels below its end. */
-interface Spot { progress: number; past: number }
+/**
+ * Where a reader is: how far along the walk, and how many pixels past its end.
+ * `foot` is where the walk's lower edge stands on the screen, for whoever reads what comes after it.
+ */
+interface Spot { progress: number; past: number; foot: number }
 
 /** The walk that is on, if one is. */
-let running: { where(): Spot; resize(): void; stop(): void } | undefined;
+let running: { where(): Spot; resize(): void; stop(): void; fail(): void } | undefined;
 
 /** If anything fails, now or much later, the stacked page comes back. */
 const safely = <A extends unknown[]>(run: (...args: A) => void) => (...args: A) => {
   try { run(...args); } catch (error) {
-    running?.stop();
+    running?.fail();
     console.error('The walk stopped', error);
   }
 };
 
 const saved = (): Spot | undefined => {
-  const { walk, past = 0 } = history.state ?? {};
-  return typeof walk === 'number' ? { progress: walk, past } : undefined;
+  const { walk, past = 0, foot = Infinity } = history.state ?? {};
+  return typeof walk === 'number' ? { progress: walk, past, foot } : undefined;
 };
 
 const begin = (walk: HTMLElement, from?: Spot) => {
@@ -48,8 +51,9 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   const ending = new AbortController();
   const { signal } = ending;
 
-  let [width, height, step, top, progress, past] = [0, 0, 1, 0, 0, 0];
+  let [width, height, step, top, end, progress, past, foot] = [0, 0, 1, 0, 0, 0, 0, 0];
   let resting: ReturnType<typeof setTimeout>;
+  let closing: ReturnType<typeof setTimeout>;
   let points: { x: number; y: number }[] = [];
 
   // Letters can grow after the page has loaded: a font arrives late, or a reader makes them larger.
@@ -59,6 +63,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     ending.abort();
     letters.disconnect();
     clearTimeout(resting);
+    clearTimeout(closing);
     delete walk.dataset.walk;
     walk.removeAttribute('style');
     places.forEach(({ el, scene, painting, pillars, words }) => {
@@ -73,6 +78,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   const paint = () => {
     progress = clamp((scrollY - top) / step, 0, total);
     past = Math.max(0, scrollY - top - total * step);
+    foot = end - scrollY;
     const near = toLoad(progress, stops);
     places.forEach(({ el, scene, painting, pillars, words }, i) => {
       const s = stops[i];
@@ -115,11 +121,21 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     });
   };
 
+  const where = (): Spot => ({ progress, past, foot });
   const goTo = (spot: Spot) => {
-    scrollTo({ top: top + spot.progress * step + spot.past, behavior: 'instant' });
+    // The start of the walk is also right a little above it, where a phone still shows the header.
+    const above = !spot.progress && !spot.past && scrollY < top;
+    if (!above) scrollTo({ top: spot.past && spot.foot < innerHeight / 2 ? end - spot.foot : top + spot.progress * step + spot.past, behavior: 'instant' });
     paint();
   };
-  const placeSpot = (i: number): Spot => ({ progress: spotFor(i, stops), past: 0 });
+  /** Gives the painting on screen the name the section page uses for its own, so the browser moves one into the other. */
+  const moveCloser = (which: (p: (typeof places)[number]) => boolean = () => true) => {
+    clearTimeout(closing);
+    places.forEach((p) => p.scene.style.removeProperty('view-transition-name')); // never two at once
+    const here = places.find((p) => which(p) && p.words.some((w) => w.dataset.seen !== undefined));
+    here?.scene.style.setProperty('view-transition-name', 'place');
+  };
+  const placeSpot = (i: number): Spot => ({ progress: spotFor(i, stops), past: 0, foot: Infinity });
 
   const fits = () => places.every((p) => p.words.every((e) => e.offsetTop >= 0 && e.offsetTop + e.offsetHeight <= stage.offsetHeight + 1));
 
@@ -135,6 +151,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     step = h * (phone.matches ? 0.8 : 0.95);
     walk.style.height = `${total * step + h}px`;
     top = Math.max(0, walk.getBoundingClientRect().top + scrollY - pinned);
+    end = walk.getBoundingClientRect().bottom + scrollY;
     height = places[0].scene.offsetHeight;
     points = places.map((p) => pointOn(p.through, p.centre, width, height));
     places.forEach((p, i) => { p.painting.style.transformOrigin = `${points[i].x}px ${points[i].y}px`; });
@@ -145,7 +162,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   // has its height. So the walk keeps its own place in the same history entry.
   const remember = () => {
     clearTimeout(resting);
-    try { history.replaceState({ ...history.state, walk: progress, past }, ''); } catch { /* the browser may refuse; Back then starts from its own guess */ }
+    try { history.replaceState({ ...history.state, walk: progress, past, foot }, ''); } catch { /* the browser may refuse; Back then starts from its own guess */ }
   };
 
   const fromHash = () => {
@@ -157,21 +174,25 @@ const begin = (walk: HTMLElement, from?: Spot) => {
     const same = stage.offsetWidth === width && Math.abs(stage.offsetHeight * (phone.matches ? 0.8 : 0.95) - step) < 1;
     const pinned = parseFloat(getComputedStyle(stage).top) || 0;
     if (same && pinned + stage.offsetHeight <= innerHeight + 1 && fits()) return;
-    const spot = { progress, past };
+    const spot = where();
     const how = measure();
-    if (how === 'on') { goTo(spot); return; }
-    // Stay in the same place on the stacked page.
+    if (how !== 'on') { unfold(how); return; }
+    goTo(spot);
+  };
+
+  /** Back to the stacked page, and to the same place on it. */
+  const unfold = (how?: 'low' | 'below') => {
     const here = places[stops.findLastIndex((s) => progress >= s.at - 0.5)]?.el;
-    const end = walk.getBoundingClientRect().bottom;
+    const was = walk.getBoundingClientRect().bottom;
     undo();
     if (how === 'below') walk.dataset.walk = 'below';
-    if (spot.past) scrollBy({ top: walk.getBoundingClientRect().bottom - end, behavior: 'instant' });
+    if (past) scrollBy({ top: walk.getBoundingClientRect().bottom - was, behavior: 'instant' });
     else here?.scrollIntoView({ behavior: 'instant' });
     wait(walk);
   };
 
   const arrive = from ?? saved() ?? fromHash();
-  running = { where: () => ({ progress, past }), resize, stop: undo };
+  running = { where, resize, stop: undo, fail: undo };
   walk.dataset.walk = 'on';
   const how = measure();
   if (how !== 'on') {
@@ -182,6 +203,12 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   }
   places.forEach((p) => p.words.forEach((w) => letters.observe(w)));
   if (arrive) goTo(arrive); else paint();
+  running.fail = unfold;
+  if (!from && saved()) {
+    // Coming back from a section, its painting moves away again.
+    moveCloser();
+    closing = setTimeout(() => moveCloser(() => false), 1000);
+  }
 
   let frame = 0;
   addEventListener('scroll', () => {
@@ -205,9 +232,11 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   }), { signal });
 
   document.addEventListener('astro:before-preparation', (e) => {
+    const { navigationType, to } = e as Event & { navigationType?: string; to?: URL };
     // On Back and Forward the history entry has already changed, and this is not ours to write to.
-    if ((e as Event & { navigationType?: string }).navigationType === 'traverse') clearTimeout(resting);
+    if (navigationType === 'traverse') clearTimeout(resting);
     else remember();
+    moveCloser((p) => !!to && p.el.querySelector<HTMLAnchorElement>('.btn')?.pathname === to.pathname);
   }, { signal });
 
   // The browser scrolls to an address's #place once more when the page has loaded. Stand still through that.
@@ -224,20 +253,21 @@ const fromStack = (walk: HTMLElement): Spot | undefined => {
   const i = places.findLastIndex((p) => p.getBoundingClientRect().top < innerHeight * 0.4);
   if (scrollY < 40 || i < 1) return undefined;
   const { stops } = timeline(places.map((p) => Number(p.dataset.hold)));
-  const past = i === places.length - 1 ? Math.max(0, innerHeight - walk.getBoundingClientRect().bottom) : 0;
-  return { progress: spotFor(i, stops), past };
+  const foot = walk.getBoundingClientRect().bottom;
+  return { progress: spotFor(i, stops), past: i === places.length - 1 ? Math.max(0, innerHeight - foot) : 0, foot };
 };
 
 /** While the places are stacked, keeps an eye on where you are, for when the walk can start again. */
 let waiting: AbortController | undefined;
 let left: Spot | undefined;
+let stackedAt = 0;
 const wait = (walk: HTMLElement) => {
   waiting?.abort();
   waiting = new AbortController();
-  const width = innerWidth;
+  stackedAt = innerWidth;
   left = fromStack(walk);
   // Once the phone has turned, the old scroll position means another place. Only count what came before.
-  addEventListener('scroll', () => { if (innerWidth === width) left = fromStack(walk); }, { passive: true, signal: waiting.signal });
+  addEventListener('scroll', () => { if (innerWidth === stackedAt) left = fromStack(walk); }, { passive: true, signal: waiting.signal });
 };
 
 const start = safely((from?: Spot) => {
@@ -255,15 +285,17 @@ const resized = safely(() => {
   const walk = document.querySelector<HTMLElement>('#walk');
   const stuck = innerWidth > 1000 ? 68 : 0;
   // Only when it may work this time. A phone also calls this whenever its address bar slides away.
-  if (!walk || innerHeight < LOWEST + stuck || (walk.dataset.walk === 'below' && innerWidth === triedAt)) return;
+  if (!walk || innerHeight < LOWEST + stuck || (walk.dataset.walk === 'below' && innerWidth === triedAt)) { stackedAt = innerWidth; return; }
   triedAt = innerWidth;
   const y = scrollY;
-  start(left ?? { progress: 0, past: 0 });
+  start(left ?? { progress: 0, past: 0, foot: Infinity });
   if (!running) scrollTo({ top: y, behavior: 'instant' });
 });
 
 start();
-addEventListener('resize', resized);
+// Safari tells of a new window size before its own measures follow, so look once it has drawn it.
+let turning = 0;
+addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(() => { turning = requestAnimationFrame(resized); }); });
 calm.addEventListener('change', () => { const spot = running?.where(); running?.stop(); if (spot) start(spot); });
 document.addEventListener('astro:after-swap', () => start());
 document.addEventListener('astro:page-load', () => start());

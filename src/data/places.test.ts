@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLACES, placeFor } from './places';
+import { PLACES, neighbours, placeFor } from './places';
 import { SCENES } from './scenes';
 import { spotFor, timeline, wordsOpacity } from '~/lib/walk';
 
@@ -42,6 +42,14 @@ describe('the places', () => {
   it('use no em dash and no middle dot', () => {
     const copy = JSON.stringify([PLACES, SCENES]) + sides.map((p) => p.go!(3)).join();
     expect(copy).not.toMatch(/[—·]/);
+  });
+});
+
+describe('neighbours', () => {
+  it('leads through the sections in walking order, and out at both ends', () => {
+    expect(neighbours('book')).toEqual({ back: { href: '/', title: 'the entrance' }, next: { href: '/patterns/', title: 'Patterns' } });
+    expect(neighbours('labs')).toEqual({ back: { href: '/field-notes/', title: 'Field notes' }, next: { href: '/course/', title: 'Course' } });
+    expect(neighbours('course')).toEqual({ back: { href: '/labs/', title: 'Labs' }, next: { href: '/#avenue', title: 'the avenue' } });
   });
 });
 
