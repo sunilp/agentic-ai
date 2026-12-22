@@ -3,14 +3,17 @@ const SECTIONS = ['Book', 'Patterns', 'Governance', 'Architecture', 'Field notes
 const ALSO = ['Start', 'Signal', 'Videos', 'Topics', 'Glossary', 'Evidence', 'Recipes', 'Bench', 'About'];
 const missing = (want, got) => want.filter((w) => !got.includes(w));
 
-const current = (want) => async (page) => {
-  const got = await page.$$eval('header nav[aria-label="Primary"] [aria-current="page"]', (a) => a.map((x) => x.textContent.trim()));
-  return got.join() === want ? [] : [`current section is "${got.join()}", not "${want}"`];
+/** `how` is "page" on the section's own page and "true" on the pages inside it. Both menus say the same. */
+const current = (want, how) => async (page) => {
+  const got = await page.$$eval('header [aria-current]', (a) => a.map((x) => `${(x.querySelector('[data-label]') ?? x).textContent.trim()} ${x.getAttribute('aria-current')}`));
+  const wanted = want ? [`${want} ${how}`] : [];
+  const both = [...new Set(got)];
+  return both.join() === wanted.join() ? [] : [`current section is "${both.join()}", not "${wanted}"`];
 };
 
 const wideMenu = async (page) => {
   const seen = await page.evaluate(() => [...document.querySelectorAll('header a, header button')]
-    .filter((e) => e.checkVisibility()).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.trim(), ...e.getBoundingClientRect().toJSON() })));
+    .filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent.trim(), ...e.getBoundingClientRect().toJSON() })));
   const names = seen.map((s) => s.name);
   const faults = missing([...SECTIONS, 'Search the Lab', 'Subscribe'], names).map((m) => `menu has no ${m}`);
   const header = await page.$eval('header', (h) => h.getBoundingClientRect().height);
@@ -37,11 +40,15 @@ const anchor = async (page) => {
   const id = await page.evaluate(() => {
     const links = [...document.querySelectorAll('.section-anchors a, .gov-rail .gov-nav__sections a, .chapter-sidebar a')]
       .filter((a) => a.checkVisibility() && a.hash && document.getElementById(a.hash.slice(1)));
-    links[Math.min(2, links.length - 1)]?.click();
-    return links[Math.min(2, links.length - 1)]?.hash.slice(1);
+    const link = links[Math.min(2, links.length - 1)];
+    link?.setAttribute('data-try', '');
+    return link?.hash.slice(1);
   });
   if (!id) return ['no link to a heading on this page'];
+  await page.click('[data-try]');
   await page.waitForTimeout(700);
+  const bar = await page.evaluate(() => { const a = [...document.querySelectorAll('.section-anchors a[aria-current]')]; return document.querySelector('.section-anchors') ? a.map((x) => `${x.hash} ${x.getAttribute('aria-current')}`).join() : null; });
+  if (bar !== null && bar !== `#${id} location`) return [`the bar says you are at "${bar}", not #${id}`];
   return page.evaluate((id) => {
     const top = document.getElementById(id).getBoundingClientRect().top;
     const stuck = [...document.querySelectorAll('header, .section-anchors')].filter((e) => getComputedStyle(e).position === 'sticky' && e.getBoundingClientRect().top < 200)
@@ -54,6 +61,24 @@ const search = async (page) => {
   await page.click('[data-open-search]');
   const opened = await page.waitForSelector('#cmdk-input', { timeout: 4000 }).then(() => true, () => false);
   return opened ? [] : ['Search opens nothing'];
+};
+
+/** Search touched before its box has loaded must not turn every later touch into a search. */
+const searchTooEarly = async (page) => {
+  await page.click('[data-open-search]');
+  await page.click('header summary');
+  const faults = await page.$eval('header details', (d) => d.open) ? [] : ['after an early touch on Search, the menu no longer opens'];
+  await page.keyboard.press('Escape');
+  if (await page.evaluate(() => Object.keys(document.documentElement.dataset).some((k) => /search/i.test(k)))) faults.push('Escape does not cancel the waiting search');
+  return faults;
+};
+
+/** While a keyboard is in the bar, scrolling must not slide the focused link out of it. */
+const barKeepsFocus = async (page) => {
+  await page.focus('.section-anchors a');
+  await page.evaluate(() => { const last = [...document.querySelectorAll('.section-anchors a')].at(-1); scrollTo({ top: document.getElementById(last.hash.slice(1)).getBoundingClientRect().top + scrollY - 120, behavior: 'instant' }); });
+  await page.waitForTimeout(400);
+  return page.evaluate(() => { const a = document.activeElement.getBoundingClientRect(), row = document.activeElement.closest('ul').getBoundingClientRect(); return a.left >= row.left - 1 && a.right <= row.right + 1 ? [] : ['the focused link has slid out of the bar']; });
 };
 
 const coin = async (page) => {
@@ -82,10 +107,13 @@ const coin = async (page) => {
 
 export const header = {
   jobs: ({ visit }) => [
-    () => visit('/governance/15-make-human-oversight-real/', '1440x900', {}, current('Governance')),
-    () => visit('/course/', '1440x900', {}, current('Course')),
-    () => visit('/projects/memory-agent/', '1440x900', {}, current('Book')),
-    () => visit('/bench/', '1440x900', {}, current('')),
+    () => visit('/governance/15-make-human-oversight-real/', '1440x900', {}, current('Governance', 'true')),
+    () => visit('/course/', '1440x900', {}, current('Course', 'page')),
+    () => visit('/projects/memory-agent/', '1440x900', {}, current('Book', 'true')),
+    () => visit('/bench/', '1440x900', {}, current('Bench', 'page')),
+    () => visit('/', '1440x900', {}, current('')),
+    () => visit('/labs/three-tests-for-your-own-agent/', '390x844', {}, barKeepsFocus),
+    () => visit('/about/', '390x844', { noPalette: true, quiet: true }, searchTooEarly),
     ...['1001x700', '1024x768', '1190x800', '1440x900', '1920x1080'].map((s) => () => visit('/patterns/', s, {}, wideMenu)),
     ...['1000x700', '390x844', '360x740'].map((s) => () => visit('/patterns/', s, {}, phoneMenu)),
     ...['/labs/three-tests-for-your-own-agent/', '/architecture/001-the-control-plane/'].flatMap((p) => ['1440x900', '390x844'].map((s) => () => visit(p, s, {}, anchor))),

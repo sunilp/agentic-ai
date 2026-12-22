@@ -6,7 +6,10 @@
 import Brand from './Brand.astro';
 import { SECTIONS, sectionOf } from '~/lib/nav';
 
-const here = sectionOf(Astro.url.pathname);
+const { pathname } = Astro.url;
+const here = sectionOf(pathname);
+/** "page" for the page you are on, "true" for the section it is in. */
+const current = (href: string) => (pathname === href ? 'page' : here === href || pathname.startsWith(href) ? 'true' : undefined);
 // On a phone these sit under the seven sections. On a wide screen they are in the footer.
 const ALSO = [
   { href: '/start/', label: 'Start' },
@@ -27,7 +30,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     <Brand />
     <nav class="topnav__items" aria-label="Primary">
       {SECTIONS.map((s) => (
-        <a href={s.href} class="topnav__link" aria-current={here === s.href ? 'page' : undefined}>{s.label}</a>
+        <a href={s.href} class="topnav__link" aria-current={current(s.href)}>{s.label}</a>
       ))}
     </nav>
     <div class="topnav__tools">
@@ -41,7 +44,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
           <ul class="topnav__panel-main">
             {SECTIONS.map((s) => (
               <li>
-                <a href={s.href} aria-current={here === s.href ? 'page' : undefined}>
+                <a href={s.href} aria-current={current(s.href)}>
                   <span class="topnav__panel-label" data-label>{s.label}</span>
                   <span class="topnav__panel-note">{s.note}</span>
                 </a>
@@ -49,7 +52,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
             ))}
           </ul>
           <ul class="topnav__panel-more">
-            {ALSO.map((a) => <li><a href={a.href}>{a.label}</a></li>)}
+            {ALSO.map((a) => <li><a href={a.href} aria-current={current(a.href)}>{a.label}</a></li>)}
             <li><a href={SUBSCRIBE} target="_blank" rel="noopener">Subscribe</a></li>
           </ul>
         </nav>
@@ -65,7 +68,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     if (t?.closest('[data-open-search]')) {
       document.querySelectorAll<HTMLDetailsElement>('details.topnav__menu[open]').forEach((d) => { d.open = false; });
       // The search box loads after the page. If it is not there yet, it opens itself when it sees this.
-      document.documentElement.dataset.openSearch = '';
+      document.documentElement.dataset.searchPending = '';
       window.dispatchEvent(new Event('lab:open-search'));
       return;
     }
@@ -75,7 +78,9 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.querySelectorAll<HTMLDetailsElement>('details.topnav__menu[open]').forEach((d) => { d.open = false; });
+    if (e.key !== 'Escape') return;
+    delete document.documentElement.dataset.searchPending;
+    document.querySelectorAll<HTMLDetailsElement>('details.topnav__menu[open]').forEach((d) => { d.open = false; });
   });
 </script>
 

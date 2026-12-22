@@ -28,11 +28,13 @@ const CHECKS = { look, header, 'home-plain': homePlain, walk, 'walk-words': walk
 const browser = await playwright[browserName].launch();
 
 /** Opens a page, runs `job`, and returns what went wrong, errors in the page included. */
-const visit = async (path, size, { noPictures, noScript, noWalk, init, quiet, ...options }, job) => {
+const visit = async (path, size, { noPictures, noScript, noWalk, noPalette, init, quiet, ...options }, job) => {
   const [width, height] = size.split('x').map(Number);
   const context = await browser.newContext({ viewport: { width, height }, ...options });
   const page = await context.newPage();
   const faults = [];
+  const asked = [];
+  page.on('request', (r) => asked.push(r.url()));
   if (init) await page.addInitScript(init);
   if (!quiet) page.on('pageerror', (e) => faults.push(`script error: ${e.message}`));
   if (!quiet) page.on('console', (m) => m.type() === 'error' && !/analytics|ERR_FAILED/.test(m.text() + m.location().url) && faults.push(`console: ${m.text().slice(0, 120)}`));
@@ -46,12 +48,13 @@ const visit = async (path, size, { noPictures, noScript, noWalk, init, quiet, ..
     return r.fulfill({ response: answer, body: (await answer.text()).replace(/<script[\s\S]*?<\/script>/g, '') });
   });
   if (noWalk) await context.route(/walk.*\.js$|Walk.*\.js$/i, (r) => r.abort());
+  if (noPalette) await context.route(/CommandPalette.*\.js$/, (r) => r.abort());
   if (noPictures) await context.route(/\.(webp|png|jpe?g|avif)$/, (r) => r.abort());
   try {
     await page.goto(base + path, { waitUntil: 'load' });
     let clock;
     const late = new Promise((_, no) => { clock = setTimeout(() => no(new Error('took more than 40 seconds')), 40_000); });
-    faults.push(...(await Promise.race([job(page, { width, height, path, context }), late]) ?? []));
+    faults.push(...(await Promise.race([job(page, { width, height, path, context, asked, noScript }), late]) ?? []));
     clearTimeout(clock);
   } catch (e) {
     faults.push(`check failed: ${e.message.split('\n')[0]}`);

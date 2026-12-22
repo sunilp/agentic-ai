@@ -110,7 +110,10 @@ export function buildHomeFeed(
   return { featured, rest: others.slice(0, limit) };
 }
 
-/** The `n` newest pieces of all, by date. */
+/**
+ * The `n` newest pieces, by date. Blueprints, patterns and the guide each give at most their
+ * newest one, so a day of small corrections to twenty steps does not push everything else out.
+ */
 export const latest = (streams: HomeFeedStreams, n = 3): FeedItem[] => {
   const { featured, rest } = buildHomeFeed(streams, { limit: n });
   return [featured, ...rest]
@@ -121,7 +124,7 @@ export const latest = (streams: HomeFeedStreams, n = 3): FeedItem[] => {
 
 /** 'Aug 14' when the year matches `now`, otherwise 'Dec 2, 2025'. */
 export function formatFeedDate(date: Date, now: Date = new Date()): string {
-  const sameYear = date.getFullYear() === now.getFullYear();
+  const sameYear = date.getUTCFullYear() === now.getUTCFullYear();
   // Frontmatter dates parse as UTC midnight; format in UTC so the day never shifts by build machine TZ.
   return date.toLocaleDateString('en-US', sameYear
     ? { month: 'short', day: 'numeric', timeZone: 'UTC' }

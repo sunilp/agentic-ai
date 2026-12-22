@@ -1,5 +1,5 @@
 /** The homepage: first as plain HTML, then as a walk. */
-import { look, paleLines, readLines } from './look.mjs';
+import { look, paleLines, readLines, settlePictures } from './look.mjs';
 
 const NAMES = ['hall', 'book', 'patterns', 'governance', 'architecture', 'field-notes', 'labs', 'course', 'avenue'];
 
@@ -30,9 +30,10 @@ const plain = async (page, info) => {
 };
 
 const withoutPictures = async (page) => {
+  await page.evaluate(settlePictures); // and the letters
   const lines = await page.evaluate(readLines);
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
-  return paleLines(page, lines, { total, need: 6, onPicture: 7 });
+  return (await paleLines(page, lines, { total, need: 6, onPicture: 7 })).map((f) => `without pictures, ${f}`);
 };
 
 export const homePlain = {
@@ -84,6 +85,9 @@ const words = async (page, { width, height }) => {
       if (where !== NAMES[i]) faults.add(`at ${NAMES[i]} (${q}) you can read "${where}"`);
       await pictures(page);
       const lines = (await page.evaluate(readLines)).filter((l) => l.ofPlace);
+      const say = await page.evaluate((i) => { const p = document.querySelectorAll('[data-place]')[i]; return { heading: p.querySelector('h1, h2').textContent.trim().slice(0, 12), button: p.querySelector('.btn')?.textContent.trim().slice(0, 12), painted: p.querySelector('.painting img').naturalWidth }; }, i);
+      if (i || q < 0.5) for (const want of [say.heading, say.button].filter(Boolean)) if (!lines.some((l) => l.text.startsWith(want))) faults.add(`${NAMES[i]} (${q}) does not show "${want}"`);
+      if (!say.painted) faults.add(`${NAMES[i]} (${q}) has no painting`);
       const top = await page.evaluate(() => scrollY);
       const onScreen = lines.map((l) => ({ ...l, y: l.y - top })).filter((l) => l.y > -height && l.y < 2 * height);
       onScreen.filter((l) => l.cut || l.x < 0 || l.x + l.w > width + 1 || l.y < 0 || l.y + l.h > height)
@@ -180,7 +184,143 @@ const back = async (page) => {
   await started(page);
   await settle(page, 700);
   if (await placeNow(page) !== 'course') faults.push(`a reload lands in "${await placeNow(page)}"`);
+  // Forward to the course page, and Back again.
+  await page.goForward();
+  await page.waitForURL('**/course/').catch(() => faults.push('Forward does not go to the course'));
+  await settle(page, 600);
+  await page.goBack();
+  await started(page);
+  await settle(page, 500);
+  if (await placeNow(page) !== 'course') faults.push(`Forward and Back lands in "${await placeNow(page)}"`);
+  // A reload soon after scrolling.
+  await stand(page, 2, 0.5);
+  await settle(page, 200);
+  await page.reload();
+  await started(page);
+  await settle(page, 700);
+  if (await placeNow(page) !== 'patterns') faults.push(`a quick reload lands in "${await placeNow(page)}"`);
+  // Another address on the same page, and Back.
+  await page.evaluate(() => { location.hash = 'labs'; });
+  await settle(page, 400);
+  if (await placeNow(page) !== 'labs') faults.push(`#labs leads to "${await placeNow(page)}"`);
+  await page.goBack();
+  await settle(page, 400);
+  if (await placeNow(page) !== 'patterns') faults.push(`Back from #labs lands in "${await placeNow(page)}"`);
   return faults;
+};
+
+/** Below the walk, the window may change size or the page reload without pulling you back into it. */
+const below = async (page, { width, height }) => {
+  await started(page);
+  const faults = [];
+  const latest = () => page.evaluate(() => Math.round(document.querySelector('.latest').getBoundingClientRect().top));
+  await page.evaluate(() => scrollTo({ top: document.querySelector('.latest').getBoundingClientRect().top + scrollY - 200, behavior: 'instant' }));
+  await settle(page, 300);
+  const from = await latest();
+  await page.setViewportSize({ width: width - 40, height: height - 40 });
+  await settle(page, 300);
+  if (Math.abs(await latest() - from) > 60) faults.push(`a change of window size moves Latest from ${from}px to ${await latest()}px`);
+  await settle(page, 300);
+  await page.reload();
+  await started(page);
+  await settle(page, 700);
+  if (Math.abs(await latest() - from) > 60) faults.push(`a reload moves Latest from ${from}px to ${await latest()}px`);
+  return faults;
+};
+
+/** Turn the phone sideways and back: the walk stops, starts again, and you are still in the same place. */
+const turned = async (page, { width, height }) => {
+  await started(page);
+  await stand(page, 4, 0.5);
+  await settle(page, 300);
+  await page.setViewportSize({ width: height, height: width });
+  await settle(page, 400);
+  const faults = [];
+  if (await page.$eval('#walk', (w) => w.dataset.walk)) faults.push('the walk runs on a screen too low for it');
+  const top = await page.$eval('#architecture', (e) => Math.round(e.getBoundingClientRect().top));
+  if (Math.abs(top) > 120) faults.push(`sideways, the place you were in is ${top}px away`);
+  await page.setViewportSize({ width, height });
+  await started(page).catch(() => faults.push('the walk does not come back'));
+  await settle(page, 400);
+  if (await placeNow(page) !== 'architecture') faults.push(`turned back, you stand in "${await placeNow(page)}"`);
+  return faults;
+};
+
+/** A low window: everything of the stage is on screen, or the page is stacked. */
+const low = async (page, { width }) => {
+  const faults = [];
+  for (const height of [700, 600, 560, 500]) {
+    await page.setViewportSize({ width, height });
+    await settle(page, 300);
+    const got = await page.evaluate(() => { const s = document.querySelector('.walk__stage'); return { on: document.querySelector('#walk').dataset.walk, end: (parseFloat(getComputedStyle(s).top) || 0) + s.offsetHeight }; });
+    if (got.on && got.end > height + 1) faults.push(`at ${height}px high the stage ends at ${Math.round(got.end)}px`);
+    if (!got.on && height >= 700) faults.push(`no walk at ${height}px high`);
+  }
+  return faults;
+};
+
+/** Someone who needs far larger letters gets all the words, uncut. */
+const bigLetters = async (page, info) => {
+  await settle(page, 400);
+  // Without the script very large letters may run over the painting, but nothing may be cut or covered.
+  const faults = (await look.examine(page, info)).filter((f) => !info.noScript || !/^(contrast|over a busy)/.test(f));
+  if (await page.$eval('#walk', (w) => w.dataset.walk === 'on')) faults.push('the walk runs although the words do not fit');
+  return faults;
+};
+const BIG_LETTERS = () => document.addEventListener('DOMContentLoaded', () => {
+  const s = document.createElement('style');
+  s.textContent = '.words :is(h1, h2) { font-size: 62px !important } .words :is(p, a) { font-size: 34px !important }';
+  document.head.append(s);
+});
+
+/** Real scrolling, by wheel and by key, from one end to the other. Nothing may hold the reader. */
+const scrolling = async (page) => {
+  await started(page);
+  const faults = [];
+  const at = () => page.evaluate(() => scrollY);
+  await page.mouse.move(600, 400);
+  await page.mouse.wheel(0, 900);
+  await settle(page, 500);
+  if (Math.abs(await at() - 900) > 30) faults.push(`a turn of the wheel by 900px goes ${await at()}px`);
+  const before = await at();
+  await page.keyboard.press('PageDown');
+  await settle(page, 700);
+  if (await at() < before + 400) faults.push('Page Down hardly moves the page');
+  await page.keyboard.press('End');
+  await settle(page, 1500);
+  if (!await page.evaluate(() => document.querySelector('.site-footer').getBoundingClientRect().top < innerHeight)) faults.push('End does not reach the footer');
+  // Walking into a place makes it larger.
+  const zoom = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('[data-place="patterns"] .painting img')).transform).a);
+  await stand(page, 2, 0);
+  const near = await zoom();
+  await stand(page, 2, 1.7);
+  if (await zoom() < near * 1.2) faults.push(`walking on does not bring the painting closer (${near} to ${await zoom()})`);
+  return faults;
+};
+
+/** Asked for calm half way through a step: nothing of the other way of walking stays behind. */
+const calmLater = async (page) => {
+  await started(page);
+  const faults = [];
+  await stand(page, 2, 1.5);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await settle(page, 200);
+  const left = await page.evaluate(() => [...document.querySelectorAll('.scene, .painting img')].filter((e) => { const c = getComputedStyle(e); return (c.maskImage ?? 'none') !== 'none' || (e.tagName === 'IMG' && new DOMMatrix(c.transform).a !== 1); }).length);
+  if (left) faults.push(`${left} paintings keep their mask or zoom`);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await stand(page, 3, 0.5);
+  if (await page.$eval('[data-place="governance"] .scene', (e) => getComputedStyle(e).opacity) !== '1') faults.push('a painting stays half gone');
+  return faults;
+};
+
+/** Something fails long after the start: the stacked page comes back. */
+const breaksLater = async (page) => {
+  await started(page);
+  await page.evaluate(() => Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get() { throw new Error('broken on purpose'); } }));
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await settle(page, 400);
+  const state = await page.$eval('#walk', (w) => ({ mode: w.dataset.walk, styled: w.getAttribute('style'), hidden: [...w.querySelectorAll('[data-words]')].filter((e) => getComputedStyle(e).opacity !== '1').length }));
+  return state.mode || state.styled || state.hidden ? [`a later failure leaves ${JSON.stringify(state)}`] : [];
 };
 
 const keyboard = async (page) => {
@@ -211,13 +351,18 @@ const keyboard = async (page) => {
 };
 
 /** Bytes fetched before any scrolling, everything included. */
-const weight = (limit) => async (page) => {
+const weight = (limit) => async (page, { asked }) => {
   await started(page);
   await settle(page, 1200);
   const got = await page.evaluate(() => performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')).map((r) => ({ name: r.name.split('/').pop() || 'page', kb: r.encodedBodySize / 1024 })));
   const total = got.reduce((s, r) => s + r.kb, 0);
-  const others = got.filter((r) => /celsus|konark|ashoka|pont|obelisk|barabar|nalanda|avenue|book\.webp|coin-.*400/.test(r.name)).map((r) => r.name);
   const faults = total > limit ? [`first view is ${Math.round(total)} KB, over ${limit}: ${got.sort((a, b) => b.kb - a.kb).slice(0, 6).map((r) => `${r.name} ${Math.round(r.kb)}`).join(', ')}`] : [];
+  // Everything any later place or the footer could show, compared with everything asked for, finished or not.
+  const later = await page.evaluate(() => [...document.querySelectorAll('[data-place]:not([data-place="hall"]) :is(img, source), footer :is(img, source)')]
+    .flatMap((e) => [e.getAttribute('src'), ...(e.getAttribute('srcset') ?? '').split(',').map((s) => s.trim().split(' ')[0])]).filter(Boolean));
+  const hall = await page.evaluate(() => [...document.querySelectorAll('header img, [data-place="hall"] :is(img, source)')].flatMap((e) => [e.getAttribute('src'), ...(e.getAttribute('srcset') ?? '').split(',').map((s) => s.trim().split(' ')[0])]));
+  const others = [...new Set(asked.map((u) => new URL(u).pathname))].filter((p) => later.includes(p) && !hall.includes(p));
+  if (later.length < 20) faults.push(`only ${later.length} later pictures to look out for`);
   if (others.length) faults.push(`fetched before any scrolling: ${others.join(', ')}`);
   return faults;
 };
@@ -270,21 +415,25 @@ const calm = async (page) => {
   return faults;
 };
 
-const comeAndGo = async (page) => {
+const comeAndGo = async (page, { width }) => {
   const faults = [];
   await started(page);
+  const listening = () => page.evaluate(() => window.__scrollListeners);
+  let away;
   for (let n = 0; n < 3; n++) {
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await page.click('header a[href="/labs/"]');
+    if (width <= 1000) await page.click('header summary');
+    await page.click(width <= 1000 ? 'header details a[href="/labs/"]' : 'header a[href="/labs/"]');
     await page.waitForURL('**/labs/');
     await settle(page, 350);
+    away ??= await listening();
+    if (await listening() !== away) faults.push(`${await listening()} scroll listeners on another page, ${away} the first time`);
     await page.click('header a.brand');
     await page.waitForURL((u) => u.pathname === '/');
     await started(page);
     await settle(page, 250);
   }
-  const n = await page.evaluate(() => window.__scrollListeners);
-  if (n !== 1) faults.push(`${n} scroll listeners from the walk after coming home three times`);
+  if (await listening() !== away + 1) faults.push(`${await listening() - away} scroll listeners from the walk after coming home three times`);
   if (await page.evaluate(() => scrollY) !== 0) faults.push('coming home does not start at the top');
   await stand(page, 3, 0.5);
   if (await placeNow(page) !== 'governance') faults.push('the walk does not work after coming home');
@@ -312,10 +461,14 @@ const smooth = async (page) => {
 
 const COUNT_LISTENERS = () => {
   window.__scrollListeners = 0;
-  const add = window.addEventListener;
+  const { addEventListener: add, removeEventListener: remove } = window;
   window.addEventListener = function (type, fn, opts) {
-    if (type === 'scroll' && opts?.signal) { window.__scrollListeners += 1; opts.signal.addEventListener('abort', () => { window.__scrollListeners -= 1; }); }
+    if (type === 'scroll') { window.__scrollListeners += 1; opts?.signal?.addEventListener('abort', () => { window.__scrollListeners -= 1; }); }
     return add.call(this, type, fn, opts);
+  };
+  window.removeEventListener = function (type, fn, opts) {
+    if (type === 'scroll') window.__scrollListeners -= 1;
+    return remove.call(this, type, fn, opts);
   };
 };
 const BREAK_START = () => { Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get() { if (this.classList.contains('walk__stage')) throw new Error('broken on purpose'); return this.getBoundingClientRect().height; } }); };
@@ -329,15 +482,23 @@ export const walk = {
         () => visit('/', s, {}, back),
         () => visit('/', s, {}, keyboard),
         () => visit('/', s, {}, walkInto),
+        () => visit('/', s, {}, below),
+        () => visit('/', s, { init: BIG_LETTERS }, bigLetters),
+        () => visit('/', s, { init: BIG_LETTERS, noScript: true }, bigLetters),
         () => visit('/#governance', s, {}, hash('governance')),
         () => visit('/#avenue', s, {}, hash('avenue')),
         () => visit('/#governance', s, { noScript: true }, hashStacked('governance')),
         () => visit('/', s, { init: BREAK_START, quiet: true }, broken),
-        () => visit('/', s, { init: COUNT_LISTENERS }, s === '1440x900' ? comeAndGo : async () => []),
+        () => visit('/', s, { init: COUNT_LISTENERS }, comeAndGo),
       ]),
       () => visit('/', '1440x900', {}, weight(700)),
       () => visit('/', '1440x900', { deviceScaleFactor: 2 }, weight(700)),
       () => visit('/', '390x844', { deviceScaleFactor: 3, isMobile: true, hasTouch: true }, weight(500)),
+      () => visit('/', '390x844', { isMobile: true, hasTouch: true }, turned),
+      () => visit('/', '1280x800', {}, low),
+      () => visit('/', '1440x900', {}, scrolling),
+      () => visit('/', '1440x900', {}, calmLater),
+      () => visit('/', '1440x900', { quiet: true }, breaksLater),
       () => visit('/', '844x390', { isMobile: true, hasTouch: true }, sideways),
       () => visit('/', '1440x900', { noWalk: true, quiet: true }, neverComes),
       () => visit('/', '1440x900', { reducedMotion: 'reduce' }, calm),

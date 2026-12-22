@@ -49,7 +49,7 @@
   }
 
   function open() {
-    delete document.documentElement.dataset.openSearch;
+    delete document.documentElement.dataset.searchPending;
     isOpen = true;
     loadPagefind();
     setTimeout(() => {
@@ -91,7 +91,7 @@
     document.addEventListener('keydown', onKey);
     // The Search button in TopNav opens the palette with this event.
     window.addEventListener('lab:open-search', open);
-    if ('openSearch' in document.documentElement.dataset) open();
+    if ('searchPending' in document.documentElement.dataset) open();
     return () => {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('lab:open-search', open);
