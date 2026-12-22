@@ -1,7 +1,6 @@
 ---
 /**
- * PullQuote — centered Gallery pull quote between brick rules.
- * Fraunces italic. One per article.
+ * The one line of an article worth stopping at. One per article.
  */
 ---
 
@@ -11,30 +10,11 @@
 
 <style>
   .pull-quote {
-    margin: var(--space-8) auto;
-    max-width: 780px;
-    text-align: center;
+    margin: var(--space-8) 0;
     font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(23px, 3vw, 29px);
-    line-height: 1.45;
-    color: var(--fg);
-    padding: var(--space-5) 0;
-    border: 0;
-    position: relative;
+    font-size: clamp(26px, 2.5vw, 38px);
+    line-height: 1.28;
+    text-wrap: balance;
   }
-
-  .pull-quote::before,
-  .pull-quote::after {
-    content: '';
-    display: block;
-    width: 64px;
-    height: 3px;
-    background: var(--brick);
-    margin: 0 auto;
-  }
-
-  .pull-quote::before { margin-bottom: var(--space-5); }
-  .pull-quote::after { margin-top: var(--space-5); }
+  .pull-quote :global(p) { margin: 0; }
 </style>

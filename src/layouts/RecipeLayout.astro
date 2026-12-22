@@ -1,16 +1,18 @@
 ---
-/**
- * RecipeLayout — verified, code-block-heavy treatment for Recipes.
- * Anatomy: ArticleHeader → Spot → VerifiedStamp → Prerequisites → RunItCTA → MDX body → Footer3Col (added in MDX).
- */
+/** A recipe: something to build and run, with the versions it was checked against. */
 import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import PageLayout from './PageLayout.astro';
-import Reader from '~/components/layout/Reader.astro';
-import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import Opening from '~/components/ruins/Opening.astro';
+import Summary from '~/components/ruins/Summary.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
-import VerifiedStamp from '~/components/universal/VerifiedStamp.astro';
-import Prerequisites from '~/components/universal/Prerequisites.astro';
-import RunItCTA from '~/components/universal/RunItCTA.astro';
+import { longDate } from '~/lib/article-head';
+import { newestFirst } from '~/lib/newest-first';
+import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
   entry: CollectionEntry<'recipes'>;
@@ -19,39 +21,54 @@ interface Props {
 const { entry } = Astro.props;
 const d = entry.data;
 
-const chapterLabel = d.chapter.startsWith('ch-')
-  ? `Ch ${parseInt(d.chapter.slice(3), 10)}`
-  : d.chapter;
-const dateLong = d.verifiedOn.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
-const byline = ['SUNIL PRAKASH', dateLong, `${d.estimatedMinutes} MIN`, chapterLabel.toUpperCase()];
-const ogImage = `/assets/banners/${d.id}.png`;
+const recipes = (await getCollection('recipes'))
+  .sort(newestFirst((e) => e.data.verifiedOn))
+  .map((r) => ({ href: `/recipes/${r.id}/`, title: r.data.title }));
+const next = nextPiece(recipes, `/recipes/${entry.id}/`);
+const all = { href: '/recipes/', label: 'See all recipes' };
 ---
 
 <PageLayout
   title={`${d.title} — Recipes`}
   description={d.description}
-  ogImage={ogImage}
-  currentNav="Recipes"
+  ogImage={`/assets/banners/${d.id}.png`}
   articleData={{
     publishedTime: d.verifiedOn.toISOString(),
     section: 'Recipes',
     headline: d.title,
   }}
 >
-  <Reader>
-    <ArticleHeader rubric={`RECIPE · ${d.id.toUpperCase()}`} title={d.title} dek={d.description} byline={byline} />
-    {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
-    <VerifiedStamp date={d.verifiedOn} versions={d.verifiedVersions} />
-    <Prerequisites items={d.prerequisites} />
-    <RunItCTA repo={d.runItRepo} />
-    <article class="recipe-body prose prose--dropcap">
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Recipes', href: '/recipes/', note: d.id.toUpperCase() }}
+      title={d.title}
+      dek={d.description}
+      facts={['Sunil Prakash', longDate(d.verifiedOn), `${d.estimatedMinutes} min`]}
+    />
+    <Opening>{d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}</Opening>
+    <Summary label="What it was run on">
+      <div><dt>Verified end to end</dt><dd>{longDate(d.verifiedOn)}</dd></div>
+      {Object.entries(d.verifiedVersions).map(([name, version]) => <div><dt>{name}</dt><dd>{version}</dd></div>)}
+    </Summary>
+    <section class="prose">
+      <h2>You need</h2>
+      <ul>{d.prerequisites.map((p) => <li>{p}</li>)}</ul>
+    </section>
+    <p class="acts recipe-clone"><a class="btn" href={d.runItRepo} target="_blank" rel="noopener">Clone the repo</a></p>
+    <article class="recipe-body prose">
       <slot />
     </article>
-  </Reader>
+    <NextPiece
+      heading={next ? 'Walk on to the recipe before this' : 'Back to the recipes'}
+      title={next?.title}
+      go={next ? { href: next.href, label: 'Read it' } : all}
+      all={next && all}
+    />
+    <BookEnd slot="end" chapter={d.chapter} />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .recipe-body :global(pre) {
-    margin: var(--space-4) 0;
-  }
+  .recipe-clone { margin: 0 0 var(--space-6); }
 </style>

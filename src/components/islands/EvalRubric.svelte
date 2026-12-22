@@ -80,35 +80,33 @@
   .eval-rubric {
     margin: var(--space-5, 24px) 0;
     border: 1px solid var(--ink);
-    border-radius: var(--radius-md, 4px);
-    background: var(--paper);
+    border-radius: var(--radius-md);
+    background: var(--page);
   }
 
   .eval-rubric__header {
     padding: 8px 16px;
-    background: var(--paper-recess, #f5f5f3);
+    background: var(--inset);
     display: flex;
     justify-content: space-between;
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-light, #6b6b6b);
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
+    border-bottom: 1px solid var(--line);
   }
 
-  .eval-rubric__title { font-weight: 600; color: var(--fg, #1a1a1a); }
-  .eval-rubric__total { color: var(--brick, #9b4a3f); font-weight: 600; }
+  .eval-rubric__title { font-weight: 600; color: var(--ink); }
+  .eval-rubric__total { color: var(--accent); font-weight: 600; }
 
   .eval-rubric__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 1px;
-    background: var(--fg-faint, #e8e8e8);
+    background: var(--line);
   }
 
   .eval-rubric__cell {
-    background: var(--paper, #fafaf8);
+    background: var(--page);
     padding: 16px;
     position: relative;
     cursor: pointer;
@@ -117,33 +115,31 @@
   }
 
   .eval-rubric__cell:focus-visible {
-    outline: 2px solid var(--brick, #9b4a3f);
+    outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
 
   .eval-rubric__cell--active {
-    background: var(--paper-recess, #f5f5f3);
+    background: var(--inset);
     z-index: 1;
   }
 
   .eval-rubric__name {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
     margin-bottom: 4px;
   }
 
   .eval-rubric__score {
-    font-family: var(--font-display, serif);
+    font-family: var(--font-display);
     font-size: 24px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
   }
 
   .eval-rubric__score-max {
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     font-size: 14px;
     margin-left: 2px;
   }
@@ -151,14 +147,14 @@
   .eval-rubric__bar {
     margin-top: 8px;
     height: 3px;
-    background: var(--fg-faint, #e8e8e8);
+    background: var(--line);
     border-radius: 1.5px;
     overflow: hidden;
   }
 
   .eval-rubric__bar-fill {
     height: 100%;
-    background: var(--brick, #9b4a3f);
+    background: var(--accent);
     transition: width 250ms ease;
   }
 
@@ -168,14 +164,14 @@
     left: 0;
     right: 0;
     z-index: 10;
-    background: var(--paper);
+    background: var(--page);
     color: var(--ink);
     border: 1px solid var(--ink);
     padding: 12px;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: var(--meta-3);
     line-height: 1.5;
-    box-shadow: var(--shadow-card-hover, 0 4px 12px rgba(0, 0, 0, 0.08));
+    box-shadow: var(--shadow-card-hover, 0 4px 12px rgb(23 48 31 / 0.08));
   }
 
   .eval-rubric__criterion {
@@ -186,21 +182,19 @@
   }
 
   .eval-rubric__criterion-name {
-    font-family: var(--font-mono, monospace);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
   }
 
   .eval-rubric__criterion-score {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-body);
     color: var(--ink);
   }
 
   .eval-rubric__criterion-detail {
     grid-column: 1 / -1;
     margin-top: 2px;
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
   }
 </style>

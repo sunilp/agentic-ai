@@ -9,13 +9,16 @@ body {
   font-family: var(--font-body);
   font-size: var(--body-1);
   line-height: var(--lh-base);
-  color: var(--fg);
-  background: var(--paper);
+  color: var(--ink);
+  background: var(--page);
+  /* Marcellus has one weight and no italic. Show it as it is, never a faked bold. */
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, h5, h6, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
 
 a { color: inherit; text-decoration: none; }
 
@@ -25,4 +28,7 @@ button { font: inherit; cursor: pointer; }
 
 ul, ol { margin: 0; padding: 0; }
 
-::selection { background: var(--brick); color: var(--paper); }
+/* Words only a screen reader gets. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+::selection { background: var(--accent); color: var(--white); }

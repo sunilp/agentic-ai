@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, BRICK, TINT, MONO_W
+from govkit import Svg, INK, GREY, ACCENT, TINT, MONO_W
 
 ALT = ('Who decides, by tier. Four rows across T1 to T4. Build, meaning approve the risk assessment: '
        'AI Risk Committee, AI Risk, team lead, team lead. Validate: MRM in full, MRM or another second-line '
@@ -19,10 +19,10 @@ RIGHT = cols[-1] + COL_W
 assert RIGHT <= s.w - 10, 'columns leave the frame'
 
 
-def cell(x, y, w, h, title, subs=(), brick=False):
+def cell(x, y, w, h, title, subs=(), accent=False):
     """A table cell: one title line and up to two grey lines, centred as a block."""
-    s.rect(x, y, w, h, fill=TINT if brick else '#fff', stroke=BRICK if brick else INK, sw=1.5 if brick else 1)
-    lines = [(title, 11, BRICK if brick else INK, 500)] + [(t, 10, GREY, 400) for t in subs]
+    s.rect(x, y, w, h, fill=TINT if accent else '#fff', stroke=ACCENT if accent else INK, sw=1.5 if accent else 1)
+    lines = [(title, 11, ACCENT if accent else INK, 500)] + [(t, 10, GREY, 400) for t in subs]
     step = 14
     top = y + h / 2 - (len(lines) - 1) * step / 2 + 4
     for i, (t, size, fill, weight) in enumerate(lines):
@@ -36,8 +36,8 @@ def row_label(y, h, title, sub):
 
 # The two high-risk tiers, bracketed.
 bx1, bx2 = cols[0], cols[1] + COL_W
-s.line(f'M{bx1} 34 L{bx1} 28 L{bx2} 28 L{bx2} 34', stroke=BRICK, sw=1.2)
-s.text((bx1 + bx2) / 2, 20, 'HIGH-RISK · THE BUILD TEAM NEVER VALIDATES', size=10, fill=BRICK, anchor='middle', weight=500, box=bx2 - bx1)
+s.line(f'M{bx1} 34 L{bx1} 28 L{bx2} 28 L{bx2} 34', stroke=ACCENT, sw=1.2)
+s.text((bx1 + bx2) / 2, 20, 'HIGH-RISK · THE BUILD TEAM NEVER VALIDATES', size=10, fill=ACCENT, anchor='middle', weight=500, box=bx2 - bx1)
 
 # Column headers.
 for x, head in zip(cols, ['T1 · CRITICAL', 'T2 · HIGH', 'T3 · MEDIUM', 'T4 · LOW']):
@@ -71,7 +71,7 @@ for r, (label, sub, cells) in enumerate(rows):
     y = ROW_Y0 + r * (ROW_H + ROW_GAP)
     row_label(y, ROW_H, label, sub)
     for x, (title, subs, outside) in zip(cols, cells):
-        cell(x, y, COL_W, ROW_H, title, subs, brick=outside)
+        cell(x, y, COL_W, ROW_H, title, subs, accent=outside)
 grid_bottom = ROW_Y0 + 4 * ROW_H + 3 * ROW_GAP  # 320
 
 # Two decisions that sit with the same people at every tier.
@@ -90,7 +90,7 @@ span_bottom = grid_bottom + 32 + 2 * SPAN_H + ROW_GAP  # 438
 
 # Legend.
 LY = span_bottom + 22
-s.rect(cols[0], LY, 28, 14, fill=TINT, stroke=BRICK, sw=1.5)
+s.rect(cols[0], LY, 28, 14, fill=TINT, stroke=ACCENT, sw=1.5)
 s.text(cols[0] + 38, LY + 11, 'decided outside the build team', size=10, fill=GREY, box=220)
 s.rect(cols[2], LY, 28, 14)
 s.text(cols[2] + 38, LY + 11, 'decided inside the team', size=10, fill=GREY, box=220)

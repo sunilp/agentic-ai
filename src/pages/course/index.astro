@@ -5,18 +5,19 @@
  */
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import Staircase from '~/components/ruins/Staircase.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import {
   COURSE_TITLE, COURSE_BOOK, COURSE_CHANNEL, COURSE_REPO,
 } from '~/lib/course';
-import { first, second, third, upcomingTime } from './_lessons';
-
-const lessons = [first, second, third];
-const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
-const webp = (src: string) => src.replace(/\.png$/, '.webp');
-const two = (n: number) => String(n).padStart(2, '0');
+import { first, lessons, upcomingTime } from './_lessons';
 import { READING } from './_book';
 import { AMAZON_URL } from '~/lib/book';
+
+const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
 ---
 
 <PageLayout
@@ -24,23 +25,24 @@ import { AMAZON_URL } from '~/lib/book';
   description="A free video course on building AI agents, in nine lessons, from beginner to advanced. Each lesson has a video, code you can run and saved runs you can replay."
   ogImage={COVER}
 >
-  <Container maxWidth="1080px">
-    <IndexHeader
-      title={COURSE_TITLE}
-      dek="A free video course on building AI agents, from the first idea on paper to a system you would put in front of real work. Nine lessons, from beginner to advanced."
-    >
-      <div class="course-cta">
-        <a class="course-btn course-btn--primary" href={first.href}>Start lesson 1</a>
-        <a class="course-btn" href={COURSE_REPO} target="_blank" rel="noopener">The code on GitHub</a>
-      </div>
-      <a slot="aside" class="course-poster" href={first.href} aria-label={`Lesson 1: ${first.title}`}>
-        <picture>
-          <source srcset={webp(COVER)} type="image/webp" />
-          <img src={COVER} alt="" width="1280" height="720" loading="eager" decoding="async" />
-        </picture>
-      </a>
-    </IndexHeader>
+  <PlaceHead
+    place="course"
+    title={COURSE_TITLE}
+    dek="A free video course on building AI agents, from the first idea on paper to a system you would put in front of real work. Nine lessons, from beginner to advanced."
+  >
+    <p class="acts">
+      <a class="btn" href={first.href}>Start lesson 1</a>
+      <a class="link" href={COURSE_REPO} target="_blank" rel="noopener">The code on GitHub</a>
+    </p>
+  </PlaceHead>
+  <SceneFigure scene="pebble" />
 
+  <section class="course-lessons" aria-labelledby="lessons-h">
+    <h2 id="lessons-h" class="visually-hidden">Lessons</h2>
+    <Staircase lessons={lessons.map((l) => ({ ...l, out: upcomingTime(l) }))} planned={9} />
+  </section>
+
+  <Container maxWidth="1080px">
     <div class="course">
       <section class="part" aria-labelledby="what-h">
         <h2 id="what-h" class="part__name">What it is</h2>
@@ -59,6 +61,7 @@ import { AMAZON_URL } from '~/lib/book';
             <a href="https://www.youtube.com/playlist?list=PLDhEGQwHjLfs" target="_blank" rel="noopener">lessons in order</a>
             on my YouTube channel,
             <a href={COURSE_CHANNEL.url} target="_blank" rel="noopener">{COURSE_CHANNEL.name}</a>.
+            All the videos are on the <a href="/videos/">videos page</a>.
           </p>
         </div>
       </section>
@@ -93,33 +96,6 @@ import { AMAZON_URL } from '~/lib/book';
         </div>
       </section>
 
-      <section class="part" aria-labelledby="lessons-h">
-        <h2 id="lessons-h" class="part__name">Lessons</h2>
-        <div class="part__body">
-          <ol class="lessons">
-            {lessons.map((l) => {
-              const time = upcomingTime(l);
-              const Row = time ? 'div' : 'a';
-              return (
-                <li>
-                  <Row class="lesson" href={time ? undefined : l.href}>
-                    <span class="lesson__num">{two(l.n)}</span>
-                    <span class="lesson__text">
-                      <span class="lesson__title">{l.title}</span>
-                      <span class="lesson__dek">{l.summary}</span>
-                    </span>
-                    <span class="lesson__state">{time ? `Out ${time}` : `${l.minutes} min`}</span>
-                  </Row>
-                </li>
-              );
-            })}
-          </ol>
-          <p class="lessons__note">
-            Nine lessons in all. Lessons 4 to 9 are coming. Each one is added here when it comes out.
-          </p>
-        </div>
-      </section>
-
       <section class="part" aria-labelledby="book-h">
         <h2 id="book-h" class="part__name">With the book</h2>
         <div class="part__body">
@@ -142,68 +118,32 @@ import { AMAZON_URL } from '~/lib/book';
     </div>
 
   </Container>
+  <WalkOn {...neighbours('course')} view />
 </PageLayout>
 
 <style>
-  .course-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-  .course-btn {
-    display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--ink);
-    font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.2; color: var(--ink);
-    transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-  }
-  .course-btn:hover { color: var(--brick); border-color: var(--brick); }
-  .course-btn--primary { background: var(--ink); color: var(--paper); }
-  .course-btn--primary:hover { background: var(--brick); border-color: var(--brick); color: var(--paper); }
-
-  .course-poster { display: block; width: 380px; max-width: 100%; border: 1px solid var(--fg-faint); border-radius: var(--radius-sm); overflow: hidden; }
-  .course-poster img { display: block; width: 100%; height: auto; transition: opacity var(--dur-micro) var(--ease-out); }
-  .course-poster:hover img { opacity: 0.88; }
-  @media (max-width: 859px) { .course-poster { width: 100%; max-width: 460px; } }
-
   .course { margin-bottom: var(--space-6); }
   .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
-  .part:first-child { padding-top: var(--space-3); }
   @media (min-width: 900px) { .part { grid-template-columns: 290px minmax(0, 1fr); gap: var(--space-8); } }
-  .part__name { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; margin: 0; }
+  .part__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; margin: 0; }
   .part__body { max-width: 64ch; }
-  .part__body p, .how li { font-family: var(--font-body); font-size: var(--body-1); line-height: 1.55; color: #3c3c3a; }
+  .part__body p, .how li { font-family: var(--font-body); font-size: var(--body-1); line-height: 1.55; color: var(--soft); }
   .part__body p { margin: 0 0 var(--space-4); }
   .part__body p:last-child { margin-bottom: 0; }
   .part__body a {
-    color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick);
+    color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   }
-  .part__body a:hover { color: var(--brick); }
+  .part__body a:hover { color: var(--accent); }
   .book-map { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
-  .book-map li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--fg-faint); }
-  .book-map__lesson { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--brick); padding-top: 4px; }
-  .book-map__free { font-style: italic; color: var(--brick); }
+  .book-map li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+  .book-map__lesson { font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); padding-top: 4px; }
+  .book-map__free { font-style: italic; color: var(--accent); }
 
   .how { list-style: none; margin: 0; padding: 0; }
   .how li { padding: var(--space-3) 0; }
   .how li:first-child { padding-top: 0; }
   .how li:last-child { padding-bottom: 0; }
-  .how li + li { border-top: 1px solid var(--fg-faint); }
-  .how b { font-family: var(--font-display); font-weight: 500; color: var(--ink); }
-
-  .lessons { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--fg-faint); }
-  .lessons li + li { border-top: 1px solid var(--fg-faint); }
-  .part__body .lesson { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: 4px 0 14px; color: var(--fg); text-decoration: none; }
-  .lesson__num { font-family: var(--font-mono); font-size: var(--meta-2); letter-spacing: 0.06em; color: var(--brick); }
-  .lesson__text, .lesson__text span { display: block; }
-  .lesson__title { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.3; transition: color var(--dur-micro) var(--ease-out); }
-  .lesson__dek { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: #4a4a48; margin-top: 3px; }
-  .lesson__state { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light); white-space: nowrap; }
-  div.lesson .lesson__title { color: var(--fg-light); }
-  a.lesson:hover .lesson__title { color: var(--brick); }
-  .part__body p.lessons__note { font-style: italic; font-size: 17px; color: var(--fg-light); margin: var(--space-3) 0 0; }
-
-
-  @media (max-width: 620px) {
-    .part__body .lesson { grid-template-columns: 38px minmax(0, 1fr); }
-    .lesson__state { grid-column: 2; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .course-poster img, .course-btn, .lesson__title { transition: none; }
-  }
+  .how li + li { border-top: 1px solid var(--line); }
+  .how b { font-family: var(--font-display); font-weight: 400; color: var(--ink); }
 </style>

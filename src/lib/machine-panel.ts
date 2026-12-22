@@ -2,7 +2,7 @@
 import { stepByN, holdsUp, stepHref } from '~/data/governance-path';
 import { bySlug, type Layer } from '~/data/pattern-language';
 
-export const LAYER_COLOUR: Record<Layer, string> = { capability: '#205599', control: '#9b4a3f', evidence: '#b08d20' };
+export const LAYER_COLOUR: Record<Layer, string> = { capability: '#1a57c0', control: '#a30f58', evidence: '#b08d20' };
 
 export interface PanelRef { n: number; short: string; href: string | null }
 export interface PanelPattern { slug: string; name: string; layer: Layer; anti: boolean; colour: string; href: string }

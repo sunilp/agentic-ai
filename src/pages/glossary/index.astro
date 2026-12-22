@@ -1,9 +1,9 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Reader from '~/components/layout/Reader.astro';
-import KineticHeading from '~/components/universal/KineticHeading.astro';
-import Dek from '~/components/universal/Dek.astro';
-import Tag from '~/components/universal/Tag.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
+import '~/styles/ruins/ledger.css';
 
 interface Term {
   term: string;
@@ -110,61 +110,19 @@ const definedTermSet = {
 <PageLayout
   title="Glossary — Agent Engineering Lab"
   description="Plain, opinionated definitions of the terms the Lab uses: loop engineering, the harness, the stop condition, maker-checker verifiers, blast radius, and more."
-  currentNav="Glossary"
 >
-  <Reader>
-    <div class="glossary__hero">
-      <Tag variant="accent">Glossary</Tag>
-      <KineticHeading level={1}>Glossary</KineticHeading>
-      <Dek italic>Plain, opinionated definitions of the terms the Lab keeps using.</Dek>
-    </div>
-
-    <dl class="glossary__list">
+  <ReadingPage wide>
+    <ReadingHead slot="head" title="Glossary" dek="Plain, opinionated definitions of the terms the Lab keeps using." />
+    <dl class="ledger">
       {terms.map((t) => (
-        <div class="glossary__item" id={t.term.toLowerCase().replace(/[^a-z0-9]+/g, '-')}>
-          <dt class="glossary__term">{t.term}</dt>
-          <dd class="glossary__def">
-            {t.def}
-            {t.href && (
-              <>
-                {' '}
-                <a class="glossary__see" href={t.href}>See more →</a>
-              </>
-            )}
-          </dd>
+        <div class="ledger__entry" id={t.term.toLowerCase().replace(/[^a-z0-9]+/g, '-')}>
+          <dt class="ledger__name">{t.term}</dt>
+          <dd class="ledger__what">{t.def}{t.href && <> <a href={t.href} aria-label={`See more on ${t.term}`}>See more</a></>}</dd>
         </div>
       ))}
     </dl>
-  </Reader>
+    <BookEnd slot="end" />
+  </ReadingPage>
 
   <script type="application/ld+json" set:html={JSON.stringify(definedTermSet)} />
 </PageLayout>
-
-<style>
-  .glossary__hero { padding-top: var(--space-7); }
-  .glossary__list { margin: var(--space-6) 0 0; padding: 0; }
-  .glossary__item {
-    padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--fg-faint);
-  }
-  .glossary__term {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--display-3);
-    color: var(--fg);
-    margin: 0 0 var(--space-2);
-  }
-  .glossary__def {
-    margin: 0;
-    color: var(--fg-light);
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-  }
-  .glossary__see {
-    font-family: var(--font-mono);
-    font-size: var(--meta-2);
-    color: var(--brick);
-    white-space: nowrap;
-  }
-  .glossary__see:hover { color: var(--fg); }
-</style>

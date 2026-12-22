@@ -1,53 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.18"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="700" height="500" fill="#fafaf8"/>
+  <rect width="700" height="500" fill="#eef3fd"/>
 
   <!-- Lanes -->
-  <text x="180" y="36" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#1a1a1a">YOUR CODE</text>
-  <text x="520" y="36" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#1a1a1a">THE MODEL</text>
-  <text x="520" y="54" text-anchor="middle" font-size="11" fill="#6b6b6b">writes JSON · never executes</text>
-  <line x1="350" y1="64" x2="350" y2="464" stroke="#e8e8e8" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="180" y="36" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#17301f">YOUR CODE</text>
+  <text x="520" y="36" text-anchor="middle" font-size="12" letter-spacing="2" font-weight="500" fill="#17301f">THE MODEL</text>
+  <text x="520" y="54" text-anchor="middle" font-size="11" fill="#3f5246">writes JSON · never executes</text>
+  <line x1="350" y1="64" x2="350" y2="464" stroke="#c9d5ea" stroke-width="1" stroke-dasharray="4,4"/>
 
   <!-- 1: define schemas (code) -->
-  <rect x="55" y="64" width="250" height="56" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="180" y="88" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">1 · DEFINE TOOL SCHEMAS</text>
-  <text x="180" y="106" text-anchor="middle" font-size="11" fill="#6b6b6b">what exists, what args it takes</text>
+  <rect x="55" y="64" width="250" height="56" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="180" y="88" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">1 · DEFINE TOOL SCHEMAS</text>
+  <text x="180" y="106" text-anchor="middle" font-size="11" fill="#3f5246">what exists, what args it takes</text>
 
   <!-- 2: send (arrow across) -->
-  <path d="M180,120 L180,146 L520,146 L520,162" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="350" y="138" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">2 · SEND SCHEMAS + USER MESSAGE</text>
+  <path d="M180,120 L180,146 L520,146 L520,162" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="350" y="138" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">2 · SEND SCHEMAS + USER MESSAGE</text>
 
   <!-- 3: tool call returned (model) -->
-  <rect x="395" y="166" width="250" height="88" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="520" y="188" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#9b4a3f">3 · A TOOL CALL, AS JSON</text>
-  <text x="410" y="210" font-size="11" fill="#1a1a1a">{"name": "calculator",</text>
-  <text x="410" y="226" font-size="11" fill="#1a1a1a"> "arguments": {"operation":</text>
-  <text x="410" y="242" font-size="11" fill="#1a1a1a">  "multiply", "a": 6, "b": 7}}</text>
+  <rect x="395" y="166" width="250" height="88" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="520" y="188" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#a30f58">3 · A TOOL CALL, AS JSON</text>
+  <text x="410" y="210" font-size="11" fill="#17301f">{"name": "calculator",</text>
+  <text x="410" y="226" font-size="11" fill="#17301f"> "arguments": {"operation":</text>
+  <text x="410" y="242" font-size="11" fill="#17301f">  "multiply", "a": 6, "b": 7}}</text>
 
   <!-- hand-off back to code -->
-  <path d="M520,254 L520,280 L180,280 L180,296" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="350" y="272" text-anchor="middle" font-size="11" fill="#6b6b6b">your code receives the JSON</text>
+  <path d="M520,254 L520,280 L180,280 L180,296" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="350" y="272" text-anchor="middle" font-size="11" fill="#3f5246">your code receives the JSON</text>
 
   <!-- 4: validate + execute (code) -->
-  <rect x="55" y="300" width="250" height="60" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="180" y="324" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">4 · VALIDATE + EXECUTE</text>
-  <text x="180" y="344" text-anchor="middle" font-size="11" fill="#6b6b6b">calculator(6 x 7) &#8594; 42</text>
+  <rect x="55" y="300" width="250" height="60" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="180" y="324" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">4 · VALIDATE + EXECUTE</text>
+  <text x="180" y="344" text-anchor="middle" font-size="11" fill="#3f5246">calculator(6 x 7) &#8594; 42</text>
 
   <!-- 5: send result back (arrow across) -->
-  <path d="M180,360 L180,386 L520,386 L520,402" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="350" y="378" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">5 · SEND THE RESULT BACK</text>
+  <path d="M180,360 L180,386 L520,386 L520,402" fill="none" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="350" y="378" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">5 · SEND THE RESULT BACK</text>
 
   <!-- model writes the final text -->
-  <rect x="395" y="406" width="250" height="58" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="520" y="430" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">MODEL WRITES THE ANSWER</text>
-  <text x="520" y="450" text-anchor="middle" font-size="11" fill="#6b6b6b">"6 times 7 is 42."</text>
+  <rect x="395" y="406" width="250" height="58" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="520" y="430" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">MODEL WRITES THE ANSWER</text>
+  <text x="520" y="450" text-anchor="middle" font-size="11" fill="#3f5246">"6 times 7 is 42."</text>
 
-  <text x="350" y="490" text-anchor="middle" font-size="11" fill="#6b6b6b">one pass, then done · the next section adds the loop</text>
+  <text x="350" y="490" text-anchor="middle" font-size="11" fill="#3f5246">one pass, then done · the next section adds the loop</text>
 </svg>

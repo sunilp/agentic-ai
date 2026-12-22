@@ -24,39 +24,9 @@ const displayLabel = label ?? defaultLabels[safeType];
 </aside>
 
 <style>
-  .callout {
-    margin: var(--space-5) 0;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--fg-faint);
-    border-left-width: 3px;
-    border-radius: var(--radius-md);
-    background: var(--paper-recess);
-  }
-
-  .callout--gotcha { border-left-color: var(--brick); }
-  .callout--warn { border-left-color: var(--brick); }
-  .callout--tip { border-left-color: var(--ink); }
-
-  .callout__label {
-    font-family: var(--font-mono);
-    font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    font-weight: 600;
-    margin-bottom: var(--space-2);
-  }
-
+  .callout { margin: 1.8em 0; padding: clamp(18px, 2vw, 26px) clamp(20px, 2.4vw, 32px); background: var(--inset); }
+  .callout__label { margin-bottom: 6px; font-size: 17px; font-weight: 600; }
   .callout--gotcha .callout__label,
-  .callout--warn .callout__label { color: var(--brick); }
-
-  .callout--tip .callout__label { color: var(--fg-light); }
-
-  .callout__body {
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-  }
-
-  .callout__body :global(p:last-child) {
-    margin-bottom: 0;
-  }
+  .callout--warn .callout__label { color: var(--accent); }
+  .callout__body :global(:last-child) { margin-bottom: 0; }
 </style>

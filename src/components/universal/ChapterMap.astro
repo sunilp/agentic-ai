@@ -1,38 +1,36 @@
 ---
-/**
- * ChapterMap — visual sitemap of all 19 chapters, current one highlighted.
- * Renders as 5 stacked rows (one per Part) of tiny rectangles.
- */
+/** Every chapter of the book, by part, with the current one marked and the free ones filled in. */
 import { getCollection } from 'astro:content';
 import { isFree } from '~/lib/book';
 
 interface Props {
   currentSlug: string;
+  below?: boolean;  // the copy after the text, for windows with no room beside it
 }
 
 const bookOnly = new Set((await getCollection('chapters')).filter((c) => !isFree(c)).map((c) => c.id));
 
-const { currentSlug } = Astro.props;
+const { currentSlug, below = false } = Astro.props;
 
 const parts = [
   {
-    label: 'Foundations',
+    label: 'Foundations', at: 'foundations',
     chapters: ['00a-how-llms-work', '00b-api-to-tools', '00c-first-agent', '00d-frameworks', '00e-connecting-to-mcp', '00f-the-production-boundary'],
   },
   {
-    label: 'I · Build',
+    label: 'Part I, Build', at: 'part-1',
     chapters: ['01-what-agentic-means', '02-tools-context-agent-loop', '03-workflow-first-agent-second', '04-multi-agent-without-theater'],
   },
   {
-    label: 'II · Judge',
+    label: 'Part II, Judge', at: 'part-2',
     chapters: ['05-human-in-the-loop', '06-evaluating-and-hardening', '07-when-not-to-use-agents'],
   },
   {
-    label: 'III · Operate',
+    label: 'Part III, Operate', at: 'part-3',
     chapters: ['08-metacognition', '09-deployment', '10-governance', '11-security'],
   },
   {
-    label: 'IV · Advanced',
+    label: 'Part IV, Advanced', at: 'part-4',
     chapters: ['12-memory-management', '13-agent-protocols-in-production'],
   },
 ];
@@ -42,10 +40,10 @@ function chapterLabel(slug: string): string {
 }
 ---
 
-<nav class="chapter-map" aria-label="Book chapter map">
+<nav class:list={['chapter-map', below && 'chapter-map--below']} aria-label="Book chapter map">
   {parts.map((part) => (
     <div class="chapter-map__row">
-      <div class="chapter-map__label">{part.label}</div>
+      <div class="chapter-map__label"><a href={`/book/#${part.at}`}>{part.label}</a></div>
       <div class="chapter-map__chips">
         {part.chapters.map((slug) => (
           <a
@@ -61,64 +59,36 @@ function chapterLabel(slug: string): string {
       </div>
     </div>
   ))}
-  <p class="chapter-map__key"><span class="chapter-map__chip">00</span> free to read <span class="chapter-map__chip chapter-map__chip--book">00</span> in the book</p>
+  <p class="chapter-map__key"><span><i class="chapter-map__chip"></i> free to read</span><span><i class="chapter-map__chip chapter-map__chip--book"></i> in the book</span></p>
 </nav>
 
+<script>
+  // In a low window, open the list at the chapter you are on.
+  document.addEventListener('astro:page-load', () => {
+    const rail = document.querySelector<HTMLElement>('.reading__rail');
+    const now = rail?.querySelector<HTMLElement>('.chapter-map__chip--current');
+    if (rail && now) rail.scrollTop = now.getBoundingClientRect().bottom - rail.getBoundingClientRect().top - rail.clientHeight * 0.7;
+  });
+</script>
+
 <style>
-  .chapter-map {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--fg-faint);
-  }
-
-  .chapter-map__row {
-    margin-bottom: var(--space-3);
-  }
-
-  .chapter-map__label {
-    font-family: var(--font-mono);
-    font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
-    margin-bottom: var(--space-1);
-  }
-
-  .chapter-map__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-body); font-style: italic; font-size: 13.5px; color: var(--fg-light); margin: var(--space-3) 0 0; }
-  .chapter-map__key .chapter-map__chip { color: transparent; min-width: 18px; padding: 2px 4px; }
-
-  .chapter-map__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
+  .chapter-map { display: grid; gap: 18px; }
+  .chapter-map__label { margin-bottom: 7px; font-family: var(--font-display); font-size: 19px; line-height: 1.25; }
+  .chapter-map__label a:hover { text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+  .chapter-map__chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chapter-map__chip {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    padding: 2px 6px;
-    background: var(--paper-recess);
-    color: var(--fg-light);
-    font-family: var(--font-mono);
-    font-size: var(--meta-3);
-    text-decoration: none;
-    border-radius: 2px;
-    transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    display: grid; place-items: center; min-width: 40px; height: 36px; padding: 0 7px;
+    border: 1px solid transparent; background: var(--sky); color: var(--ink); font-size: 16px; line-height: 1; text-decoration: none;
   }
+  a.chapter-map__chip:hover { border-color: var(--accent); }
+  /* Chapters that are only in the book have an outline, so the free ones stand out. */
+  .chapter-map__chip--book { background: none; border-color: #93a5c4; }
+  .chapter-map__chip--current, .chapter-map__chip--current:hover { background: var(--accent); border-color: var(--accent); color: var(--white); font-weight: 600; }
+  .chapter-map__chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chapter-map__key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 16px; line-height: 1.4; }
+  .chapter-map__key span { display: inline-flex; align-items: center; gap: 8px; }
+  .chapter-map__key .chapter-map__chip { min-width: 24px; height: 18px; padding: 0; }
 
-  .chapter-map__chip:hover {
-    background: var(--fg-faint);
-    color: var(--fg);
-  }
-
-  /* Book-only chapters: an outline instead of a fill, so the free ones stand out. */
-  .chapter-map__chip--book { background: transparent; border: 1px dashed #c9c5bb; color: #999; }
-
-  .chapter-map__chip--current {
-    background: var(--brick);
-    color: var(--paper);
-    font-weight: 600;
-  }
+  .chapter-map--below { margin-top: var(--space-7); }
+  @media (min-width: 1061px) { .chapter-map--below { display: none; } }
 </style>

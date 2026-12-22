@@ -1,8 +1,7 @@
 ---
 import type { Chapter } from '~/lib/course';
-import LessonLink from '../_LessonLink.astro';
 import Lesson from '../_Lesson.astro';
-import { first, second as lesson, third } from '../_lessons';
+import { second as lesson } from '../_lessons';
 
 const chapters: Chapter[] = [
   { at: '0:00', title: 'Did a tool actually run?' },
@@ -39,13 +38,10 @@ const sittings = [
   dek="A model says it checked the refund policy. Did any code actually run? In one saved run, the model had already written the right answer by the time the page came back."
   sittings={sittings}
   chapters={chapters}
-  previous={first}
 >
   <h2 id="build">What you build</h2>
   <p>
     {lesson.summary} About 130 lines of plain Python. You run it on free local models.
   </p>
   <p>Every run of the finished agent is saved. You can replay it with just Python.</p>
-
-  <LessonLink slot="next" lesson={third} text={`Lesson 3: ${third.title}`} />
 </Lesson>

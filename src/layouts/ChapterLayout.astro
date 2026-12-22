@@ -2,20 +2,16 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import PageLayout from './PageLayout.astro';
-import Container from '~/components/layout/Container.astro';
-import Split from '~/components/layout/Split.astro';
-import MetaStrip from '~/components/universal/MetaStrip.astro';
-import KineticHeading from '~/components/universal/KineticHeading.astro';
-import Dek from '~/components/universal/Dek.astro';
-import Tag from '~/components/universal/Tag.astro';
-import Breadcrumb from '~/components/universal/Breadcrumb.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import CitedBy from '~/components/ruins/CitedBy.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import ProgressReader from '~/components/universal/ProgressReader.astro';
 import ChapterMap from '~/components/universal/ChapterMap.astro';
-import NextPrev from '~/components/universal/NextPrev.astro';
 import BuyCard from '~/components/universal/BuyCard.astro';
-import { BOOK_TITLE, isFree } from '~/lib/book';
-import { buildReverseIndex, getReverseLinks } from '~/lib/cross-links';
-import { entriesToContentEntries } from '~/lib/content-helpers';
+import { BOOK_TITLE, chapterName, isFree } from '~/lib/book';
+import { longDate } from '~/lib/article-head';
 
 interface Props {
   entry: CollectionEntry<'chapters'>;
@@ -24,216 +20,78 @@ interface Props {
 const { entry } = Astro.props;
 const d = entry.data;
 
-const [chapters, fieldNotes, recipes, labs, evidence, projects, patterns, signal] = await Promise.all([
-  getCollection('chapters'),
-  getCollection('fieldNotes'),
-  getCollection('recipes'),
-  getCollection('labs'),
-  getCollection('evidence'),
-  getCollection('projects'),
-  getCollection('patterns'),
-  getCollection('signal'),
-]);
-const allEntries = [...chapters, ...fieldNotes, ...recipes, ...labs, ...evidence, ...projects, ...patterns, ...signal];
-const reverseIndex = buildReverseIndex(entriesToContentEntries(allEntries as any));
-const links = getReverseLinks(reverseIndex, entry.id);
+const chapters = (await getCollection('chapters')).sort((a, b) => a.id.localeCompare(b.id));
+const at = chapters.findIndex((c) => c.id === entry.id);
+const [prev, next] = [chapters[at - 1], chapters[at + 1]];
 
-// Find prev/next by filename sort order.
-const sortedChapters = [...chapters].sort((a, b) => a.id.localeCompare(b.id));
-const currentIdx = sortedChapters.findIndex((c) => c.id === entry.id);
-const prev = currentIdx > 0 ? sortedChapters[currentIdx - 1] : null;
-const next = currentIdx < sortedChapters.length - 1 ? sortedChapters[currentIdx + 1] : null;
-
-const partLabels: Record<string, string> = {
+const PARTS: Record<string, string> = {
   'foundations': 'Foundations',
   'I-build': 'Part I · Build',
   'II-judge': 'Part II · Judge',
   'III-operate': 'Part III · Operate',
   'IV-advanced': 'Part IV · Advanced',
 };
-const partLabel = partLabels[d.part] ?? d.part;
+const partTitle = PARTS[d.part]; // in the page title, which search engines know
 
-const chapterPrefix = entry.id.split('-')[0].toUpperCase();
-const dateStr = d.date.toISOString().slice(0, 10);
 // A book-only chapter holds a preview, so it shows no date or reading time: both would describe the stub, not the chapter.
 const free = isFree(entry);
-const nextIsBookOnly = !!next && !isFree(next);
-const metaItems = free ? [chapterPrefix, dateStr, `${d.readingTime} min`] : [chapterPrefix, 'Preview'];
-const PART_ANCHOR: Record<string, string> = { 'foundations': 'foundations', 'I-build': 'part-1', 'II-judge': 'part-2', 'III-operate': 'part-3', 'IV-advanced': 'part-4' };
-
-const collectionRoute: Record<string, string> = {
-  chapters: '/book',
-  fieldNotes: '/field-notes',
-  recipes: '/recipes',
-  projects: '/projects',
-  evidence: '/evidence',
-  labs: '/labs',
-  patterns: '/patterns',
-  signal: '/signal',
-};
+const facts = ['Sunil Prakash', ...(free ? [longDate(d.date), `${d.readingTime} min`] : ['Preview'])];
 ---
 
 <PageLayout
-  title={`${d.title} — ${partLabel}`}
+  title={`${d.title} — ${partTitle}`}
   description={d.description}
-  currentNav="Book"
 >
   <ProgressReader />
-
-  <Container>
-    <Breadcrumb
-      items={[
-        { label: 'Book', href: '/book/' },
-        { label: partLabel, href: `/book/#${PART_ANCHOR[d.part] ?? ''}` },
-        { label: chapterPrefix },
-      ]}
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Book', href: '/book/', note: chapterName(entry.id) }}
+      title={d.title}
+      dek={d.description}
+      facts={facts}
     />
+    <ChapterMap slot="rail" currentSlug={entry.id} />
 
-    <Split ratio="3:1" gap="var(--space-7)">
-      <article class="chapter-main">
-        <Tag>{partLabel}</Tag>
-        <MetaStrip items={metaItems} />
-        <KineticHeading level={1}>{d.title}</KineticHeading>
-        <Dek italic>{d.description}</Dek>
+    {free ? (
+      <p class="chapter-from">A free chapter from <a class="link" href="/book/"><em>{BOOK_TITLE}</em></a>.</p>
+    ) : (
+      <BuyCard
+        compact
+        title="This page is a preview. The full chapter is in the book."
+        text="Below: what the chapter covers, and where its working code lives."
+        location="chapter-preview"
+        secondary={{ href: '/book/', label: 'See all chapters' }}
+      />
+    )}
 
-        {free ? (
-          <p class="chapter-from">A free chapter from <a href="/book/"><em>{BOOK_TITLE}</em></a>.</p>
-        ) : (
-          <BuyCard
-            compact
-            kicker="Preview"
-            title="This page is a preview. The full chapter is in the book."
-            text="Below: what the chapter covers, and where its working code lives."
-            location="chapter-preview"
-            secondary={{ href: '/book/', label: 'See all chapters' }}
-          />
-        )}
+    <article class="chapter-body prose">
+      <slot />
+    </article>
 
-        <div class:list={['chapter-body', 'prose', free && 'prose--dropcap']}>
-          <slot />
-        </div>
+    {free && next && !isFree(next) && (
+      <BuyCard
+        title={`Next in the book: ${next.data.title}`}
+        text={next.data.description}
+        location="chapter-end"
+        secondary={{ href: `/book/${next.id}/`, label: 'See what it covers' }}
+      />
+    )}
 
-        {free && nextIsBookOnly && next && (
-          <BuyCard
-            kicker="Next in the book"
-            title={next.data.title}
-            text={next.data.description}
-            location="chapter-end"
-            secondary={{ href: `/book/${next.id}/`, label: 'See what it covers' }}
-          />
-        )}
+    <CitedBy id={entry.id} />
+    <ChapterMap below currentSlug={entry.id} />
 
-        <NextPrev
-          prev={prev ? { slug: prev.id, title: prev.data.title } : undefined}
-          next={next ? { slug: next.id, title: next.data.title } : undefined}
-        />
-
-        {(links.referencedBy.length > 0 || links.citedBy.length > 0) && (
-          <section class="chapter-cited-by">
-            <h2>Referenced by</h2>
-            <ul>
-              {[...links.referencedBy, ...links.citedBy].map((l) => (
-                <li><a href={`${collectionRoute[l.collection] ?? ''}/${l.id}/`}>{l.collection}/{l.id}</a></li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </article>
-
-      <aside class="chapter-sidebar">
-        <ChapterMap currentSlug={entry.id} />
-      </aside>
-    </Split>
-  </Container>
+    <NextPiece
+      heading={next ? `Walk on to ${chapterName(next.id)}` : 'That was the last chapter'}
+      title={next?.data.title}
+      go={next ? { href: `/book/${next.id}/`, label: isFree(next) ? 'Read it' : 'See what it covers' } : { href: '/book/', label: 'Back to the book' }}
+      all={next && { href: '/book/', label: 'See all chapters' }}
+      back={prev && { href: `/book/${prev.id}/`, label: `Back to ${chapterName(prev.id)}: ${prev.data.title}` }}
+    />
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
 
 <style>
-  .chapter-main {
-    max-width: 720px;
-  }
-
-  /* Headings are potential hash-link targets (footnotes, cross-refs); keep
-     the offset so the sticky TopNav doesn't cover them. */
-  .chapter-body :global(h2) {
-    scroll-margin-top: 0; /* html scroll-padding-top clears the sticky header */
-  }
-
-  /* `.prose` in selector provides deterministic specificity headroom over prose.css */
-  .chapter-body.prose :global(blockquote) {
-    border-left: 2px solid var(--ink);
-    padding-left: var(--space-4);
-    margin: var(--space-5) 0;
-    color: var(--fg-light);
-    font-style: normal;
-  }
-
-  .chapter-body :global(pre) {
-    margin: var(--space-4) 0;
-  }
-
-  /* `.prose` in selector provides deterministic specificity headroom over prose.css */
-  .chapter-body.prose :global(table) {
-    border-collapse: collapse;
-    margin: var(--space-4) 0;
-    font-size: var(--body-2);
-    width: 100%;
-  }
-
-  /* `.prose` in selector provides deterministic specificity headroom over prose.css */
-  .chapter-body.prose :global(th),
-  .chapter-body.prose :global(td) {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--fg-faint);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  /* `.prose` in selector provides deterministic specificity headroom over prose.css */
-  .chapter-body.prose :global(th) {
-    background: var(--paper-recess);
-    font-family: var(--font-mono);
-    font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-  }
-
-  .chapter-from { font-family: var(--font-body); font-size: 16px; color: var(--fg-light); margin: var(--space-3) 0 var(--space-4); }
-  .chapter-from a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick); text-underline-offset: 3px; }
-  .chapter-from a:hover { color: var(--brick); }
-
-  .chapter-sidebar {
-    position: sticky;
-    top: 80px;
-    align-self: flex-start;
-    max-height: calc(100vh - 100px);
-    overflow-y: auto;
-  }
-
-  .chapter-cited-by {
-    margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
-  }
-
-  .chapter-cited-by h2 {
-    font-family: var(--font-mono);
-    font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
-  }
-
-  .chapter-cited-by ul { list-style: none; padding: 0; }
-  .chapter-cited-by a { font-family: var(--font-mono); font-size: var(--body-3); color: var(--fg); }
-
-  /* TopNav is static below 1000px; keep the sidebar clear of the viewport edge. */
-  @media (max-width: 1000px) {
-    .chapter-sidebar { top: var(--space-4); max-height: calc(100vh - var(--space-6)); }
-  }
-
-  @media (max-width: 720px) {
-    .chapter-sidebar { display: none; }
-    /* A wide table scrolls inside itself on a phone instead of pushing the page sideways. */
-    .chapter-body.prose :global(table) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  }
+  .chapter-from { margin: 0 0 1.4em; font-size: 17px; line-height: 1.5; }
 </style>

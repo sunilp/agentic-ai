@@ -1,0 +1,26 @@
+---
+/** The book, at the end of an article. It names the chapter the piece goes with, if there is one. */
+import { getCollection } from 'astro:content';
+import { BOOK_TITLE, isFree } from '~/lib/book';
+import { bookEnd } from '~/lib/book-end';
+import '~/styles/ruins/reading.css';
+
+interface Props {
+  chapter?: string;  // 'ch-05'
+  note?: string;     // says what the chapter covers, in place of the standard line
+}
+const { chapter, note } = Astro.props;
+const chapters = (await getCollection('chapters')).map((c) => ({ id: c.id, title: c.data.title, free: isFree(c) }));
+const end = bookEnd(chapter, chapters, Astro.url.pathname);
+---
+
+<aside class="book-end" aria-label="The book">
+  <div class="book-end__inner">
+    <img src="/assets/ruins/book-small.webp" alt={`${BOOK_TITLE}, by Sunil Prakash`} width="360" height="540" loading="lazy" decoding="async" />
+    <div>
+      <h2>{end.title}</h2>
+      <p>{note ?? end.text}</p>
+      <p class="acts"><a class="btn" href={end.href}>{end.link}</a>{end.href !== '/book/' && <a class="link" href="/book/">About the book</a>}</p>
+    </div>
+  </div>
+</aside>

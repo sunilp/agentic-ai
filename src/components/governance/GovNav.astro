@@ -1,8 +1,7 @@
 ---
 /**
- * GovNav: the guide's step list, used as the desktop rail and inside the
- * mobile step bar. Published steps link; the rest are listed and marked "soon".
- * On a step page the current step expands to its sections, with scroll-spy.
+ * The guide's step list: down the left on a wide screen, folded into the step bar on a narrow one.
+ * Published steps link, and the rest are marked "soon". The current step lists its sections.
  */
 import { PARTS, PART_LABEL, stepsInPart, writtenHref } from '~/data/governance-path';
 
@@ -15,7 +14,7 @@ const href = writtenHref(new Set(written));
   <a class="gov-nav__home" href="/governance/">All 22 steps</a>
   {PARTS.map((part) => (
     <div class="gov-nav__part">
-      <p class="gov-nav__partname">{part === 'Close' ? 'Close' : `${part} · ${PART_LABEL[part]}`}</p>
+      <p class="gov-nav__partname">{part === 'Close' ? 'Close' : PART_LABEL[part]}</p>
       <ol>
         {stepsInPart(part).map((s) => (
           <li class:list={[s.n === current && 'is-current', !href(s.n) && 'is-coming']}>
@@ -30,7 +29,7 @@ const href = writtenHref(new Set(written));
             )}
             {s.n === current && anchors.length > 0 && (
               <ul class="gov-nav__sections">
-                {anchors.map((a) => <li><a href={`#${a.anchor}`} data-gov-anchor={a.anchor}>{a.label}</a></li>)}
+                {anchors.map((a) => <li><a href={`#${a.anchor}`} data-anchor={a.anchor}>{a.label}</a></li>)}
               </ul>
             )}
           </li>
@@ -41,37 +40,20 @@ const href = writtenHref(new Set(written));
 </nav>
 
 <script>
-  let observer: IntersectionObserver | null = null;
+  import { follow } from '~/scripts/follow';
 
-  function setup() {
-    observer?.disconnect();
-    observer = null;
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-gov-anchor]'));
-    if (!links.length) return;
-    const ids = Array.from(new Set(links.map((l) => l.dataset.govAnchor!)));
-    const mark = (id: string) => links.forEach((l) => l.classList.toggle('is-active', l.dataset.govAnchor === id));
+  follow('.gov-nav');
 
-    observer = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
-        if (hit) mark(hit.target.id);
-      },
-      { rootMargin: '-80px 0px -65% 0px' }
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer!.observe(el);
-    });
-
-    // Close the mobile step bar after a section link is chosen.
-    document.querySelectorAll<HTMLDetailsElement>('details.gov-bar').forEach((bar) => {
-      bar.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => { bar.open = false; }));
-    });
-  }
-
-  setup();
-  document.addEventListener('astro:page-load', setup);
-  document.addEventListener('astro:before-preparation', () => { observer?.disconnect(); observer = null; });
+  document.addEventListener('astro:page-load', () => {
+    // Open the list at the step you are on.
+    const rail = document.querySelector<HTMLElement>('.reading__rail');
+    const now = rail?.querySelector<HTMLElement>('.is-current');
+    if (rail && now) rail.scrollTop = now.offsetTop - 140;
+    // The folded list opens there too, and folds away again after a section is chosen.
+    const bar = document.querySelector<HTMLDetailsElement>('details.gov-bar');
+    const steps = bar?.querySelector<HTMLElement>('.gov-nav');
+    const step = steps?.querySelector<HTMLElement>('.is-current');
+    bar?.addEventListener('toggle', () => { if (bar.open && steps && step) steps.scrollTop += step.getBoundingClientRect().top - steps.getBoundingClientRect().top - 40; });
+    bar?.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => { bar.open = false; }));
+  });
 </script>

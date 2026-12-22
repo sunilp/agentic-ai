@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/**
+ * Reads the built site and finds what would be broken for a reader, before it goes live.
+ *
+ *   node scripts/check/dist.mjs          after `pnpm build`
+ *
+ * Pictures and share pictures that are missing, links that lead nowhere, pages without one main heading,
+ * pictures without alt text, and leftovers of the old look. Prints one line per fault and exits 1 if there are any.
+ * Labels in the old style are only noted: a title or a summary may well hold an arrow, and that must not stop a publish.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { parse } from 'parse5';
+
+const SITE = 'https://agenticlab.sunilprakash.com';
+const SILENT = ['script', 'style', 'template', 'noscript', 'pre', 'code', 'svg', 'title', 'head'];
+
+const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
+function* walk(node) {
+  yield node;
+  for (const child of node.childNodes ?? []) yield* walk(child);
+}
+
+/** The words of the page around the articles: menus, titles, labels, buttons. */
+function* labels(node) {
+  if (node.nodeName === '#text') yield node.value.replace(/\s+/g, ' ').trim();
+  if (SILENT.includes(node.tagName) || attr(node, 'class')?.split(/\s+/).includes('prose')) return;
+  const inside = node.childNodes ?? [];
+  // A drawing keeps its own way of writing. What is written under it is ours.
+  for (const child of node.tagName === 'figure' ? [...walk(node)].filter((n) => n.tagName === 'figcaption') : inside) yield* labels(child);
+}
+
+const styleFaults = (css) => [
+  ...(/text-transform:\s*uppercase/i.test(css) ? ['capitals by stylesheet'] : []),
+  ...(/#9b4a3f/i.test(css) ? ['the old brick colour'] : []),
+];
+
+/** Every address a stylesheet asks for, fonts and pictures. Not the ones written into it. */
+const asked = (css) => [...css.matchAll(/url\(\s*(['"]?)(?!data:|#)([^'")]+)\1\s*\)/g)].map((m) => m[2].trim());
+
+const filesIn = (dist) => readdirSync(dist, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `/${relative(dist, join(f.parentPath, f.name))}`).sort();
+const isRedirect = (nodes) => nodes.some((n) => n.tagName === 'meta' && attr(n, 'http-equiv') === 'refresh');
+
+/** Middle dots and arrows around the articles. */
+export const oldLabels = (dist) => filesIn(dist).filter((f) => f.endsWith('.html')).flatMap((file) => {
+  const nodes = [...walk(parse(readFileSync(join(dist, file), 'utf8')))];
+  if (isRedirect(nodes)) return [];
+  const old = [...labels(nodes.find((n) => n.tagName === 'body'))].filter((text) => / · |^·|·$|[→←]/.test(text));
+  return [...new Set(old)].map((text) => `${file.replace(/index\.html$/, '')}: old style label: "${text.slice(0, 60)}"`);
+});
+
+export const inspect = (dist) => {
+  const files = filesIn(dist);
+  const there = new Set(files);
+  const pages = new Map();
+  for (const file of files.filter((f) => f.endsWith('.html'))) {
+    const nodes = [...walk(parse(readFileSync(join(dist, file), 'utf8')))];
+    pages.set(file, { path: file.replace(/index\.html$/, ''), nodes, ids: new Set(nodes.flatMap((n) => [attr(n, 'id'), n.tagName === 'a' ? attr(n, 'name') : undefined]).filter(Boolean)) });
+  }
+
+  /** The file behind an address on this site, or undefined for somewhere else. */
+  const local = (address, from) => {
+    const url = new URL(address, SITE + from);
+    if (url.origin !== SITE || !/^https?:$/.test(url.protocol)) return undefined;
+    const path = decodeURIComponent(url.pathname);
+    const file = [path, `${path.replace(/\/$/, '')}/index.html`, `${path}.html`].find((f) => there.has(f));
+    return { path, file, place: decodeURIComponent(url.hash.slice(1)) };
+  };
+
+  const faults = [];
+  for (const { path, nodes } of pages.values()) {
+    const found = new Set();
+    const picture = (address, what) => {
+      const at = local(address, path);
+      if (at && (!at.file || at.file.endsWith('.html'))) found.add(`${what} ${at.path} is missing`);
+    };
+    for (const n of nodes) {
+      if (n.tagName === 'meta' && ['og:image', 'twitter:image'].includes(attr(n, 'property') ?? attr(n, 'name'))) picture(attr(n, 'content'), 'share picture');
+      if (n.tagName === 'img') {
+        if (attr(n, 'src')) picture(attr(n, 'src'), 'picture');
+        else if (!attr(n, 'srcset')) found.add('a picture has no address');
+        if (attr(n, 'alt') === undefined) found.add(`picture ${attr(n, 'src')} has no alt text`);
+      }
+      if (['img', 'source'].includes(n.tagName)) (attr(n, 'srcset') ?? '').split(/,\s+|,(?=\/)/).filter(Boolean).forEach((s) => picture(s.trim().split(/\s+/)[0], 'picture'));
+      if (n.tagName === 'a' && attr(n, 'href')) {
+        const to = local(attr(n, 'href'), path);
+        if (!to) continue;
+        if (!to.file) found.add(`link to ${to.path} leads nowhere`);
+        else if (to.place && to.place !== 'top' && pages.has(to.file) && !pages.get(to.file).ids.has(to.place)) found.add(`link to ${to.path}#${to.place}: no such place on the page`);
+      }
+    }
+    if (!isRedirect(nodes)) {
+      const headings = nodes.filter((n) => n.tagName === 'h1').length;
+      if (headings !== 1) found.add(`${headings} main headings`);
+      // What the page is drawn with, not what it says: an article may well name a style or a colour.
+      styleFaults(nodes.flatMap((n) => [...n.tagName === 'style' ? n.childNodes.map((c) => c.value ?? '') : [], ...['style', 'fill', 'stroke'].map((name) => attr(n, name) ?? '')]).join('\n')).forEach((f) => found.add(f));
+      for (const n of nodes) if (n.tagName === 'style') asked(n.childNodes.map((c) => c.value ?? '').join('')).forEach((address) => picture(address, 'picture'));
+    }
+    faults.push(...[...found].map((f) => `${path}: ${f}`));
+  }
+  for (const file of files.filter((f) => f.endsWith('.css') && !f.startsWith('/pagefind/'))) {
+    const css = readFileSync(join(dist, file), 'utf8');
+    const missing = asked(css).map((address) => local(address, file)).filter((at) => at && !at.file).map((at) => `picture ${at.path} is missing`);
+    faults.push(...[...new Set([...styleFaults(css), ...missing])].map((f) => `${file}: ${f}`));
+  }
+  if (!pages.size) throw new Error(`no pages in ${dist}`);
+  return faults;
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const dist = process.argv[2] ?? 'dist';
+  if (!existsSync(dist) || !statSync(dist).isDirectory()) throw new Error(`${dist} is not there. Run pnpm build first.`);
+  const faults = inspect(dist);
+  oldLabels(dist).forEach((l) => console.log(`${l} (fine in a title or a summary)`));
+  faults.forEach((f) => console.log(f));
+  console.log(faults.length ? `${faults.length} faults` : 'the built site is sound');
+  process.exit(faults.length ? 1 : 0);
+}

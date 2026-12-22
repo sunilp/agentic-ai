@@ -17,4 +17,13 @@
   /* Reading column + container */
   --reader-max: 660px;
   --container-max: 1200px;
+
+  /* The header's height, and how much of the screen it keeps while you scroll. */
+  --bar: 68px;
+  --stuck: var(--bar);
+  --anchors: 46px; /* the bar of section links on labs and blueprints */
+}
+
+@media (max-width: 1000px) {
+  :root { --bar: 60px; --stuck: 0px; }
 }

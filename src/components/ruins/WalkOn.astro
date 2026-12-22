@@ -1,0 +1,17 @@
+---
+/** The way on at the end of a page. With `view`, the next place shows through an opening, as it does in the walk. */
+import { PLACES, type Stop } from '~/data/places';
+import '~/styles/ruins/place.css';
+
+interface Props { next: Stop; back?: Stop; view?: boolean }
+const { next, back, view = false } = Astro.props;
+const place = PLACES.find((p) => p.href === next.href || `/#${p.id}` === next.href);
+---
+
+<nav class="walk-on" aria-label="Walk on">
+  {back && <a class="walk-on__back" rel="prev" href={back.href}><span>Back to</span> {back.title}</a>}
+  <a class="walk-on__next" rel="next" href={next.href}>
+    {view && place && <img src={`/assets/ruins/${place.painting}-1080.webp`} alt="" width="1080" height="720" loading="lazy" decoding="async" style={`--centre: ${place.centre * 100}%`} />}
+    <span class="walk-on__words"><span>Walk on to</span> <b>{next.title}</b></span>
+  </a>
+</nav>

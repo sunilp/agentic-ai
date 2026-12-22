@@ -69,7 +69,7 @@
       </ul>
     {/if}
     {#if interactive && panel.href}
-      <p class="machine-panel__open"><a href={panel.href}>Open step {panel.n} →</a></p>
+      <p class="machine-panel__open"><a href={panel.href}>Open step {panel.n}</a></p>
     {/if}
   </aside>
 </div>

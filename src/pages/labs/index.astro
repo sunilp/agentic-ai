@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import EntryList from '~/components/universal/EntryList.astro';
 
 // Several reports share a date, so ties break on the report number, newest first.
@@ -18,17 +21,24 @@ const items = entries.map((e) => ({
 <PageLayout
   title="Labs — Agent Engineering Lab"
   description="Empirical Lab Reports. Every claim reproducible from repo + data + seed."
-  currentNav="Labs"
 >
+  <PlaceHead
+    place="labs"
+    title="Labs"
+    dek="Lab reports on agent architecture. Each one states its hypothesis, method and results, says what went wrong, and publishes the repo, the data and the seed."
+  >
+    {items.length > 0 && (
+      <p class="place-head__note">The newest: <a href={items[0].href}>{items[0].title}</a></p>
+    )}
+  </PlaceHead>
+  <SceneFigure scene="gate" />
+
   <Container maxWidth="1080px">
-    <IndexHeader
-      title="Labs"
-      dek="Lab reports on agent architecture. Each one states its hypothesis, method and results, says what went wrong, and publishes the repo, the data and the seed."
-    />
     {items.length === 0 ? <p class="index-empty">No Labs yet.</p> : <EntryList items={items} lead label="Lab reports, newest first" />}
   </Container>
+  <WalkOn {...neighbours('labs')} view />
 </PageLayout>
 
 <style>
-  .index-empty { color: var(--fg-light); font-style: italic; margin: var(--space-7) 0; }
+  .index-empty { color: var(--soft); font-style: italic; margin: var(--space-7) 0; }
 </style>

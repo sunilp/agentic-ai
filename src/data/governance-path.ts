@@ -26,6 +26,7 @@ export interface Book {
   title: string;
   url?: string; // omitted for forthcoming books
   note: string;
+  chapter?: string; // 'ch-05', when the note is about one chapter
 }
 
 export interface Step {
@@ -34,7 +35,6 @@ export interface Step {
   part: Part;
   title: string; // the instruction
   short: string; // the machine label
-  checklist: { item: string; response: string };
   doneWhen: string;
   doneWhenSmall?: string;
   /** What keeps the step done after the first pass. Written with each essay. */
@@ -87,7 +87,6 @@ export const STEPS: Step[] = [
   {
     n: 1, slug: '01-agree-what-governance-is-for', part: 'I',
     title: 'Agree what governance is for', short: 'Purpose',
-    checklist: { item: 'PURPOSE', response: 'AGREED' },
     doneWhen: 'Your sponsor can explain, in a minute, why it makes delivery faster.',
     keptWhen: 'People who were not in the room can say who decides and what evidence they need.',
     session: {
@@ -104,7 +103,6 @@ export const STEPS: Step[] = [
   {
     n: 2, slug: '02-mandate-and-one-page-policy', part: 'I',
     title: 'Get a mandate and a one-page AI policy', short: 'Mandate and policy',
-    checklist: { item: 'MANDATE, POLICY', response: 'OWNED · PUBLISHED' },
     doneWhen: 'An executive owns AI risk, and the policy is published.',
     keptWhen: 'Three engineers picked at random can quote a rule and name its owner.',
     session: {
@@ -123,7 +121,6 @@ export const STEPS: Step[] = [
   {
     n: 3, slug: '03-list-every-ai-system', part: 'I',
     title: 'List every AI system', short: 'Register',
-    checklist: { item: 'REGISTER', response: 'COMPLETE' },
     doneWhen: 'Nothing reaches production without a register entry.',
     doneWhenSmall: 'Every system is listed in one file in a repo, and no model credential is issued without an entry.',
     keptWhen: 'The quarterly check against what is running finds nothing without an entry.',
@@ -144,7 +141,6 @@ export const STEPS: Step[] = [
   {
     n: 4, slug: '04-tier-every-system', part: 'I',
     title: 'Tier every system, and say no to some', short: 'Tier',
-    checklist: { item: 'TIER', response: 'SET · SOME SAID NO' },
     doneWhen: 'Each entry has a tier, and the tier changes what it must pass.',
     doneWhenSmall: 'Each entry has a tier, and the tier decides who signs it off and what it must pass.',
     keptWhen: 'Every tier is checked again at each formal review and on each material change.',
@@ -169,7 +165,6 @@ export const STEPS: Step[] = [
   {
     n: 5, slug: '05-where-engineers-route-around-you', part: 'II',
     title: 'Find where your engineers will route around you', short: 'Known shortcuts',
-    checklist: { item: 'SHORTCUTS', response: 'NAMED' },
     doneWhen: 'You can name the three shortcuts your teams take most.',
     keptWhen: 'Each quarter, a fresh read of the traces confirms your three shortcuts or replaces one.',
     keptWhenSmall: 'Each retrospective asks what the team skipped and why, and the list of three is updated.',
@@ -194,7 +189,6 @@ export const STEPS: Step[] = [
   {
     n: 6, slug: '06-make-the-governed-path-fastest', part: 'II',
     title: 'Make the governed path the fastest path', short: 'Paved road',
-    checklist: { item: 'PAVED ROAD', response: 'FASTEST' },
     doneWhen: 'The paved road is quicker than the workaround.',
     keptWhen: 'The race is run again for each new shortcut, and the road still wins.',
     session: {
@@ -214,7 +208,6 @@ export const STEPS: Step[] = [
   {
     n: 7, slug: '07-a-culture-that-reports-problems', part: 'II',
     title: 'Build a culture that reports problems', short: 'Reporting culture',
-    checklist: { item: 'NEAR-MISSES', response: 'REPORTED · THANKED' },
     doneWhen: 'Someone reported a near-miss and was thanked for it.',
     keptWhen: 'Reports keep coming from more than one team, and none has led to blame.',
     keptWhenSmall: 'Reports keep coming from more than one person, and none has led to blame.',
@@ -235,7 +228,6 @@ export const STEPS: Step[] = [
   {
     n: 8, slug: '08-owners-and-decision-rights', part: 'III',
     title: 'Name owners and decision rights', short: 'Owners',
-    checklist: { item: 'OWNERS', response: 'ONE PER DECISION' },
     doneWhen: 'Every decision has one accountable person.',
     doneWhenSmall: 'Every decision has one accountable person, and validation for any T1 or T2 system is booked outside the team.',
     keptWhen: 'At each formal review, every name in the entry still holds its role, and no T1 or T2 validator helped build what they validated.',
@@ -262,7 +254,6 @@ export const STEPS: Step[] = [
   {
     n: 9, slug: '09-gates-between-idea-and-production', part: 'III',
     title: 'Put gates between idea and production', short: 'Gates',
-    checklist: { item: 'GATES', response: 'ENFORCED BY TIER' },
     doneWhen: "A system can't deploy without its tier's evidence pack.",
     doneWhenSmall: 'Your CI refuses a release with a row of its pack missing, and only the deploy job holds the production key.',
     keptWhen: 'Every release still reaches production only through the gate, and a pack with a row removed still fails it.',
@@ -288,7 +279,6 @@ export const STEPS: Step[] = [
   {
     n: 10, slug: '10-evidence-that-blocks-releases', part: 'III',
     title: 'Make evidence block releases', short: 'Evidence that blocks',
-    checklist: { item: 'EVIDENCE', response: 'BLOCKS RELEASES' },
     doneWhen: 'A failing evaluation has stopped a release.',
     keptWhen: 'The gate still stops a planted failure after every change to the pipeline or the framework pin, and each release is judged on cases the team has not tuned on.',
     keptWhenSmall: 'CI runs a known-bad report through the gate on every change to the workflow file, and the gate still fails it.',
@@ -308,13 +298,12 @@ export const STEPS: Step[] = [
       'framework/ai-security/red-teaming-protocol.md',
       'templates/red-team-report.md',
     ],
-    book: { ...AAFSE, note: 'Chapter 6 goes deeper on evaluation suites that can stop a release.' },
+    book: { ...AAFSE, chapter: 'ch-06', note: 'Chapter 6 goes deeper on evaluation suites that can stop a release.' },
     related: ['003-measuring-detectors', '006-the-guardrail-lifecycle'],
   },
   {
     n: 11, slug: '11-run-watch-respond-review-retire', part: 'III',
     title: 'Run it: watch, respond, review, retire', short: 'Run and respond',
-    checklist: { item: 'OPERATIONS', response: 'DRILLED' },
     doneWhen: 'An incident drill has run end to end.',
     keptWhen: 'Every quarterly kill switch test passes, and no exception in the register is past its expiry date.',
     keptWhenSmall: 'Each quarter someone tries the stop and it works, and no exception is past its expiry date.',
@@ -341,7 +330,6 @@ export const STEPS: Step[] = [
   {
     n: 12, slug: '12-turn-principles-into-tests', part: 'IV',
     title: 'Turn principles into tests', short: 'Tests',
-    checklist: { item: 'PRINCIPLES', response: 'TESTED' },
     doneWhen: 'Every principle in your policy has a test and an owner.',
     doneWhenSmall: 'Every principle in your policy file names a test and a person, or a checkable reason it does not apply.',
     keptWhen: 'Every principle still has a current passing result in the latest evidence pack, and each material change reopens the impact assessment.',
@@ -363,7 +351,6 @@ export const STEPS: Step[] = [
   {
     n: 13, slug: '13-choose-your-fairness-trade-off', part: 'IV',
     title: 'Choose your fairness trade-off on purpose', short: 'Fairness',
-    checklist: { item: 'FAIRNESS', response: 'CHOSEN · SIGNED' },
     doneWhen: 'The fairness metric was chosen, written down and signed.',
     keptWhen: 'Every model change and formal bias evaluation reruns the chosen metric on fresh cases, and any change to the metric or threshold is signed again before results are seen.',
     keptWhenSmall: 'Whenever the model or the people it decides about change, the business owner rereads the metric and its cost, and the team lead signs again.',
@@ -382,8 +369,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 14, slug: '14-explain-disclose-allow-appeal', part: 'IV',
-    title: 'Explain, disclose and allow appeal', short: 'Explain · appeal',
-    checklist: { item: 'EXPLANATION, APPEAL', response: 'AVAILABLE' },
+    title: 'Explain, disclose and allow appeal', short: 'Explain and appeal',
     doneWhen: 'An affected person can find out, and contest the outcome.',
     keptWhen: 'At each formal review the request log shows every contest answered by someone who could change the outcome, and a planted contest still reaches the decider after any change to the channel or the label.',
     keptWhenSmall: 'Each quarter someone outside the team contests a planted wrong answer, and it reaches the team lead with a reference and a recorded outcome.',
@@ -404,7 +390,6 @@ export const STEPS: Step[] = [
   {
     n: 15, slug: '15-make-human-oversight-real', part: 'IV',
     title: 'Make human oversight real', short: 'Oversight',
-    checklist: { item: 'OVERSIGHT', response: 'CAN OVERRULE' },
     doneWhen: 'Reviewers can, and sometimes do, overrule the system.',
     keptWhen: 'A planted round runs through the real review queue each quarter and after every material change, and every miss leads to a change in process or training.',
     keptWhenSmall: 'Once a quarter someone slips a known-bad output into the real flow, and the team treats any miss as a finding about the check.',
@@ -420,13 +405,12 @@ export const STEPS: Step[] = [
     deepDive: ['automation bias', 'in, on and over the loop'],
     call: 'A reviewer you have never seen catch an error is a rubber stamp, not oversight.',
     kit: ['framework/responsible-ai/human-in-loop-patterns.md'],
-    book: { ...AAFSE, note: 'Chapter 5 covers human-in-the-loop design for agent systems in depth.' },
+    book: { ...AAFSE, chapter: 'ch-05', note: 'Chapter 5 covers human-in-the-loop design for agent systems in depth.' },
     related: ['004-the-decision-layer'],
   },
   {
     n: 16, slug: '16-bound-reliability-safety-privacy', part: 'IV',
-    title: 'Bound reliability, safety and privacy', short: 'Safety · privacy',
-    checklist: { item: 'LIMITS', response: 'TESTED PER TIER' },
+    title: 'Bound reliability, safety and privacy', short: 'Safety, privacy',
     doneWhen: 'Hallucination, abuse and leak limits are tested per tier.',
     doneWhenSmall: 'Your wrong-output, abuse and leak limits are committed before the evaluation job, and each has judged a run.',
     keptWhen: 'Every release is judged against limits signed before its run, the leak test reruns on any change to sources, index or retrieval, and no limit moves except by an exception with an expiry.',
@@ -447,8 +431,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 17, slug: '17-govern-models-vendors-prompts-retrieval', part: 'V',
-    title: 'Govern models, vendors, prompts and retrieval', short: 'Models · prompts · RAG',
-    checklist: { item: 'MODELS, PROMPTS', response: 'VERSIONED · REVIEWED' },
+    title: 'Govern models, vendors, prompts and retrieval', short: 'Models, prompts, RAG',
     doneWhen: 'Prompts and model versions are reviewed and versioned like code.',
     doneWhenSmall: 'Every prompt change goes through a pull request that runs the suite and gets the review its tier requires.',
     keptWhen: 'Every release record still names the model, prompt, index and guardrail versions with the evaluation that passed them, and no prompt, model or governed source has changed since its last suite run.',
@@ -474,8 +457,7 @@ export const STEPS: Step[] = [
   },
   {
     n: 18, slug: '18-agents-identity-and-bounded-authority', part: 'V',
-    title: 'Give agents identity and bounded authority', short: 'Agent identity · authority',
-    checklist: { item: 'AGENT AUTHORITY', response: 'GRANTED · BOUNDED' },
+    title: 'Give agents identity and bounded authority', short: 'Agent identity, authority',
     doneWhen: "No agent can call a tool it wasn't granted.",
     doneWhenSmall: 'Every agent runs on its own identity, and an ungranted call through your tool proxy is refused and logged.',
     keptWhen: "Each agent's allowlist still matches the tools it called in a sampled week, and an ungranted call is still refused after every change to its tools, identity or gateway.",
@@ -497,13 +479,12 @@ export const STEPS: Step[] = [
       'framework/llm-lifecycle/multi-agent-governance.md',
       'framework/risk-classification/agentic-ai-risk.md',
     ],
-    book: { ...AAFSE, note: 'Chapter 10 covers agent authority and audit trails in depth.' },
+    book: { ...AAFSE, chapter: 'ch-10', note: 'Chapter 10 covers agent authority and audit trails in depth.' },
     related: ['001-the-control-plane', '004-the-decision-layer'],
   },
   {
     n: 19, slug: '19-federate-standards-and-delivery', part: 'VI',
     title: 'Federate: central standards, local delivery', short: 'Same stack, every business unit',
-    checklist: { item: 'BUSINESS UNITS', response: 'SELF-SERVE' },
     doneWhen: 'Business units run governance without queuing on the centre.',
     doneWhenSmall: 'A new engineer can ship a T3 or T4 system from the rules written in the repository, without asking the person who wrote them.',
     keptWhen: 'Each quarter, every request a unit sends the centre is a decision the centre keeps, and no register entry relies on shared evidence for a version it no longer runs.',
@@ -530,7 +511,6 @@ export const STEPS: Step[] = [
   {
     n: 20, slug: '20-build-governance-into-the-platform', part: 'VI',
     title: 'Build governance into the platform', short: 'Platform',
-    checklist: { item: 'CONTROLS', response: 'IN THE PLATFORM' },
     doneWhen: 'Most controls from development to deployment are partly or fully automated, and every manual one has an owner.',
     doneWhenSmall: 'One repository template, one CI job and one credential path carry every release and every model call on your accounts.',
     keptWhen: 'Each shared piece, broken in a drill, still fails the way its signed design says, and no team keeps a private copy of a control the platform runs.',
@@ -557,7 +537,6 @@ export const STEPS: Step[] = [
   {
     n: 21, slug: '21-reuse-controls-and-evidence', part: 'VI',
     title: 'Reuse one set of controls and evidence across regulators', short: 'One evidence pack, reused across regulators',
-    checklist: { item: 'REGULATORS', response: 'ONE EVIDENCE PACK' },
     doneWhen: 'One evidence pack supports every obligation that applies to you, with the gaps written down.',
     doneWhenSmall: 'One file in the repository maps every rule you answer to a control and a linked record, with the gaps written down.',
     keptWhen: 'Every regulatory change and every material change is checked against the mapping by system ID, and every open gap still has an owner and a date to look again.',
@@ -585,7 +564,6 @@ export const STEPS: Step[] = [
   {
     n: 22, slug: '22-walk-one-system-through-it-all', part: 'Close',
     title: 'Walk one system through it all', short: 'Walk-through',
-    checklist: { item: 'ONE SYSTEM', response: 'TRACED END TO END' },
     doneWhen: 'You can trace one high-risk system through every step and show the evidence at each.',
     doneWhenSmall: "Someone from another team can open a record for every step that applies to your riskiest system, and a one-line reason for every step that doesn't.",
     keptWhen: "Each year a T1 system picked at random is walked again by someone who didn't build it, and every gap from the last walk is closed or still has an owner and a date.",

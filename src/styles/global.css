@@ -1,11 +1,9 @@
 /* Global stylesheet — imports tokens + reset, sets baseline element styles. */
 
-/* Self-hosted fonts (fontsource). Fraunces carries opsz+wght axes. */
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource-variable/fraunces/opsz-italic.css';
-@import '@fontsource/eb-garamond/400.css';
-@import '@fontsource/eb-garamond/500.css';
-@import '@fontsource/eb-garamond/400-italic.css';
+/* Self-hosted fonts (fontsource). */
+@import '@fontsource/marcellus/400.css';
+@import '@fontsource-variable/albert-sans/wght.css';
+@import '@fontsource-variable/albert-sans/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
@@ -17,19 +15,19 @@
 @import './reset.css';
 @import './prose.css';
 
-/* In-page links land below the sticky header (72px at desktop widths; it is static at 1000px and below). */
-html { scroll-padding-top: 92px; }
-@media (max-width: 1000px) {
-  html { scroll-padding-top: 16px; }
+/* In-page links land below whatever stays on screen. */
+html { scroll-padding-top: calc(var(--stuck) + 22px); }
+html:has(.section-anchors) { scroll-padding-top: calc(var(--stuck) + var(--anchors) + 22px); }
+@media (max-width: 1060px) {
   /* Governance step pages keep a sticky step bar on narrow screens. */
-  html:has(.gov-bar) { scroll-padding-top: 60px; }
+  html:has(.gov-bar) { scroll-padding-top: calc(var(--stuck) + 78px); }
 }
 
 /* Baseline element styles */
 
 h1 {
   font-family: var(--font-display);
-  font-weight: 340;
+  font-weight: 400;
   font-size: var(--display-1);
   line-height: var(--lh-tight);
   letter-spacing: var(--tracking-tight);
@@ -37,7 +35,7 @@ h1 {
 
 h2 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   font-size: var(--display-2);
   line-height: var(--lh-tight);
   letter-spacing: var(--tracking-tight);
@@ -45,7 +43,7 @@ h2 {
 
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   font-size: var(--display-4);
   line-height: var(--lh-snug);
 }
@@ -54,7 +52,7 @@ p { margin-bottom: var(--space-4); }
 
 code, pre {
   font-family: var(--font-mono);
-  background: var(--paper-recess);
+  background: var(--inset);
 }
 
 /* inline code — runs alongside body prose, needs to read as part of a sentence.
@@ -65,7 +63,7 @@ code {
   font-size: 0.92em;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
-  border: 1px solid #e6e2d6;
+  border: 1px solid var(--line);
   color: var(--ink);
   overflow-wrap: break-word;
 }
@@ -77,8 +75,7 @@ pre {
   padding: var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--code-border);
-  border-left: 3px solid var(--brick);
-  background: var(--code-bg);
+  background: var(--white);
   overflow-x: auto;
 }
 
@@ -94,6 +91,20 @@ a {
   transition: color var(--dur-micro) var(--ease-out);
 }
 
-a:hover { color: var(--brick); }
+a:hover { color: var(--accent); }
 
-:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Pages follow each other: the header stays, and the painting of one place moves into the next. */
+.topnav { view-transition-name: topnav; }
+::view-transition-group(place) { overflow: clip; animation-duration: 700ms; animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1); }
+::view-transition-old(place), ::view-transition-new(place) { width: 100%; height: 100%; object-fit: cover; animation-duration: 700ms; }
+
+/* The one button, and the plain link that often stands beside it. */
+.acts { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 26px; background: var(--accent); color: var(--white); font-weight: 600; font-size: 18px; line-height: 1.2; text-decoration: none; }
+.btn--small { min-height: 44px; padding: 8px 20px; font-size: 17px; }
+.btn:hover { background: var(--accent-hover); color: var(--white); }
+.link { color: inherit; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+.link:hover { color: var(--accent); }
+:is(.btn, .link):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

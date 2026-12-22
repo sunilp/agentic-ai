@@ -1,6 +1,6 @@
 ---
 /**
- * Sources — numbered citation list at bottom of Field Notes.
+ * The numbered list of sources at the end of an article.
  */
 interface Source {
   title: string;
@@ -32,60 +32,11 @@ const { items } = Astro.props;
 </section>
 
 <style>
-  .sources {
-    margin-top: var(--space-7);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--ink);
-  }
-
-  .sources__heading {
-    font-family: var(--font-mono);
-    font-size: var(--meta-2);
-    letter-spacing: var(--tracking-rubric);
-    text-transform: uppercase;
-    color: var(--fg-light);
-    margin: 0 0 var(--space-4);
-    font-weight: 500;
-  }
-
-  .sources__list {
-    font-family: var(--font-body);
-    font-size: var(--body-2);
-    line-height: 1.7;
-    color: #444;
-    padding-left: var(--space-5);
-    margin: 0;
-  }
-
-  .sources__list li::marker {
-    color: var(--brick);
-    font-family: var(--font-display);
-    font-weight: 600;
-  }
-
-  .sources__item {
-    margin-bottom: var(--space-2);
-  }
-
-  .sources__authors {
-    color: var(--fg);
-  }
-
-  .sources__year {
-    color: var(--fg-light);
-    margin: 0 var(--space-2) 0 var(--space-1);
-  }
-
-  .sources__title {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
-    text-underline-offset: 3px;
-    word-break: break-word;
-  }
-
-  .sources__title:hover {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
-  }
+  .sources { margin-top: var(--space-7); font-size: 17px; line-height: 1.5; }
+  .sources__heading { margin: 0 0 var(--space-4); font-size: var(--display-3); }
+  .sources__list { display: grid; gap: 8px; margin: 0; padding-left: 1.7em; }
+  .sources__list li::marker { color: var(--accent); }
+  .sources__year { color: var(--soft); }
+  .sources__title { text-decoration: underline 1px var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .sources__title:hover { color: var(--accent); }
 </style>

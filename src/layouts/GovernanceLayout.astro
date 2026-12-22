@@ -3,16 +3,21 @@ import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import '~/styles/governance.css';
 import PageLayout from './PageLayout.astro';
-import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import Opening from '~/components/ruins/Opening.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
 import Sources from '~/components/universal/Sources.astro';
 import TrackToggle from '~/components/governance/TrackToggle.astro';
 import Track from '~/components/governance/Track.astro';
-import ChecklistLine from '~/components/governance/ChecklistLine.astro';
+import DoneWhen from '~/components/governance/DoneWhen.astro';
 import GoDeeper from '~/components/governance/GoDeeper.astro';
 import GovNav from '~/components/governance/GovNav.astro';
 import GovernanceMachine from '~/components/governance/GovernanceMachine.svelte';
-import { STEPS, RELEASE, stepBySlug, neighbours, PART_LABEL, writtenHref, kitUrl, kitLabel } from '~/data/governance-path';
+import { longDate } from '~/lib/article-head';
+import { STEPS, RELEASE, stepBySlug, neighbours, writtenHref, kitUrl, kitLabel } from '~/data/governance-path';
 
 interface Props { entry: CollectionEntry<'governance'>; anchors?: { label: string; anchor: string }[] }
 const { entry, anchors = [] } = Astro.props;
@@ -26,13 +31,9 @@ const { prev, next } = neighbours(step.n);
 const architecture = await getCollection('architecture');
 const related = step.related.flatMap((id) => architecture.filter((a) => a.id === id));
 
-const updatedLong = d.updated
-  .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-  .toUpperCase();
-const byline = ['SUNIL PRAKASH', `UPDATED ${updatedLong}`, `${d.readingTime} MIN`];
 const total = STEPS.length;
-const partName = step.part === 'Close' ? 'CLOSE' : `PART ${step.part} · ${PART_LABEL[step.part].toUpperCase()}`;
 const ogImage = d.spot ?? '/assets/og/governance.png';
+const leadsTo = next && href(next.n) ? next : undefined;
 // On the last published step, show what the reader has so far and where to go until the next one lands.
 const atFrontier = !!next && !href(next.n);
 const soFar = atFrontier ? STEPS.filter((s) => s.n <= step.n && href(s.n)) : [];
@@ -44,116 +45,109 @@ const meanwhile = nextPartRelated.flatMap((id) => architecture.filter((a) => a.i
   title={`${step.title}, Governance`}
   description={d.description}
   ogImage={ogImage}
-  currentNav="Governance"
   articleData={{ publishedTime: d.updated.toISOString(), section: 'Governance', headline: step.title }}
 >
-  <div class="gov-shell">
-    <aside class="gov-rail">
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Governance', href: '/governance/', note: `step ${step.n} of ${total}` }}
+      title={step.title}
+      dek={d.dek}
+      facts={['Sunil Prakash', `Updated ${longDate(d.updated)}`, `${d.readingTime} min`]}
+    />
+    <GovNav slot="rail" current={step.n} written={written} anchors={anchors} />
+
+    <details class="gov-bar">
+      <summary>
+        <span class="gov-bar__where"><b>Step {step.n}</b> {step.short}</span>
+        <span class="gov-bar__open">All steps</span>
+      </summary>
       <GovNav current={step.n} written={written} anchors={anchors} />
-    </aside>
+    </details>
 
-    <div class="gov-main">
-      <details class="gov-bar">
-        <summary>
-          <span class="gov-bar__where"><b>Step {step.n} of {total}</b> · {step.short}</span>
-          <span class="gov-bar__open">All steps</span>
-        </summary>
-        <GovNav current={step.n} written={written} anchors={anchors} />
-      </details>
-
-      <ArticleHeader rubric={`GOVERNANCE · STEP ${step.n} OF ${total} · ${partName}`} title={step.title} dek={d.dek} byline={byline} />
-      <div class="gov-progress" role="img" aria-label={`Step ${step.n} of ${total}`}>
-        <span style={`width:${(step.n / total) * 100}%`}></span>
-      </div>
-
-      <ChecklistLine n={step.n} />
-      <div class="gov-track-row gov-track-row--step">
-        <span class="gov-track-row__label" aria-hidden="true">Show the guide for a</span>
-        <TrackToggle />
-        <span class="gov-track-row__note">Your choice changes the guidance in every step, and stays set as you move through the guide.</span>
-      </div>
-
-      {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
-
-      <article class="gov-body prose">
-        <slot />
-      </article>
-
-      {step.n <= 21 && (
-        <section class="gov-where" aria-labelledby="where-this-sits">
-          <h2 id="where-this-sits">Where this step sits</h2>
-          <div class="gov-figure gov-figure--wide gov-figure--machine">
-            <GovernanceMachine initial={step.n} mode="progress" written={written} />
-            <p class="gov-figure__caption gov-figure__caption--drawing">Read it from the bottom up. Solid line: what this step rests on. Dashed outline: what rests on it. Faded: steps still to come.{step.patterns.length > 0 && ' Pattern colours follow the catalogue: blue capability, brick control, gold evidence; a diamond marks an anti-pattern.'}</p>
-          </div>
-        </section>
-      )}
-
-      {step.book && <GoDeeper book={step.book} />}
-      {related.length > 0 && (
-        <section class="gov-related">
-          <h2>Engineering depth</h2>
-          <ul>{related.map((a) => <li><a href={`/architecture/${a.id}/`}>{a.data.title}</a></li>)}</ul>
-        </section>
-      )}
-      <Sources items={d.sources} />
-
-      {atFrontier && (
-        <section class="gov-sofar" aria-labelledby="so-far">
-          <h2 id="so-far">What you have so far</h2>
-          <p>Steps {soFar[0].n} to {soFar[soFar.length - 1].n} set {RELEASE.covers}. That is a foundation you can use now. Step {next!.n}, {next!.short}, is next.</p>
-          <ol>
-            {soFar.map((s) => (
-              <li>
-                <span class="gov-sofar__n">{s.n}</span>
-                <span>
-                  <a href={href(s.n)!}>{s.short}</a>
-                  {s.doneWhenSmall ? (
-                    <><Track for="enterprise"><span class="gov-sofar__d">{s.doneWhen}</span></Track><Track for="small"><span class="gov-sofar__d">{s.doneWhenSmall}</span></Track></>
-                  ) : <span class="gov-sofar__d">{s.doneWhen}</span>}
-                </span>
-              </li>
-            ))}
-          </ol>
-          {meanwhile.length > 0 && (
-            <p class="gov-sofar__more">
-              Until the next steps are written up, the engineering behind them is in Architecture:{' '}
-              {meanwhile.map((a, i) => <>{i > 0 && (i === meanwhile.length - 1 ? ' and ' : ', ')}<a href={`/architecture/${a.id}/`}>{a.data.title}</a></>)}.
-              Every later step's call and starting files are on <a href="/governance/#one-sheet">the one-sheet</a>.
-            </p>
-          )}
-        </section>
-      )}
-
-      <nav class="gov-next" aria-label="Steps">
-        {next && (href(next.n) ? (
-          <a class="gov-next__card" href={href(next.n)!}>
-            <span class="gov-next__k">Next · Step {next.n} of {total}</span>
-            <span class="gov-next__t">{next.title}</span>
-            {next.doneWhenSmall ? (
-              <>
-                <Track for="enterprise"><span class="gov-next__d"><b>Done when</b> {next.doneWhen}</span></Track>
-                <Track for="small"><span class="gov-next__d"><b>Done when</b> {next.doneWhenSmall}</span></Track>
-              </>
-            ) : (
-              <span class="gov-next__d"><b>Done when</b> {next.doneWhen}</span>
-            )}
-            <span class="gov-next__arrow" aria-hidden="true">→</span>
-          </a>
-        ) : (
-          <div class="gov-next__card gov-next__card--coming">
-            <span class="gov-next__k">Next · Step {next.n} of {total} · Coming</span>
-            <span class="gov-next__t">{next.title}</span>
-            <span class="gov-next__d"><b>Done when</b> {next.doneWhen}</span>
-            <span class="gov-next__d"><b>The call</b> {next.call}</span>
-            <span class="gov-next__d"><b>Start from</b> {next.kit.map((k, i) => <>{i > 0 && ', '}<a href={kitUrl(k)}>{kitLabel(k)}</a></>)}</span>
-          </div>
-        ))}
-        <p class="gov-next__links">
-          {prev && href(prev.n) ? <a href={href(prev.n)!}><span aria-hidden="true">←</span> Step {prev.n} · {prev.title}</a> : <span />}
-          <a href="/governance/#the-path">All {total} steps</a>
-        </p>
-      </nav>
+    <DoneWhen n={step.n} />
+    <div class="gov-track-row gov-track-row--step">
+      <span class="gov-track-row__label" aria-hidden="true">Show the guide for a</span>
+      <TrackToggle />
+      <span class="gov-track-row__note">Your choice changes the guidance in every step, and stays set as you move through the guide.</span>
     </div>
-  </div>
+
+    <Opening>{d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}</Opening>
+
+    <article class="gov-body prose">
+      <slot />
+    </article>
+
+    {step.n <= 21 && (
+      <section class="gov-where" aria-labelledby="where-this-sits">
+        <h2 id="where-this-sits">Where this step sits</h2>
+        <div class="gov-figure gov-figure--wide gov-figure--machine">
+          <GovernanceMachine initial={step.n} mode="progress" written={written} />
+          <p class="gov-figure__caption gov-figure__caption--drawing">Read it from the bottom up. Solid line: what this step rests on. Dashed outline: what rests on it. Faded: steps still to come.{step.patterns.length > 0 && ' Pattern colours follow the catalogue: blue capability, magenta control, gold evidence; a diamond marks an anti-pattern.'}</p>
+        </div>
+      </section>
+    )}
+
+    {step.book && !step.book.chapter && <GoDeeper book={step.book} />}
+    {related.length > 0 && (
+      <section class="linked">
+        <h2>Engineering depth</h2>
+        <ul>{related.map((a) => <li><a href={`/architecture/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+      </section>
+    )}
+    <Sources items={d.sources} />
+
+    {atFrontier && (
+      <section class="gov-sofar" aria-labelledby="so-far">
+        <h2 id="so-far">What you have so far</h2>
+        <p>Steps {soFar[0].n} to {soFar[soFar.length - 1].n} set {RELEASE.covers}. That is a foundation you can use now. Step {next!.n}, {next!.short}, is next.</p>
+        <ol>
+          {soFar.map((s) => (
+            <li>
+              <span class="gov-sofar__n">{s.n}</span>
+              <span>
+                <a href={href(s.n)!}>{s.short}</a>
+                {s.doneWhenSmall ? (
+                  <><Track for="enterprise"><span class="gov-sofar__d">{s.doneWhen}</span></Track><Track for="small"><span class="gov-sofar__d">{s.doneWhenSmall}</span></Track></>
+                ) : <span class="gov-sofar__d">{s.doneWhen}</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {meanwhile.length > 0 && (
+          <p class="gov-sofar__more">
+            Until the next steps are written up, the engineering behind them is in Architecture:{' '}
+            {meanwhile.map((a, i) => <>{i > 0 && (i === meanwhile.length - 1 ? ' and ' : ', ')}<a href={`/architecture/${a.id}/`}>{a.data.title}</a></>)}.
+            Every later step's call and starting files are on <a href="/governance/#one-sheet">the one-sheet</a>.
+          </p>
+        )}
+      </section>
+    )}
+
+    {next && !href(next.n) && (
+      <section class="gov-coming">
+        <h2>Step {next.n} is coming</h2>
+        <p>{next.title}</p>
+        <p><b>Done when</b> {next.doneWhen}</p>
+        <p><b>The call</b> {next.call}</p>
+        <p><b>Start from</b> {next.kit.map((k, i) => <>{i > 0 && ', '}<a href={kitUrl(k)}>{kitLabel(k)}</a></>)}</p>
+      </section>
+    )}
+    <NextPiece
+      heading={leadsTo ? `Walk on to step ${leadsTo.n}` : 'Walk back to the path'}
+      title={leadsTo?.title}
+      go={leadsTo ? { href: href(leadsTo.n)!, label: `Read step ${leadsTo.n}` } : { href: '/governance/#the-path', label: `See all ${total} steps` }}
+      all={leadsTo && { href: '/governance/#the-path', label: `See all ${total} steps` }}
+      back={prev && href(prev.n) ? { href: href(prev.n)!, label: `Back to step ${prev.n}: ${prev.title}` } : undefined}
+    >
+      {leadsTo && (leadsTo.doneWhenSmall ? (
+        <>
+          <Track for="enterprise"><p class="gov-next__done"><b>Done when</b> {leadsTo.doneWhen}</p></Track>
+          <Track for="small"><p class="gov-next__done"><b>Done when</b> {leadsTo.doneWhenSmall}</p></Track>
+        </>
+      ) : <p class="gov-next__done"><b>Done when</b> {leadsTo.doneWhen}</p>)}
+    </NextPiece>
+
+    <BookEnd slot="end" chapter={step.book?.chapter} note={step.book?.chapter && step.book.note} />
+  </ReadingPage>
 </PageLayout>

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderMachineSvg, partState, machineLabel } from './machine-svg';
+import { stepByN } from '~/data/governance-path';
 import { PARTS } from '~/data/governance-machine';
 
 const count = (s: string, needle: string) => s.split(needle).length - 1;
@@ -45,5 +46,16 @@ describe('machine svg', () => {
 
   it('has no em dashes', () => {
     expect(renderMachineSvg({ selected: 18, mode: 'explore' })).not.toContain(String.fromCharCode(0x2014));
+  });
+});
+
+describe('what a screen reader hears', () => {
+  it('starts with the words on the part, then says the step in full', () => {
+    const svg = renderMachineSvg({ selected: null, mode: 'explore', interactive: true });
+    for (const n of [4, 17, 20]) {
+      const name = svg.match(new RegExp(`data-step="${n}"[^>]*aria-label="([^"]+)"`))![1];
+      expect(name.startsWith(machineLabel(n).replace(/\s+/g, ' '))).toBe(true);
+      expect(name).toContain(stepByN(n)!.title);
+    }
   });
 });

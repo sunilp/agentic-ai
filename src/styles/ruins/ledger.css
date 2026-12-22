@@ -1,0 +1,15 @@
+/* A page of entries: the name on the left, what it holds on the right. */
+.ledger { margin: 0; padding: 0; list-style: none; }
+.ledger__entry { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 8px clamp(28px, 5vw, 64px); padding: clamp(26px, 2.6vw, 38px) 0; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--stuck) + 10px); }
+.ledger__entry:first-child { padding-top: 6px; border-top: 0; }
+.figures + .ledger { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+.ledger__name { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 1.9vw, 30px); font-weight: 400; line-height: 1.2; text-wrap: balance; }
+.ledger__what { margin: 0; max-width: 700px; font-size: 19px; line-height: 1.55; text-wrap: pretty; }
+.ledger__what p, .ledger__what ul { margin: 0; }
+.ledger__what a, .ledger__name a { text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+.ledger__what a:hover, .ledger__name a:hover { color: var(--accent); }
+.ledger__links { display: grid; gap: 8px; padding: 0; list-style: none; }
+.ledger__what .ledger__links, .ledger__what .ledger__facts { margin-top: 14px; }
+.ledger__facts { display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 0; list-style: none; font-size: 17px; line-height: 1.5; }
+.ledger__facts b { font-weight: 600; }
+@media (max-width: 760px) { .ledger__entry { grid-template-columns: minmax(0, 1fr); } }

@@ -73,6 +73,7 @@ const hasCaption = Astro.slots.has('default');
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    link.closest('.film-wall')?.classList.add('film-wall--playing'); // a lesson's film comes forward out of its wall
     link.replaceWith(iframe);
     iframe.focus();
   });
@@ -86,7 +87,7 @@ const hasCaption = Astro.slots.has('default');
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--ink);
-    border: 1px solid var(--fg-faint);
+    border: 1px solid var(--line);
     border-radius: var(--radius-sm);
   }
 
@@ -119,8 +120,8 @@ const hasCaption = Astro.slots.has('default');
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: rgba(26, 26, 26, 0.82);
-    color: var(--paper);
+    background: rgb(23 48 31 / 0.82);
+    color: var(--page);
     transition: background var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
   }
 
@@ -128,12 +129,12 @@ const hasCaption = Astro.slots.has('default');
 
   .yt__play:hover .yt__button,
   .yt__play:focus-visible .yt__button {
-    background: var(--brick);
+    background: var(--accent);
     transform: scale(1.06);
   }
 
   .yt__play:focus-visible {
-    outline: 2px solid var(--brick);
+    outline: 2px solid var(--accent);
     outline-offset: -4px;
   }
 

@@ -53,7 +53,7 @@ const inCodeLinks = toArr(inCode);
     gap: var(--space-5);
     margin-top: var(--space-7);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
     font-size: var(--body-2);
   }
 
@@ -64,25 +64,23 @@ const inCodeLinks = toArr(inCode);
   }
 
   .footer-3col__label {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
     margin-bottom: var(--space-1);
   }
 
   .footer-3col__col a {
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
     transition: color var(--dur-micro) var(--ease-out);
   }
 
   .footer-3col__col a:hover {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   @media (max-width: 720px) {

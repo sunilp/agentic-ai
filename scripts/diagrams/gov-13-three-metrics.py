@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK, TINT
+from govkit import Svg, INK, GREY, RULE, ACCENT, TINT
 
 # Made-up counts for the framework's credit scoring model: 1,000 applicants in each group,
 # one model, one cutoff. It approves 90% of those who would repay and 30% of those who would
@@ -65,7 +65,7 @@ s.text(10, 30, 'Same model, same cutoff, two groups', size=11, weight=500, box=3
 s.text(10, 46, '1,000 applicants in each · counts made up', size=10, fill=GREY, box=310)
 s.parts.append(f'<circle cx="{X0 + 6}" cy="26" r="5" fill="{INK}"/>')
 s.text(X0 + 18, 30, 'group A', size=10, fill=GREY, box=70)
-s.parts.append(f'<circle cx="{X0 + 106}" cy="26" r="5" fill="#fff" stroke="{BRICK}" stroke-width="2"/>')
+s.parts.append(f'<circle cx="{X0 + 106}" cy="26" r="5" fill="#fff" stroke="{ACCENT}" stroke-width="2"/>')
 s.text(X0 + 118, 30, 'group B', size=10, fill=GREY, box=70)
 s.text(VERDICT_X, 30, 'A against B', size=10, fill=GREY, weight=500, anchor='middle', box=110)
 
@@ -75,12 +75,12 @@ def dot_a(cx, cy):
 
 
 def ring_b(cx, cy):
-    s.parts.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="7" fill="none" stroke="{BRICK}" stroke-width="2"/>')
+    s.parts.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="7" fill="none" stroke="{ACCENT}" stroke-width="2"/>')
 
 
 for i, (key, title, sub) in enumerate(rows):
     y = ROW0 + i * STEP
-    s.text(10, y - 3, title, size=12, weight=500, fill=BRICK if key == 'base' else INK, box=320)
+    s.text(10, y - 3, title, size=12, weight=500, fill=ACCENT if key == 'base' else INK, box=320)
     s.text(10, y + 12, sub, size=10, fill=GREY, box=320)
     a, b = ra[key], rb[key]
     if abs(a - b) < 0.05:
@@ -91,16 +91,16 @@ for i, (key, title, sub) in enumerate(rows):
         s.text(VERDICT_X, y + 4, 'level', size=12, weight=500, anchor='middle', box=110)
     else:
         lo, hi = min(a, b), max(a, b)
-        s.line(f'M{x(lo)} {y} L{x(hi)} {y}', stroke=BRICK if key != 'base' else INK, sw=2)
+        s.line(f'M{x(lo)} {y} L{x(hi)} {y}', stroke=ACCENT if key != 'base' else INK, sw=2)
         ring_b(x(b), y)
         dot_a(x(a), y)
         # B sits left of A in every apart row: label B on the left, A on the right.
         assert b < a
-        s.text(x(b) - 12, y + 4, f'{b:.0f}%', size=10, fill=BRICK, anchor='end', box=40)
+        s.text(x(b) - 12, y + 4, f'{b:.0f}%', size=10, fill=ACCENT, anchor='end', box=40)
         s.text(x(a) + 12, y + 4, f'{a:.0f}%', size=10, fill=INK, box=40)
         verdict = f'{a - b:.0f} points apart'
         s.text(VERDICT_X, y + 4, verdict, size=12, weight=500, anchor='middle',
-               fill=GREY if key == 'base' else BRICK, box=118)
+               fill=GREY if key == 'base' else ACCENT, box=118)
 
 # What it adds up to.
 NY = BOTTOM + 44

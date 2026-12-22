@@ -1,65 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 480" font-family="IBM Plex Mono, monospace">
   <defs>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.28"/>
     </pattern>
   </defs>
-  <rect width="500" height="480" fill="#fafaf8"/>
+  <rect width="500" height="480" fill="#eef3fd"/>
 
   <!-- Section header -->
-  <text x="100" y="34" font-size="11" letter-spacing="2" font-weight="500" fill="#6b6b6b">ONE FIXED-SIZE WINDOW</text>
+  <text x="100" y="34" font-size="11" letter-spacing="2" font-weight="500" fill="#3f5246">ONE FIXED-SIZE WINDOW</text>
 
   <!-- Bucket walls, open at the top -->
-  <path d="M100,56 L100,424 L320,424 L320,56" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+  <path d="M100,56 L100,424 L320,424 L320,56" fill="none" stroke="#17301f" stroke-width="2"/>
 
   <!-- Capacity limit (the old failure mode, secondary) -->
-  <line x1="96" y1="56" x2="324" y2="56" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4,4"/>
-  <text x="336" y="60" font-size="11" fill="#6b6b6b">capacity limit</text>
-  <text x="336" y="78" font-size="11" fill="#6b6b6b">overflow: content beyond</text>
-  <text x="336" y="94" font-size="11" fill="#6b6b6b">the limit is dropped --</text>
-  <text x="336" y="110" font-size="11" fill="#6b6b6b">the old failure mode,</text>
-  <text x="336" y="126" font-size="11" fill="#6b6b6b">rarely hit today</text>
+  <line x1="96" y1="56" x2="324" y2="56" stroke="#3f5246" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="336" y="60" font-size="11" fill="#3f5246">capacity limit</text>
+  <text x="336" y="78" font-size="11" fill="#3f5246">overflow: content beyond</text>
+  <text x="336" y="94" font-size="11" fill="#3f5246">the limit is dropped --</text>
+  <text x="336" y="110" font-size="11" fill="#3f5246">the old failure mode,</text>
+  <text x="336" y="126" font-size="11" fill="#3f5246">rarely hit today</text>
 
   <!-- Headroom -->
-  <text x="210" y="120" text-anchor="middle" font-size="11" fill="#6b6b6b">headroom</text>
-  <text x="210" y="138" text-anchor="middle" font-size="11" fill="#6b6b6b">(windows are big now)</text>
+  <text x="210" y="120" text-anchor="middle" font-size="11" fill="#3f5246">headroom</text>
+  <text x="210" y="138" text-anchor="middle" font-size="11" fill="#3f5246">(windows are big now)</text>
 
   <!-- Content segments, oldest at the base -->
-  <rect x="102" y="190" width="216" height="26" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="207" text-anchor="middle" font-size="11" fill="#1a1a1a">user message</text>
+  <rect x="102" y="190" width="216" height="26" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="207" text-anchor="middle" font-size="11" fill="#17301f">user message</text>
 
-  <rect x="102" y="216" width="216" height="36" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="238" text-anchor="middle" font-size="11" fill="#1a1a1a">tool results</text>
+  <rect x="102" y="216" width="216" height="36" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="238" text-anchor="middle" font-size="11" fill="#17301f">tool results</text>
 
-  <rect x="102" y="252" width="216" height="66" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="289" text-anchor="middle" font-size="11" fill="#1a1a1a">retrieved documents</text>
+  <rect x="102" y="252" width="216" height="66" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="289" text-anchor="middle" font-size="11" fill="#17301f">retrieved documents</text>
 
-  <rect x="102" y="318" width="216" height="42" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="352" text-anchor="middle" font-size="11" fill="#1a1a1a">conversation history</text>
+  <rect x="102" y="318" width="216" height="42" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="352" text-anchor="middle" font-size="11" fill="#17301f">conversation history</text>
 
-  <rect x="102" y="360" width="216" height="30" fill="#fafaf8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="379" text-anchor="middle" font-size="11" fill="#1a1a1a">tool definitions</text>
+  <rect x="102" y="360" width="216" height="30" fill="#eef3fd" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="379" text-anchor="middle" font-size="11" fill="#17301f">tool definitions</text>
 
-  <rect x="102" y="390" width="216" height="32" fill="#e8e8e8" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="210" y="410" text-anchor="middle" font-size="11" fill="#1a1a1a">system prompt</text>
+  <rect x="102" y="390" width="216" height="32" fill="#c9d5ea" stroke="#3f5246" stroke-width="1"/>
+  <text x="210" y="410" text-anchor="middle" font-size="11" fill="#17301f">system prompt</text>
 
   <!-- The modern failure: attention decays in the middle -->
-  <rect x="102" y="252" width="216" height="84" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="1.5"/>
-  <line x1="318" y1="300" x2="334" y2="300" stroke="#9b4a3f" stroke-width="1.5"/>
-  <text x="340" y="296" font-size="11" letter-spacing="1.5" font-weight="500" fill="#9b4a3f">WEAK ATTENTION</text>
-  <text x="340" y="314" font-size="11" fill="#6b6b6b">the middle of a long</text>
-  <text x="340" y="330" font-size="11" fill="#6b6b6b">context is read less</text>
-  <text x="340" y="346" font-size="11" fill="#6b6b6b">reliably: "lost in</text>
-  <text x="340" y="362" font-size="11" fill="#6b6b6b">the middle"</text>
+  <rect x="102" y="252" width="216" height="84" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="1.5"/>
+  <line x1="318" y1="300" x2="334" y2="300" stroke="#a30f58" stroke-width="1.5"/>
+  <text x="340" y="296" font-size="11" letter-spacing="1.5" font-weight="500" fill="#a30f58">WEAK ATTENTION</text>
+  <text x="340" y="314" font-size="11" fill="#3f5246">the middle of a long</text>
+  <text x="340" y="330" font-size="11" fill="#3f5246">context is read less</text>
+  <text x="340" y="346" font-size="11" fill="#3f5246">reliably: "lost in</text>
+  <text x="340" y="362" font-size="11" fill="#3f5246">the middle"</text>
 
   <!-- The reliable ends -->
-  <line x1="70" y1="203" x2="98" y2="203" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="64" y="196" text-anchor="end" font-size="11" fill="#6b6b6b">read</text>
-  <text x="64" y="210" text-anchor="end" font-size="11" fill="#6b6b6b">well</text>
-  <line x1="70" y1="406" x2="98" y2="406" stroke="#6b6b6b" stroke-width="1"/>
-  <text x="64" y="399" text-anchor="end" font-size="11" fill="#6b6b6b">read</text>
-  <text x="64" y="413" text-anchor="end" font-size="11" fill="#6b6b6b">well</text>
+  <line x1="70" y1="203" x2="98" y2="203" stroke="#3f5246" stroke-width="1"/>
+  <text x="64" y="196" text-anchor="end" font-size="11" fill="#3f5246">read</text>
+  <text x="64" y="210" text-anchor="end" font-size="11" fill="#3f5246">well</text>
+  <line x1="70" y1="406" x2="98" y2="406" stroke="#3f5246" stroke-width="1"/>
+  <text x="64" y="399" text-anchor="end" font-size="11" fill="#3f5246">read</text>
+  <text x="64" y="413" text-anchor="end" font-size="11" fill="#3f5246">well</text>
 
   <!-- Fill order -->
-  <text x="250" y="454" text-anchor="middle" font-size="11" fill="#6b6b6b">fills bottom-up: start of context at the base, newest on top</text>
+  <text x="250" y="454" text-anchor="middle" font-size="11" fill="#3f5246">fills bottom-up: start of context at the base, newest on top</text>
 </svg>

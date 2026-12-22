@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" font-family="IBM Plex Mono, monospace">
   <defs>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.18"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.18"/>
     </pattern>
   </defs>
-  <rect width="780" height="340" fill="#fafaf8"/>
+  <rect width="780" height="340" fill="#eef3fd"/>
 
-  <line x1="390" y1="30" x2="390" y2="296" stroke="#e8e8e8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="390" y1="30" x2="390" y2="296" stroke="#c9d5ea" stroke-width="1" stroke-dasharray="4,4"/>
 
   <!-- LEFT: without MCP -->
-  <text x="195" y="42" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">WITHOUT MCP · 5 &#215; 4 = 20 INTEGRATIONS</text>
+  <text x="195" y="42" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">WITHOUT MCP · 5 &#215; 4 = 20 INTEGRATIONS</text>
 
   <!-- Apps -->
-  <rect x="40" y="70" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="85" y="87" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 1</text>
-  <rect x="40" y="110" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="85" y="127" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 2</text>
-  <rect x="40" y="150" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="85" y="167" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 3</text>
-  <rect x="40" y="190" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="85" y="207" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 4</text>
-  <rect x="40" y="230" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="85" y="247" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 5</text>
+  <rect x="40" y="70" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="85" y="87" text-anchor="middle" font-size="10.5" fill="#17301f">agent 1</text>
+  <rect x="40" y="110" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="85" y="127" text-anchor="middle" font-size="10.5" fill="#17301f">agent 2</text>
+  <rect x="40" y="150" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="85" y="167" text-anchor="middle" font-size="10.5" fill="#17301f">agent 3</text>
+  <rect x="40" y="190" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="85" y="207" text-anchor="middle" font-size="10.5" fill="#17301f">agent 4</text>
+  <rect x="40" y="230" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="85" y="247" text-anchor="middle" font-size="10.5" fill="#17301f">agent 5</text>
 
   <!-- Tools -->
-  <rect x="250" y="80" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="300" y="97" text-anchor="middle" font-size="10.5" fill="#1a1a1a">database</text>
-  <rect x="250" y="125" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="300" y="142" text-anchor="middle" font-size="10.5" fill="#1a1a1a">search</text>
-  <rect x="250" y="170" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="300" y="187" text-anchor="middle" font-size="10.5" fill="#1a1a1a">email</text>
-  <rect x="250" y="215" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="300" y="232" text-anchor="middle" font-size="10.5" fill="#1a1a1a">calendar</text>
+  <rect x="250" y="80" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="300" y="97" text-anchor="middle" font-size="10.5" fill="#17301f">database</text>
+  <rect x="250" y="125" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="300" y="142" text-anchor="middle" font-size="10.5" fill="#17301f">search</text>
+  <rect x="250" y="170" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="300" y="187" text-anchor="middle" font-size="10.5" fill="#17301f">email</text>
+  <rect x="250" y="215" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="300" y="232" text-anchor="middle" font-size="10.5" fill="#17301f">calendar</text>
 
   <!-- 20 custom integrations -->
-  <g stroke="#6b6b6b" stroke-width="1" opacity="0.45">
+  <g stroke="#3f5246" stroke-width="1" opacity="0.45">
     <line x1="130" y1="83" x2="250" y2="93"/><line x1="130" y1="83" x2="250" y2="138"/>
     <line x1="130" y1="83" x2="250" y2="183"/><line x1="130" y1="83" x2="250" y2="228"/>
     <line x1="130" y1="123" x2="250" y2="93"/><line x1="130" y1="123" x2="250" y2="138"/>
@@ -47,39 +47,39 @@
     <line x1="130" y1="243" x2="250" y2="183"/><line x1="130" y1="243" x2="250" y2="228"/>
   </g>
 
-  <text x="195" y="290" text-anchor="middle" font-size="11" fill="#6b6b6b">every agent writes custom code for every tool</text>
+  <text x="195" y="290" text-anchor="middle" font-size="11" fill="#3f5246">every agent writes custom code for every tool</text>
 
   <!-- RIGHT: with MCP -->
-  <text x="585" y="42" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">WITH MCP · 5 + 4 = 9</text>
+  <text x="585" y="42" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">WITH MCP · 5 + 4 = 9</text>
 
   <!-- Apps -->
-  <rect x="430" y="70" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="475" y="87" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 1</text>
-  <rect x="430" y="110" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="475" y="127" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 2</text>
-  <rect x="430" y="150" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="475" y="167" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 3</text>
-  <rect x="430" y="190" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="475" y="207" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 4</text>
-  <rect x="430" y="230" width="90" height="26" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="475" y="247" text-anchor="middle" font-size="10.5" fill="#1a1a1a">agent 5</text>
+  <rect x="430" y="70" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="475" y="87" text-anchor="middle" font-size="10.5" fill="#17301f">agent 1</text>
+  <rect x="430" y="110" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="475" y="127" text-anchor="middle" font-size="10.5" fill="#17301f">agent 2</text>
+  <rect x="430" y="150" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="475" y="167" text-anchor="middle" font-size="10.5" fill="#17301f">agent 3</text>
+  <rect x="430" y="190" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="475" y="207" text-anchor="middle" font-size="10.5" fill="#17301f">agent 4</text>
+  <rect x="430" y="230" width="90" height="26" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="475" y="247" text-anchor="middle" font-size="10.5" fill="#17301f">agent 5</text>
 
   <!-- MCP standard (accent) -->
-  <rect x="560" y="66" width="46" height="194" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="583" y="163" text-anchor="middle" font-size="12" letter-spacing="3" font-weight="500" fill="#9b4a3f" transform="rotate(-90,583,163)">MCP</text>
+  <rect x="560" y="66" width="46" height="194" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="583" y="163" text-anchor="middle" font-size="12" letter-spacing="3" font-weight="500" fill="#a30f58" transform="rotate(-90,583,163)">MCP</text>
 
   <!-- Tools -->
-  <rect x="640" y="80" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="690" y="97" text-anchor="middle" font-size="10.5" fill="#1a1a1a">database</text>
-  <rect x="640" y="125" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="690" y="142" text-anchor="middle" font-size="10.5" fill="#1a1a1a">search</text>
-  <rect x="640" y="170" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="690" y="187" text-anchor="middle" font-size="10.5" fill="#1a1a1a">email</text>
-  <rect x="640" y="215" width="100" height="26" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="690" y="232" text-anchor="middle" font-size="10.5" fill="#1a1a1a">calendar</text>
+  <rect x="640" y="80" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="690" y="97" text-anchor="middle" font-size="10.5" fill="#17301f">database</text>
+  <rect x="640" y="125" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="690" y="142" text-anchor="middle" font-size="10.5" fill="#17301f">search</text>
+  <rect x="640" y="170" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="690" y="187" text-anchor="middle" font-size="10.5" fill="#17301f">email</text>
+  <rect x="640" y="215" width="100" height="26" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="690" y="232" text-anchor="middle" font-size="10.5" fill="#17301f">calendar</text>
 
   <!-- 5 client integrations -->
-  <g stroke="#1a1a1a" stroke-width="1.5">
+  <g stroke="#17301f" stroke-width="1.5">
     <line x1="520" y1="83" x2="560" y2="120"/>
     <line x1="520" y1="123" x2="560" y2="143"/>
     <line x1="520" y1="163" x2="560" y2="163"/>
@@ -88,15 +88,15 @@
   </g>
 
   <!-- 4 server integrations -->
-  <g stroke="#6b6b6b" stroke-width="1.5">
+  <g stroke="#3f5246" stroke-width="1.5">
     <line x1="606" y1="120" x2="640" y2="93"/>
     <line x1="606" y1="150" x2="640" y2="138"/>
     <line x1="606" y1="180" x2="640" y2="183"/>
     <line x1="606" y1="210" x2="640" y2="228"/>
   </g>
 
-  <text x="585" y="290" text-anchor="middle" font-size="11" fill="#6b6b6b">each side implements the standard once</text>
+  <text x="585" y="290" text-anchor="middle" font-size="11" fill="#3f5246">each side implements the standard once</text>
 
   <!-- Footnote -->
-  <text x="390" y="324" text-anchor="middle" font-size="11" fill="#6b6b6b">same apps, same tools · the integration count is the only thing that changed</text>
+  <text x="390" y="324" text-anchor="middle" font-size="11" fill="#3f5246">same apps, same tools · the integration count is the only thing that changed</text>
 </svg>

@@ -12,7 +12,7 @@ const kind = (p: string) => (p.endsWith('.md') ? 'Markdown' : /\.ya?ml$/.test(p)
     {s.kit.map((p) => (
       <li>
         <a href={kitUrl(p)}>{kitLabel(p)}</a>
-        <span class="gov-kit__meta">{kind(p)} · <code>{p}</code></span>
+        <span class="gov-kit__meta">{kind(p)}, <code>{p}</code></span>
       </li>
     ))}
   </ul>

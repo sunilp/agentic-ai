@@ -1,26 +1,17 @@
 ---
 import PageLayout from '~/layouts/PageLayout.astro';
-import Reader from '~/components/layout/Reader.astro';
-import KineticHeading from '~/components/universal/KineticHeading.astro';
-import Dek from '~/components/universal/Dek.astro';
-import Tag from '~/components/universal/Tag.astro';
-import Stamp from '~/components/universal/Stamp.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 ---
 
 <PageLayout
   title="About — Agent Engineering Lab"
-  description="Agent Engineering Lab is a working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, Lab Notes, and an interactive Bench, grounded in evidence."
-  currentNav="About"
+  description="Agent Engineering Lab is a working publication on building agent systems that survive contact with reality. Field Notes, Signals, Recipes, and Lab Notes, grounded in evidence."
 >
-  <Reader>
-    <div class="about__hero">
-      <Stamp class="about__stamp" width="42px" height="56px" rotation={3} />
-      <Tag variant="accent">About</Tag>
-      <KineticHeading level={1}>Agent Engineering Lab</KineticHeading>
-      <Dek italic>A working publication on building agent systems that survive contact with reality.</Dek>
-    </div>
-
-    <div class="about__body">
+  <ReadingPage vine={false}>
+    <ReadingHead slot="head" title="Agent Engineering Lab" dek="A working publication on building agent systems that survive contact with reality." />
+    <div class="prose">
       <p>
         Agent Engineering Lab is where the practice of building production agents gets written down,
         argued about, and tested. The premise is plain: most agents are workflows in costume, and the
@@ -40,13 +31,6 @@ import Stamp from '~/components/universal/Stamp.astro';
         Behind them sits the reference shelf: <strong>Evidence</strong> (the measured data behind the claims),
         <strong>Patterns</strong> (reusable architectures named across the work), and <strong>Projects</strong>
         (teardowns of reference systems).
-      </p>
-
-      <h2>The Bench</h2>
-      <p>
-        The Bench is the Lab's playground: interactive, runnable experiments that let you manipulate the
-        concepts the pieces argue, in the browser, with no setup. Read the Field Note, then go break it on
-        the Bench.
       </p>
 
       <h2>Cadence</h2>
@@ -69,58 +53,6 @@ import Stamp from '~/components/universal/Stamp.astro';
         or the <a href="/rss.xml">RSS feed</a>.
       </p>
     </div>
-  </Reader>
+    <BookEnd slot="end" />
+  </ReadingPage>
 </PageLayout>
-
-<style>
-  .about__hero {
-    position: relative;
-    padding-top: var(--space-7);
-  }
-
-  .about__stamp {
-    position: absolute;
-    top: var(--space-3);
-    right: 0;
-  }
-
-  .about__body {
-    margin-top: var(--space-6);
-  }
-
-  .about__body h2 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: var(--display-3);
-    line-height: var(--lh-snug);
-    margin: var(--space-6) 0 var(--space-3);
-    color: var(--fg);
-  }
-
-  .about__body p {
-    margin: 0 0 var(--space-4);
-    color: var(--fg-light);
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-  }
-
-  .about__body ul {
-    margin: 0 0 var(--space-4);
-    padding-left: var(--space-5);
-    color: var(--fg-light);
-    font-size: var(--body-1);
-    line-height: var(--lh-base);
-  }
-
-  .about__body li { margin-bottom: var(--space-2); }
-
-  .about__body strong { color: var(--fg); font-weight: 500; }
-
-  .about__body a {
-    color: var(--brick);
-    text-decoration: none;
-    border-bottom: 1px solid var(--brick);
-  }
-
-  .about__body a:hover { color: var(--fg); border-color: var(--fg); }
-</style>

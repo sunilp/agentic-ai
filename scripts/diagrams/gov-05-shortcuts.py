@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, BRICK, MONO_W
+from govkit import Svg, INK, GREY, ACCENT, MONO_W
 
 ALT = ('The governed path runs idea, register, tier, gate, live. Three shortcuts leave it and land on live: '
        'real data before the entry, call it a pilot, and secure it later. Each one leaves where the path '
@@ -39,7 +39,7 @@ for x1, x2, apex_y, label in arcs:
     # arrowhead into LIVE
     s.arrow(x2, ROW_Y - 12, x2, ROW_Y - 1, stroke=GREY)
     # departure marker: where the path costs more than the way around
-    s.parts.append(f'<circle cx="{x1}" cy="{ROW_Y}" r="4.5" fill="{BRICK}"/>')
+    s.parts.append(f'<circle cx="{x1}" cy="{ROW_Y}" r="4.5" fill="{ACCENT}"/>')
     mid = (x1 + x2) / 2
     base = apex_y - 9
     w = len(label) * 12 * MONO_W
@@ -56,8 +56,8 @@ for (lx1, ly1, lx2, ly2), label in zip(labels, [a[3] for a in arcs]):
 for pts in curves:
     assert min(py for _, py in pts) >= 4, 'arc leaves the frame'
 
-# The point, once, in brick.
-s.parts.append(f'<circle cx="16" cy="{ROW_Y + ROW_H + 30}" r="4.5" fill="{BRICK}"/>')
-s.text(28, ROW_Y + ROW_H + 34, 'Each shortcut leaves where the path costs more than the way around it.', size=12, fill=BRICK, box=840)
+# The point, once, in accent.
+s.parts.append(f'<circle cx="16" cy="{ROW_Y + ROW_H + 30}" r="4.5" fill="{ACCENT}"/>')
+s.text(28, ROW_Y + ROW_H + 34, 'Each shortcut leaves where the path costs more than the way around it.', size=12, fill=ACCENT, box=840)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-05-shortcuts.svg'))

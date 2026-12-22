@@ -1,0 +1,18 @@
+---
+/** The few numbers a page turns on, large, each with what it says. */
+interface Props { items: { value: string; label: string }[] }
+const { items } = Astro.props;
+---
+
+<dl class="figures">
+  {items.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
+</dl>
+
+<style>
+  .figures { display: flex; flex-wrap: wrap; gap: 28px 40px; margin: var(--space-6) 0; }
+  /* As wide as its number, so a long one pushes the next to a new line and never runs into it. */
+  .figures > div { flex: 1 1 130px; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  /* The number font of the headings has old-style figures, so these use the text font. */
+  .figures dd { margin: 0; font-size: clamp(38px, 4vw, 60px); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; color: var(--accent); }
+  .figures dt { margin-top: 10px; font-size: 17px; line-height: 1.45; text-wrap: pretty; }
+</style>

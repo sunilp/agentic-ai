@@ -2,7 +2,7 @@
   /**
    * D3Chart — bar / compare chart Svelte 5 island.
    * Loads chart data from a static JSON URL OR receives inline data prop.
-   * Renders SVG with brick-red accent on the "winning" datum.
+   * Renders SVG with accent accent on the "winning" datum.
    */
   import { scaleLinear, scaleBand, max, formatTick } from '~/lib/d3-helpers';
 
@@ -98,10 +98,10 @@
               y={s.y(p.value)}
               width={bw}
               height={innerH - s.y(p.value)}
-              fill={p.accent ? '#9b4a3f' : '#1a1a1a'}
+              fill={p.accent ? '#a30f58' : '#17301f'}
             />
-            <text x={bx + bw / 2} y={innerH + 16} text-anchor="middle" font-size="11" fill="#6b6b6b">{p.label}</text>
-            <text x={bx + bw / 2} y={s.y(p.value) - 4} text-anchor="middle" font-size="11" fill="#1a1a1a" font-weight="500">
+            <text x={bx + bw / 2} y={innerH + 16} text-anchor="middle" font-size="11" fill="#3f5246">{p.label}</text>
+            <text x={bx + bw / 2} y={s.y(p.value) - 4} text-anchor="middle" font-size="11" fill="#17301f" font-weight="500">
               {formatTick(p.value, unit)}
             </text>
           {/each}
@@ -111,9 +111,9 @@
           {#each s.points as p}
             {@const bw = s.x.bandwidth() / 2 - 2}
             {@const bx = s.x(p.label) ?? 0}
-            <rect x={bx} y={s.y(p.a)} width={bw} height={innerH - s.y(p.a)} fill="#1a1a1a" />
-            <rect x={bx + bw + 4} y={s.y(p.b)} width={bw} height={innerH - s.y(p.b)} fill="#9b4a3f" />
-            <text x={bx + s.x.bandwidth() / 2} y={innerH + 16} text-anchor="middle" font-size="11" fill="#6b6b6b">{p.label}</text>
+            <rect x={bx} y={s.y(p.a)} width={bw} height={innerH - s.y(p.a)} fill="#17301f" />
+            <rect x={bx + bw + 4} y={s.y(p.b)} width={bw} height={innerH - s.y(p.b)} fill="#a30f58" />
+            <text x={bx + s.x.bandwidth() / 2} y={innerH + 16} text-anchor="middle" font-size="11" fill="#3f5246">{p.label}</text>
           {/each}
         {/if}
       </g>
@@ -132,12 +132,12 @@
     margin: var(--space-5, 24px) 0;
     padding: 16px;
     border: 1px solid var(--ink);
-    border-radius: var(--radius-md, 4px);
-    background: var(--paper);
+    border-radius: var(--radius-md);
+    background: var(--page);
   }
 
   .d3-chart--loading {
-    color: var(--fg-light, #6b6b6b);
+    color: var(--soft);
     font-style: italic;
     text-align: center;
     padding: 32px 16px;
@@ -154,11 +154,9 @@
     gap: 16px;
     justify-content: center;
     margin-top: 12px;
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    color: var(--fg-light, #6b6b6b);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
   }
 
   .d3-chart__legend-dot {
@@ -170,5 +168,5 @@
   }
 
   .d3-chart__legend-dot--a { background: var(--ink); }
-  .d3-chart__legend-dot--b { background: var(--brick); }
+  .d3-chart__legend-dot--b { background: var(--accent); }
 </style>
