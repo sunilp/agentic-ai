@@ -14,7 +14,12 @@ const LIMITS: [string, number][] = [
   ...['west', 'east'].flatMap((c): [string, number][] => [[`col-${c}-360`, 60], [`col-${c}-900`, 230]]),
   ...SCENES.map((s): [string, number] => [`scene-${s}`, 215]),
   ...['front', 'back'].flatMap((c): [string, number][] => [[`coin-${c}-132`, 12], [`coin-${c}-400`, 70]]),
-  ['vine', 215], ['slab', 80], ['book', 215], ['book-small', 60], ...['wall', 'balcony', 'facade'].flatMap((w): [string, number][] => [[`window-${w}-760`, 80], [`window-${w}-1000`, 130]]),
+  ['vine', 215], ['slab', 80], ['book', 215], ['book-small', 60], ['window-wall-760', 80], ['window-wall-1000', 130],
+  // The staircase of the course page. The first four are the wall itself, behind everything.
+  ['stair-wall-phone', 75], ['stair-wall-1000', 135], ['stair-top-phone', 100], ['stair-top-1000', 190],
+  ['stair-flight', 48], ['stair-landing', 20], ['slab-600', 16],
+  ...['niche', 'balcony', 'temple'].flatMap((s): [string, number][] => [[`surround-${s}-440`, 30], [`surround-${s}-680`, 58]]),
+  ...['traveller', 'maker', 'monk', 'pilgrim', 'student'].map((l): [string, number] => [`learner-${l}`, 15]),
 ];
 
 describe('the pictures of the walk', () => {

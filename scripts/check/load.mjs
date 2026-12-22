@@ -41,8 +41,8 @@ const measure = (kind) => async (page, { path, context }) => {
   return faults;
 };
 
-/** One page of every other kind: weight and movement only, so several can run at once. They have more pictures, and more room. The course page has the most: three lessons in their windows. */
-const roomier = { laptop: 1000, phone: 700 }, course = { laptop: 1250, phone: 800 };
+/** One page of every other kind: weight and movement only, so several can run at once. They have more pictures, and more room. The course page has the most: the staircase, below the first screen. Lessons share its pieces, so a new one adds little more than its own picture. */
+const roomier = { laptop: 1000, phone: 700 }, course = { laptop: 1500, phone: 1050 };
 export const weight = {
   jobs: ({ visit, pages, browserName }) => browserName !== 'chromium' ? [] : (pages ?? EVERY_KIND.filter((p) => !PAGES.includes(p))).flatMap((path) => KINDS.map((k) => () =>
     visit(path, k.size, { deviceScaleFactor: k.scale, init: watch, quiet: true, ...(k.phone && { isMobile: true, hasTouch: true }) }, measure({ ...k, slow: undefined, untimed: true, limit: (path === '/course/' ? course : roomier)[k.phone ? 'phone' : 'laptop'] })))),

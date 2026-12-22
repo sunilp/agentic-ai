@@ -20,6 +20,7 @@ PAINTINGS = {'hall': 'hall', 'celsus': 'celsus2', 'konark': 'konark2', 'ashoka':
 WIDTHS = {1080: 120, 1536: 310, 2304: 430}  # pixels wide: most KB
 # The avenue is thousands of small flowers. It is the last place on the walk, so it never weighs on the first view.
 AVENUE = {1080: 210, 1536: 350, 2304: 580}
+LEARNERS = ('student', 'maker', 'monk', 'pilgrim', 'traveller')  # as painted, from the left
 SCENES = ('candle', 'costume', 'door', 'arch', 'lisbon', 'gate', 'pebble')
 
 
@@ -59,8 +60,29 @@ def make(job):
     if kind == 'window':
         im = wide(cut.window(painted(f'window-{name}')), 1000)
         return [save(im, f'window-{name}-1000', 130, best=82), save(wide(im, 760), f'window-{name}-760', 80, best=80), '  for src/data/windows.ts: opening ' + ', '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
+    shares = lambda pairs: ', '.join(f'{100 * n:.2f}' for n in pairs)
+    if kind == 'surround':
+        im = wide(cut.surround(painted(f'surround-{name}')), 680)
+        return [save(im, f'surround-{name}-680', 58, best=82), save(wide(im, 440), f'surround-{name}-440', 30, best=82),
+                f'  for src/data/stairs.ts: {im.width} x {im.height}, opening {shares(cut.clearing(im))}']
+    if name == 'stair':
+        wall = painted('stair-longwall')
+        flight, pieces = wide(cut.flight(painted('stair-flight')), 1000), {'wall': cut.stair_wall(wall), 'top': cut.stair_top(wall, painted('stair-walltop'))}
+        # A phone shows less than half of the width, so it gets only that part. These are the shares of the wall it starts at, and its shape.
+        phone = lambda im, left, shape: im.crop((round(im.width * left), 0, round(im.width * left + im.height * shape), im.height))
+        cuts = {'wall-phone': wide(phone(pieces['wall'], .3, 390 / 640), 515), 'top-phone': wide(phone(pieces['top'], .033, 390 / 768), 520),
+                'wall-1000': wide(pieces['wall'], 1000), 'top-1000': wide(pieces['top'], 1000)}
+        limits = {'wall-phone': 75, 'top-phone': 100, 'wall-1000': 135, 'top-1000': 190}
+        return [save(im, f'stair-{n}', limits[n], best=78) for n, im in cuts.items()] \
+            + [save(flight, 'stair-flight', 48), '  for src/data/stairs.ts: treads ' + ', '.join(f'[{shares(t)}]' for t in cut.treads(flight)),
+               save(wide(cut.landing(painted('stair-landing')), 900), 'stair-landing', 20)]
+    if name == 'learners':
+        people = cut.learners(painted('stair-learners'))
+        tallest = max(p.height for p in people)
+        return [save(wide(p, round(p.width * 360 / tallest)), f'learner-{n}', 15) for n, p in zip(LEARNERS, people, strict=True)]
     if name == 'slab':
-        return [save(wide(painted('slab').convert('RGB'), 1200), 'slab', 80, best=84)]
+        slab = painted('slab').convert('RGB')
+        return [save(wide(slab, 1200), 'slab', 80, best=84), save(wide(slab, 600), 'slab-600', 16, best=80)]
     cover = Image.open(OUT.parent / 'images/book-cover.jpg').convert('RGB')
     return [save(wide(cover, 760), 'book', 215), save(wide(cover, 360), 'book-small', 60)]
 
@@ -69,7 +91,8 @@ if __name__ == '__main__':
     art, only = sys.argv[1], set(sys.argv[2:])
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [(art, 'painting', p) for p in PAINTINGS] + [(art, 'column', c) for c in ('west', 'east')] \
-        + [(art, 'scene', s) for s in SCENES] + [(art, 'coin', c) for c in ('front', 'back')] + [(art, 'other', o) for o in ('vine', 'slab', 'book')] + [(art, 'window', w) for w in ('wall', 'balcony', 'facade')]
+        + [(art, 'scene', s) for s in SCENES] + [(art, 'coin', c) for c in ('front', 'back')] + [(art, 'other', o) for o in ('vine', 'slab', 'book', 'stair', 'learners')] \
+        + [(art, 'window', 'wall')] + [(art, 'surround', s) for s in ('niche', 'balcony', 'temple')]
     unknown = only - {j[2] for j in jobs}
     if unknown:
         sys.exit(f'no picture called {", ".join(sorted(unknown))}')
