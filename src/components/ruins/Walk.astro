@@ -7,13 +7,14 @@
 import { getCollection } from 'astro:content';
 import { PLACES, type Place } from '~/data/places';
 import { STEPS } from '~/data/governance-path';
+import { bySlug } from '~/data/pattern-language';
 import Coin from './Coin.astro';
 import Painting from './Painting.astro';
 import '~/styles/ruins/walk.css';
 
 const live = (xs: { data: { status?: string } }[]) => xs.filter((x) => x.data.status !== 'draft').length;
 const [patterns, blueprints, labs] = await Promise.all([getCollection('patterns'), getCollection('architecture'), getCollection('labs')]);
-const COUNT: Record<string, number> = { patterns: patterns.length, governance: STEPS.length, architecture: live(blueprints), labs: labs.length };
+const COUNT: Record<string, number> = { patterns: patterns.filter((e) => bySlug(e.id)?.kind === 'pattern').length, governance: STEPS.length, architecture: live(blueprints), labs: labs.length };
 
 const CHAPTER_ONE = '/book/01-what-agentic-means/';
 
@@ -37,7 +38,7 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
     {PLACES.map((p) => (
       <section id={p.id} class:list={['place', `place--${p.id}`]} data-place={p.id} data-section={p.href} {...numbers(p)} aria-label={p.nav ?? (p.id === 'hall' ? 'Welcome' : 'The end of the walk')}>
         <div class="scene">
-          <Painting place={p.id} eager={p.id === 'hall'} />
+          <Painting place={p.id} eager={p.id === 'hall'} preview />
           {pillars(p).map(([name, side]) => (
             <picture class:list={['pillar', `pillar--${side}`]} style={`--shaft: ${PILLAR[name].shaft}`}>
               <source media="(max-width: 820px)" srcset={`/assets/ruins/col-${name}-360.webp`} />

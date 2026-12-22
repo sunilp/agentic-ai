@@ -6,9 +6,10 @@ import { PLACES, type PlaceId } from '~/data/places';
 interface Props {
   place: PlaceId;
   eager?: boolean;
+  preview?: boolean;  // a soft one behind it until it has loaded, for the walk
   class?: string;
 }
-const { place, eager = false, class: className } = Astro.props;
+const { place, eager = false, preview = false, class: className } = Astro.props;
 const { painting, centre } = PLACES.find((p) => p.id === place)!;
 const src = (width: number) => `/assets/ruins/${painting}-${width}.webp`;
 ---
@@ -25,6 +26,6 @@ const src = (width: number) => `/assets/ruins/${painting}-${width}.webp`;
     decoding="async"
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}
-    style={`--centre: ${centre}; --preview: url(${PREVIEWS[painting]})`}
+    style={`--centre: ${centre}${preview ? `; --preview: url(${PREVIEWS[painting]})` : ''}`}
   />
 </picture>

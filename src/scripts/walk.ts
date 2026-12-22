@@ -218,7 +218,8 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   }
   places.forEach((p) => p.words.forEach((w) => letters.observe(w)));
   // An address can also point below the walk, which has just made the page longer.
-  const target = arrive ? null : document.getElementById(location.hash.slice(1));
+  const below = () => { const e = document.getElementById(location.hash.slice(1)); return e && !walk.contains(e) ? e : null; };
+  const target = arrive ? null : below();
   const land = () => { if (arrive) goTo(arrive); else { target?.scrollIntoView({ behavior: 'instant' }); paint(); } };
   land();
   running.fail = unfold;
@@ -236,9 +237,13 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   }, { passive: true, signal });
 
   // The first sign of a reader fetches the next painting, once the first view has all it needs.
-  const wake = safely(() => { awake = true; if (!signal.aborted) paint(); });
-  const watch = () => { for (const type of ['pointermove', 'wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, wake, { once: true, passive: true, signal }); };
-  if (document.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true, signal });
+  const wake = safely(() => {
+    if (signal.aborted) return;
+    if (document.readyState !== 'complete') { addEventListener('load', wake, { once: true, signal }); return; }
+    awake = true;
+    paint();
+  });
+  for (const type of ['pointermove', 'wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, wake, { once: true, passive: true, signal });
 
   // Keyboards reach every place, also the ones not on screen: focus walks you there.
   walk.addEventListener('focusin', safely((e: FocusEvent) => {
@@ -251,7 +256,7 @@ const begin = (walk: HTMLElement, from?: Spot) => {
   // A new #place walks you there. Back to an address you have been at takes you to where you stood.
   addEventListener('hashchange', safely(() => {
     const spot = saved() ?? fromHash();
-    if (spot) goTo(spot);
+    if (spot) goTo(spot); else below()?.scrollIntoView({ behavior: 'instant' });
   }), { signal });
 
   document.addEventListener('astro:before-preparation', (e) => {
@@ -344,4 +349,4 @@ addEventListener('resize', () => { cancelAnimationFrame(turning); turning = requ
 calm.addEventListener('change', () => { const spot = running?.where(); running?.stop(); if (spot) start(spot); });
 document.addEventListener('astro:after-swap', () => start());
 document.addEventListener('astro:page-load', () => start());
-document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); moved = false; opened = undefined; });
+document.addEventListener('astro:before-swap', () => { running?.stop(); waiting?.abort(); moved = awake = false; opened = undefined; });

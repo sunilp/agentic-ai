@@ -89,6 +89,7 @@
   .words--hero p { margin-inline: 0; }
   .words--hero .acts { justify-content: flex-start; }
   .words .walk__hint { display: none; } /* it would be below the screen */
+  @media (max-width: 380px) { .words--hero .acts { column-gap: 16px; } .words--hero .btn { padding-inline: 20px; } }
   .words--key { gap: 16px; padding: 28px 20px 40px; text-align: left; }
   .words--key h2 { font-size: 24px; }
   .words--key p { margin-top: 0; }
