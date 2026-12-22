@@ -3,6 +3,7 @@
   uv run --no-project --with numpy --with pillow python scripts/art/recolour.py svg|pictures|all
 
 svg       diagrams that use the old brick, changed in place. Running it twice changes nothing.
+          Colours only: a sentence that names the old colour has to be changed by hand.
 pictures  recoloured copies of the engravings and Signal banners in public/assets/recoloured/.
           Always made from the untouched original, which share pictures still use.
 """
@@ -67,7 +68,9 @@ def pictures():
 
 
 if __name__ == '__main__':
-    what = sys.argv[1]
+    what = sys.argv[1] if len(sys.argv) == 2 else ''
+    if what not in ('svg', 'pictures', 'all'):
+        sys.exit('say svg, pictures or all')
     if what in ('svg', 'all'):
         svgs()
     if what in ('pictures', 'all'):

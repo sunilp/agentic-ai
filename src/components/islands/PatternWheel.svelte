@@ -351,7 +351,7 @@
   }
 
   .wheel__title {
-    font-family: var(--font-display, Georgia, serif);
+    font-family: var(--font-display);
     font-size: var(--display-2, 24px);
     color: var(--ink);
     margin: 0 0 4px;
@@ -608,7 +608,7 @@
   }
 
   .wheel__detail-name {
-    font-family: var(--font-display, Georgia, serif);
+    font-family: var(--font-display);
     font-size: var(--display-3, 20px);
     color: var(--ink);
     margin: 0 0 4px;

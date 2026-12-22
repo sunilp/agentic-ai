@@ -180,7 +180,7 @@
     padding: 12px 16px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    font-family: var(--font-display, serif);
+    font-family: var(--font-display);
     font-size: 16px;
     line-height: 1.4;
     transition: all 150ms ease;
@@ -203,8 +203,7 @@
   }
 
   .trace-replay__query {
-    font-family: var(--font-display, serif);
-    font-style: italic;
+    font-family: var(--font-display);
     font-size: 18px;
     line-height: 1.35;
     color: var(--ink);

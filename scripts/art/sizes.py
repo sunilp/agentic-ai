@@ -66,6 +66,9 @@ if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [(art, 'painting', p) for p in PAINTINGS] + [(art, 'column', c) for c in ('west', 'east')] \
         + [(art, 'scene', s) for s in SCENES] + [(art, 'coin', c) for c in ('front', 'back')] + [(art, 'other', o) for o in ('vine', 'slab', 'book')]
+    unknown = only - {j[2] for j in jobs}
+    if unknown:
+        sys.exit(f'no picture called {", ".join(sorted(unknown))}')
     jobs = [j for j in jobs if not only or j[2] in only]
     failed = 0
     with ProcessPoolExecutor(4) as pool:

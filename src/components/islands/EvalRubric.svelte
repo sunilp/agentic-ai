@@ -132,9 +132,9 @@
   }
 
   .eval-rubric__score {
-    font-family: var(--font-display, serif);
+    font-family: var(--font-display);
     font-size: 24px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1;
   }
 

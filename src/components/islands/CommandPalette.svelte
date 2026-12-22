@@ -216,8 +216,8 @@
   }
 
   .cmdk__result-title {
-    font-family: var(--font-display, serif);
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-weight: 400;
     font-size: 16px;
     margin-bottom: 4px;
   }

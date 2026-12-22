@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { recoloured } from './art';
 
 const ROOT = join(__dirname, '../..');
-const CONTENT = join(ROOT, 'src/content');
 
 describe('recoloured', () => {
   it('points an engraving at its recoloured copy', () => {
@@ -18,15 +17,18 @@ describe('recoloured', () => {
     expect(recoloured('/assets/video/lesson.png')).toBe('/assets/video/lesson.png');
   });
 
-  const named = readdirSync(CONTENT, { recursive: true, withFileTypes: true })
-    .filter((f) => f.isFile() && /\.mdx?$/.test(f.name))
-    .flatMap((f) => [...readFileSync(join(f.parentPath, f.name), 'utf8').matchAll(/^(?:spot|banner):\s*["']?(\S+?)["']?$/gm)].map((m) => m[1]))
-    .filter((src) => recoloured(src) !== src);
+  // Found by folder, not by asking recoloured(), so a picture it forgets still fails here.
+  const engraving = /\/assets\/(?:spots\/[\w-]+|banners\/sg-\d+)\.png/g;
+  const named = ['src/content', 'src/pages', 'src/components'].flatMap((dir) =>
+    readdirSync(join(ROOT, dir), { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile() && /\.(mdx?|astro)$/.test(f.name))
+      .flatMap((f) => readFileSync(join(f.parentPath, f.name), 'utf8').match(engraving) ?? []));
 
-  it('finds the pictures named in the articles', () => {
-    expect(named.length).toBeGreaterThan(40);
+  it('finds the engravings the site names', () => {
+    expect(new Set(named).size).toBeGreaterThan(40);
   });
-  it.each(named)('%s has its copy on disk', (src) => {
+  it.each([...new Set(named)])('%s has its copy on disk', (src) => {
+    expect(recoloured(src)).toMatch(/^\/assets\/recoloured\//);
     expect(existsSync(join(ROOT, 'public', recoloured(src)))).toBe(true);
   });
 });

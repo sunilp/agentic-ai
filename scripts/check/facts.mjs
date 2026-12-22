@@ -44,8 +44,8 @@ export function record(dist) {
       ogDescription: meta('property', 'og:description'),
       ogImage: meta('property', 'og:image'),
       jsonld: [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])),
-      buy: [...html.matchAll(/\sdata-buy="([^"]*)"/g)].map((m) => m[1]).sort(),
-      analytics: /js\/analytics\.js/.test(html),
+      buy: (html.match(/<a\b[^>]*\sdata-buy="[^"]*"[^>]*>/g) ?? []).map((a) => `${attr(a, 'data-buy')} > ${attr(a, 'href')}`).sort(),
+      analytics: /js\/analytics\.js/.test(html) ? [...new Set(html.match(/\bG-[A-Z0-9]{8,}\b/g))].join(' ') || 'no measurement id' : 'no script',
     };
   }
   const files = {};

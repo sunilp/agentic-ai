@@ -150,7 +150,7 @@
   }
 
   .trace-viewer__step--user .trace-viewer__actor { color: var(--accent); }
-  .trace-viewer__step--tool .trace-viewer__actor { color: #4a7c6e; }
+  .trace-viewer__step--tool .trace-viewer__actor { color: var(--soft); }
 
   .trace-viewer__row {
     display: flex;

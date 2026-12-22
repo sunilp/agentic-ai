@@ -30,7 +30,7 @@ const displayRulesMarcellusLacks = (dir: string) =>
         const open = chunk.lastIndexOf('{');
         const body = chunk.slice(open + 1);
         const faked = /font-weight:\s*(?!400\b)[\w-]+/.test(body) || /font-style:\s*italic/.test(body) || /font-variation-settings/.test(body);
-        return body.includes('var(--font-display)') && faked ? [`${f}: ${chunk.slice(0, open).trim().split('\n').pop()?.trim()}`] : [];
+        return /var\(--font-display\b/.test(body) && (faked || /font:\s*(?!400\b)(?:italic|bold|\d{3})\b/.test(body)) ? [`${f}: ${chunk.slice(0, open).trim().split('\n').pop()?.trim()}`] : [];
       })
     );
 
@@ -67,6 +67,11 @@ const OLD = [
 
 describe('the palette', () => {
   it('sets no page text under 14px', () => expect(tinyText('src')).toEqual([]));
+  it('has no size token under 14px', () => {
+    const sizes = [...read('src/styles/tokens/typography.css').matchAll(/--(?:meta|body|display|dek)[\w-]*:\s*(?:clamp\()?(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+    expect(sizes.length).toBeGreaterThan(8);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
+  });
 
   it('leaves no brick in the diagrams or the script that draws them', () => {
     expect(filesContaining('public/assets/diagrams', ['#9b4a3f'])).toEqual([]);
@@ -75,7 +80,7 @@ describe('the palette', () => {
 
   it('has no sentence that still calls the colour brick', () => {
     const says = (dir: string) => files(dir).filter((f) => /\bbricks?\b(?!-stamp)/i.test(read(f)));
-    expect([...says('src/content'), ...says('src/pages'), ...says('src/layouts'), ...says('public/assets/diagrams')]).toEqual([]);
+    expect([...says('src/content'), ...says('src/pages'), ...says('src/layouts'), ...says('src/components'), ...says('public/assets/diagrams')]).toEqual([]);
   });
 
   it('leaves no old colour, token or font in src', () => {
