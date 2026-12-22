@@ -4,7 +4,7 @@ site_description: A practical field guide to building reliable, evaluable, and p
 site_author: Sunil Prakash
 repo_url: https://github.com/sunilp/agentic-ai
 repo_name: sunilp/agentic-ai
-edit_uri: edit/main/docs/
+edit_uri: edit/master/docs/
 
 theme:
   name: material

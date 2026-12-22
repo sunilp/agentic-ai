@@ -75,7 +75,7 @@ The harness this pattern runs on is in [`src/ch06/`](https://github.com/sunilp/a
 - `reliability.py` -- repeat-run checks, for buckets that only show up intermittently
 - `tracer.py` -- structured traces, which is where a detection rule gets the evidence to fire on
 
-The rubric for the document-intelligence agent is checked in at [`project/doc-intelligence-agent/evals/rubric.yaml`](https://github.com/sunilp/agentic-ai/tree/master/project/doc-intelligence-agent/evals/rubric.yaml) as weighted criteria with a pass threshold. There is no command-line entry point yet, so [`tests/unit/test_eval_harness.py`](https://github.com/sunilp/agentic-ai/tree/master/tests/unit/test_eval_harness.py) is the shortest way to see the harness run end to end. The categories in `FailureCategory` are the document-intelligence set rather than the eight general buckets above; the eight are the starting list, not the code.
+The rubric for the document-intelligence agent is checked in at [`project/doc-intelligence-agent/evals/rubric.yaml`](https://github.com/sunilp/agentic-ai/blob/master/project/doc-intelligence-agent/evals/rubric.yaml) as weighted criteria with a pass threshold. There is no command-line entry point yet, so [`tests/unit/test_eval_harness.py`](https://github.com/sunilp/agentic-ai/blob/master/tests/unit/test_eval_harness.py) is the shortest way to see the harness run end to end. The categories in `FailureCategory` are the document-intelligence set rather than the eight general buckets above; the eight are the starting list, not the code.
 
 <div class="fn-pullquote" markdown>
 An aggregate score is the average of the failure modes you did not catalog.
@@ -100,7 +100,7 @@ An aggregate score is the average of the failure modes you did not catalog.
 
 <div class="fn-footer-section" markdown>
 <span class="label">In the code</span>
-[src/ch06/](https://github.com/sunilp/agentic-ai/tree/main/src/ch06)
+[src/ch06/](https://github.com/sunilp/agentic-ai/tree/master/src/ch06)
 </div>
 
 <div class="fn-footer-section" markdown>

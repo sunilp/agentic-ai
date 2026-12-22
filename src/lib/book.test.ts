@@ -11,7 +11,7 @@ const STUB = `Intro line.
 
 ## Code companion
 
-The working code for this chapter is in [\`src/ch02/\`](https://github.com/sunilp/agentic-ai/tree/main/src/ch02):
+The working code for this chapter is in [\`src/ch02/\`](https://github.com/sunilp/agentic-ai/tree/master/src/ch02):
 
 - \`agent.py\` -- First working agent
 
@@ -27,7 +27,7 @@ describe('book helpers', () => {
       { title: 'Tools as contracts', text: 'function calling with validation' },
       { title: 'The agent loop', text: 'the observe-think-act cycle' },
     ]);
-    expect(p.code).toEqual({ label: 'src/ch02/', href: 'https://github.com/sunilp/agentic-ai/tree/main/src/ch02' });
+    expect(p.code).toEqual({ label: 'src/ch02/', href: 'https://github.com/sunilp/agentic-ai/tree/master/src/ch02' });
   });
 
   it('returns nothing for a preview with no outline', () => {

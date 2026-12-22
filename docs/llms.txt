@@ -21,9 +21,9 @@ Book text: Copyright Sunil Prakash
 This is the code companion repository. It contains working implementations, tests, and diagrams for every chapter of the book. The full chapter text is in the book.
 
 - Sample chapter (free): https://sunilprakash.com/agentic-ai/book/01-what-agentic-means/
-- Code: https://github.com/sunilp/agentic-ai/tree/main/src
-- Projects: https://github.com/sunilp/agentic-ai/tree/main/project
-- Tests: https://github.com/sunilp/agentic-ai/tree/main/tests
+- Code: https://github.com/sunilp/agentic-ai/tree/master/src
+- Projects: https://github.com/sunilp/agentic-ai/tree/master/project
+- Tests: https://github.com/sunilp/agentic-ai/tree/master/tests
 
 ## Contact
 
