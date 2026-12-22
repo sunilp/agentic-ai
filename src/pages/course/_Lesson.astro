@@ -5,6 +5,8 @@ import Reader from '~/components/layout/Reader.astro';
 import Breadcrumb from '~/components/universal/Breadcrumb.astro';
 import ArticleHeader from '~/components/universal/ArticleHeader.astro';
 import YouTube from '~/components/universal/YouTube.astro';
+import { AMAZON_URL } from '~/lib/book';
+import { READING } from './_book';
 import { COURSE_TITLE, COURSE_REPO, watchUrl, type Chapter } from '~/lib/course';
 import LessonLink from './_LessonLink.astro';
 import { upcomingTime, type Lesson } from './_lessons';
@@ -22,6 +24,7 @@ const { lesson, description, dek, sittings, chapters, previous } = Astro.props;
 const time = upcomingTime(lesson);
 const label = `Lesson ${lesson.n}`;
 const sittingTitle = sittings.length === 3 ? 'Three sittings' : 'Four sittings';
+const reading = READING[lesson.n] ?? [];
 const sheet = `${COURSE_REPO}/blob/main/lesson-${String(lesson.n).padStart(2, '0')}/practice-sheet.pdf`;
 
 // The shared watchUrl expects minutes and seconds, including for videos over an hour.
@@ -60,6 +63,28 @@ function chapterUrl(at: string) {
       <a href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
       <a href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>
     </p>
+    {reading.length > 0 && (
+      <section class="lesson-book" aria-labelledby="book-h">
+        <h2 id="book-h" class="lesson-book__h">Read it in the book</h2>
+        <p class="lesson-book__dek">This lesson follows the book <a href="/book/">Agentic AI for Serious Engineers</a>. These chapters go with it.</p>
+        <ul class="lesson-book__list">
+          {reading.map((r) => (
+            <li>
+              <a class="lesson-book__chapter" href={`/book/${r.slug}/`}>
+                <span class="lesson-book__label">{r.label}</span>
+                <span class="lesson-book__title">{r.title}</span>
+              </a>
+              <span class={`lesson-book__tag${r.free ? ' is-free' : ''}`}>{r.free ? 'Free on this site' : 'In the book'}</span>
+              <span class="lesson-book__why">{r.why}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="lesson-links">
+          <a href="/book/">All chapters</a>
+          <a href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="course-lesson">Get the book</a>
+        </p>
+      </section>
+    )}
   </Container>
 
   <Reader>
@@ -109,6 +134,20 @@ function chapterUrl(at: string) {
 </PageLayout>
 
 <style>
+  .lesson-book { margin: var(--space-6) 0 0; padding: var(--space-5) 0 var(--space-2); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .lesson-book__h { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 var(--space-2); }
+  .lesson-book__dek { font-family: var(--font-body); font-size: 18px; line-height: 1.5; margin: 0 0 var(--space-4); max-width: 64ch; }
+  .lesson-book__dek a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--brick); }
+  .lesson-book__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+  .lesson-book__list li { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--fg-faint); }
+  .lesson-book__chapter { color: var(--fg); text-decoration: none; }
+  .lesson-book__chapter:hover .lesson-book__title { color: var(--brick); }
+  .lesson-book__label { display: block; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--brick); }
+  .lesson-book__title { font-family: var(--font-display); font-size: 21px; line-height: 1.25; }
+  .lesson-book__tag { align-self: start; font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light, #5b5b58); white-space: nowrap; }
+  .lesson-book__tag.is-free { color: var(--brick); }
+  .lesson-book__why { grid-column: 1 / -1; font-family: var(--font-body); font-size: 16.5px; line-height: 1.45; color: #3c3c3a; }
+  @media (max-width: 600px) { .lesson-book__list li { grid-template-columns: 1fr; } }
   .lesson-links {
     display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6);
     margin: calc(var(--space-3) * -1) 0 var(--space-5); font-family: var(--font-body); font-size: 18px;

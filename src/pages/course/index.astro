@@ -15,6 +15,8 @@ const lessons = [first, second, third];
 const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
 const webp = (src: string) => src.replace(/\.png$/, '.webp');
 const two = (n: number) => String(n).padStart(2, '0');
+import { READING } from './_book';
+import { AMAZON_URL } from '~/lib/book';
 ---
 
 <PageLayout
@@ -117,11 +119,28 @@ const two = (n: number) => String(n).padStart(2, '0');
           </p>
         </div>
       </section>
+
+      <section class="part" aria-labelledby="book-h">
+        <h2 id="book-h" class="part__name">With the book</h2>
+        <div class="part__body">
+          <p>The course follows the book <a href="/book/">{COURSE_BOOK}</a>. Each lesson has chapters to read with it. The Foundations and Chapter 1 are free on this site.</p>
+          <ol class="book-map">
+            {lessons.map((l) => (
+              <li>
+                <span class="book-map__lesson">Lesson {l.n}</span>
+                <span class="book-map__chapters">
+                  {(READING[l.n] ?? []).map((r, i) => (
+                    <>{i > 0 && <span class="book-map__sep">, </span>}<a href={`/book/${r.slug}/`}>{r.label === 'Foundations' ? r.title : `${r.label}: ${r.title}`}</a>{r.free && <span class="book-map__free"> (free)</span>}</>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p><a href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="course-index">Get the book</a></p>
+        </div>
+      </section>
     </div>
 
-    <p class="course-book">
-      The course is based on the book <a href="/book/">{COURSE_BOOK}</a>. Its page on this site has the chapters you can read free.
-    </p>
   </Container>
 </PageLayout>
 
@@ -150,11 +169,15 @@ const two = (n: number) => String(n).padStart(2, '0');
   .part__body p, .how li { font-family: var(--font-body); font-size: var(--body-1); line-height: 1.55; color: #3c3c3a; }
   .part__body p { margin: 0 0 var(--space-4); }
   .part__body p:last-child { margin-bottom: 0; }
-  .part__body a, .course-book a {
+  .part__body a {
     color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick);
     text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   }
-  .part__body a:hover, .course-book a:hover { color: var(--brick); }
+  .part__body a:hover { color: var(--brick); }
+  .book-map { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
+  .book-map li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--fg-faint); }
+  .book-map__lesson { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--brick); padding-top: 4px; }
+  .book-map__free { font-style: italic; color: var(--brick); }
 
   .how { list-style: none; margin: 0; padding: 0; }
   .how li { padding: var(--space-3) 0; }
@@ -175,7 +198,6 @@ const two = (n: number) => String(n).padStart(2, '0');
   a.lesson:hover .lesson__title { color: var(--brick); }
   .part__body p.lessons__note { font-style: italic; font-size: 17px; color: var(--fg-light); margin: var(--space-3) 0 0; }
 
-  .course-book { font-family: var(--font-body); font-size: 18px; line-height: 1.55; color: #3c3c3a; margin: 0 0 var(--space-8); max-width: 64ch; }
 
   @media (max-width: 620px) {
     .part__body .lesson { grid-template-columns: 38px minmax(0, 1fr); }
