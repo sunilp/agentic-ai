@@ -60,7 +60,6 @@ const collectionRoute: Record<string, string> = {
 <PageLayout
   title={`${d.title} — Lab Report`}
   description={d.description}
-  currentNav="Labs"
 >
   <Container>
     <ArticleHeader rubric={`LAB NOTE · ${d.id.toUpperCase()}`} title={d.title} dek={d.description} byline={byline} />
@@ -94,12 +93,6 @@ const collectionRoute: Record<string, string> = {
 </PageLayout>
 
 <style>
-  /* Section headings are scroll-spy targets for SectionAnchors; keep the
-     offset so the sticky TopNav + anchors bar don't cover the heading. */
-  .lab-body :global(h2) {
-    scroll-margin-top: 36px; /* on top of html scroll-padding-top, to clear the sticky section bar too */
-  }
-
   .lab-cited-by {
     margin-top: var(--space-6);
     padding-top: var(--space-5);

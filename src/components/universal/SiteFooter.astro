@@ -1,71 +1,57 @@
 ---
-/**
- * SiteFooter — bottom of every page.
- * Light paper footer with ring-gate mark and type colophon.
- */
+/** The end of every page: everything the menu leaves out, who wrote it, and the coin. */
+import Coin from '~/components/ruins/Coin.astro';
+
+const LISTS = [
+  { title: 'Read', links: [['Start', '/start/'], ['Signal', '/signal/'], ['Videos', '/videos/'], ['Manifesto', '/manifesto/'], ['About', '/about/']] },
+  { title: 'Reference', links: [['Patterns', '/patterns/'], ['Topics', '/topics/'], ['Glossary', '/glossary/'], ['Evidence', '/evidence/'], ['Recipes', '/recipes/'], ['Bench', '/bench/']] },
+  { title: 'Subscribe', links: [
+    ['Substack', 'https://agenticlab.substack.com'],
+    ['LinkedIn newsletter', 'https://www.linkedin.com/newsletters/building-ai-systems-7437710572604870656/'],
+    ['GitHub', 'https://github.com/sunilp/agentic-ai'],
+  ] },
+];
 ---
 
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <div class="site-footer__columns">
-      <div class="site-footer__col">
-        <div class="site-footer__col-label">Read</div>
-        <a href="/about/">About</a>
-        <a href="/manifesto/">Manifesto</a>
-        <a href="/topics/">Topics</a>
-        <a href="/glossary/">Glossary</a>
-      </div>
-      <div class="site-footer__col">
-        <div class="site-footer__col-label">Reference</div>
-        <a href="/evidence/">Evidence</a>
-        <a href="/recipes/">Recipes</a>
-        <a href="/bench/">Bench</a>
-        <a href="/patterns/">Patterns</a>
-      </div>
-      <div class="site-footer__col">
-        <div class="site-footer__col-label">Subscribe</div>
-        <a href="https://agenticlab.substack.com" target="_blank" rel="noopener">Substack</a>
-        <a
-          href="https://www.linkedin.com/newsletters/building-ai-systems-7437710572604870656/"
-          target="_blank"
-          rel="noopener"
-        >
-          LinkedIn newsletter
-        </a>
-        <a href="https://github.com/sunilp/agentic-ai" target="_blank" rel="noopener">GitHub</a>
-      </div>
+    <div class="site-footer__lists">
+      <Coin size="large" turn />
+      {LISTS.map((l) => (
+        <div>
+          <p class="site-footer__title">{l.title}</p>
+          <ul>
+            {l.links.map(([label, href]) => (
+              <li><a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
-
-    <div class="site-footer__colophon">
-      <img src="/assets/logo.png" alt="" width="28" height="28" class="site-footer__mark" />
-      <span>Set in Marcellus and Albert Sans. The paintings were made with an image model, after real monuments.</span>
-    </div>
-
+    <p class="site-footer__made">Set in Marcellus and Albert Sans. The paintings were made with an image model, after real monuments.</p>
     <div class="site-footer__base">
       <span>&copy; 2026 Sunil Prakash. MIT license. Book on <a href="https://www.amazon.com/dp/B0GVG6848F">Amazon</a></span>
-      <a href="https://sunilprakash.com" class="site-footer__home">sunilprakash.com</a>
+      <a href="https://sunilprakash.com">sunilprakash.com</a>
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { background: var(--page); border-top: 3px double var(--ink); margin-top: var(--space-9); color: var(--soft); }
-  .site-footer__inner { max-width: var(--container-max); margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-5); }
-  .site-footer__columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); padding: 0 0 var(--space-6); }
-  .site-footer__col { display: flex; flex-direction: column; gap: var(--space-2); }
-  .site-footer__col-label { font-family: var(--font-display); font-size: 19px; color: var(--ink); margin-bottom: var(--space-2); }
-  .site-footer__col a { color: var(--ink); font-family: var(--font-body); font-size: var(--display-4); }
-  .site-footer__col a:hover { color: var(--accent); }
-  .site-footer__colophon {
-    display: flex; align-items: center; gap: var(--space-3);
-    font-family: var(--font-body); font-style: italic; font-size: var(--body-2);
-    padding: var(--space-4) 0; border-top: 1px solid var(--line);
+  .site-footer { margin-top: var(--space-9); background: var(--sky); color: var(--ink); }
+  .site-footer__inner { max-width: var(--container-max); margin: 0 auto; padding: 52px var(--space-5) 30px; }
+  .site-footer__lists { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 36px clamp(32px, 6vw, 88px); align-items: start; }
+  .site-footer__lists :global(.coin-box) { width: 132px; }
+  .site-footer__title { margin: 0 0 8px; font-family: var(--font-display); font-size: 23px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li a { display: inline-block; padding: 4px 0; font-size: 17px; }
+  .site-footer a:hover { color: var(--accent); }
+  .site-footer__made { margin: 40px 0 0; font-size: 16px; color: var(--soft); }
+  .site-footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 6px; font-size: 16px; color: var(--soft); }
+  .site-footer__base a { color: var(--ink); text-decoration: underline 1px var(--accent); text-underline-offset: 3px; }
+
+  @media (max-width: 720px) {
+    .site-footer__lists { grid-template-columns: 1fr 1fr; }
+    .site-footer__lists :global(.coin-box) { width: 116px; align-self: center; }
+    .site-footer__lists > div:last-child { grid-column: 1 / -1; }
   }
-  .site-footer__mark { border-radius: 4px; }
-  .site-footer__base {
-    padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: 15px;
-    font-family: var(--font-body); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);
-  }
-  .site-footer__base a { color: var(--ink); }
-  @media (max-width: 720px) { .site-footer__columns { grid-template-columns: 1fr; gap: var(--space-4); } }
 </style>

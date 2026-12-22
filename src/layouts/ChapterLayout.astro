@@ -77,7 +77,6 @@ const collectionRoute: Record<string, string> = {
 <PageLayout
   title={`${d.title} — ${partTitle}`}
   description={d.description}
-  currentNav="Book"
 >
   <ProgressReader />
 
@@ -202,9 +201,9 @@ const collectionRoute: Record<string, string> = {
 
   .chapter-sidebar {
     position: sticky;
-    top: 80px;
+    top: calc(var(--stuck) + 12px);
     align-self: flex-start;
-    max-height: calc(100vh - 100px);
+    max-height: calc(100vh - var(--stuck) - 32px);
     overflow-y: auto;
   }
 

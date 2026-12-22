@@ -53,7 +53,7 @@ def make(job):
         return [save(im, f'scene-{name}', 215, best=84)]
     if kind == 'coin':
         im = cut.coin(painted(f'coin-{name}'))
-        return [save(wide(im, 132), f'coin-{name}-132', 12, best=90), save(wide(im, 760), f'coin-{name}-760', 215, best=88)]
+        return [save(wide(im, 132), f'coin-{name}-132', 12, best=90), save(wide(im, 400), f'coin-{name}-400', 70, best=88)]
     if name == 'vine':
         return [save(cut.vine(painted('vine')), 'vine', 215)]
     if name == 'slab':

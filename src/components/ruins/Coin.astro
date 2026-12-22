@@ -1,0 +1,55 @@
+---
+/**
+ * The Lab's coin. Front: a column with a vine, AGENTIC LAB and SUNIL PRAKASH.
+ * Back: a stone wheel and SHOULD WE BEFORE CAN WE, from the book's dedication.
+ * With `turn` it is a button that turns the coin over.
+ */
+interface Props {
+  size?: 'small' | 'large';
+  turn?: boolean;
+}
+const { size = 'small', turn = false } = Astro.props;
+const px = size === 'small' ? 132 : 400;
+const Tag = turn ? 'button' : 'span';
+const spoken = 'Turn the coin over. One side reads Agentic Lab, Sunil Prakash. The other reads Should we before can we.';
+---
+
+<Tag class:list={['coin-box', `coin-box--${size}`, turn && 'coin-turn']} {...(turn ? { type: 'button', 'aria-label': spoken } : {})}>
+  <span class="coin">
+    <img src={`/assets/ruins/coin-front-${px}.webp`} alt="" width={px} height={px} loading={size === 'large' ? 'lazy' : 'eager'} decoding="async" />
+    <img src={`/assets/ruins/coin-back-${px}.webp`} alt="" width={px} height={px} loading={size === 'large' ? 'lazy' : 'eager'} decoding="async" />
+  </span>
+</Tag>
+
+<script>
+  // One listener for every coin on every page, so a page change does not lose it.
+  document.addEventListener('click', (e) => {
+    (e.target as Element | null)?.closest('.coin-turn')?.classList.toggle('is-turned');
+  });
+  // This runs once per visit, not once per page: the coin spins when you arrive and then rests.
+  document.querySelector('.topnav .coin')?.classList.add('coin--arriving');
+</script>
+
+<style>
+  .coin-box { display: block; flex: none; width: 50px; aspect-ratio: 1; padding: 0; border: 0; background: none; border-radius: 50%; }
+  .coin-box--large { width: clamp(120px, 13vw, 190px); }
+  .coin-turn { cursor: pointer; }
+  .coin-turn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+  .coin {
+    display: block; position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transform: perspective(700px) rotateY(0);
+    transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+  .coin img { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .coin img + img { transform: rotateY(180deg); }
+
+  :global(a:hover) > .coin-box .coin, .is-turned .coin { transform: perspective(700px) rotateY(180deg); }
+  .coin--arriving { animation: coin-toss 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards; }
+  @keyframes coin-toss { from { transform: perspective(700px) rotateY(-540deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .coin { transition: none; }
+    .coin--arriving { animation: none; }
+  }
+</style>

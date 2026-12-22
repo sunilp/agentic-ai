@@ -58,6 +58,9 @@ const { items, label = 'In this Lab' } = Astro.props;
         links.forEach((l) => l.classList.remove('section-anchors__link--active'));
         const link = document.querySelector(`.section-anchors__link[data-anchor="${best.id}"]`);
         link?.classList.add('section-anchors__link--active');
+        // Keep the current link in view when the row slides. Move the row only, never the page.
+        const row = link?.closest('ul');
+        if (row && link) row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 24;
       },
       { rootMargin: '-20% 0% -70% 0%' }
     );
@@ -80,49 +83,14 @@ const { items, label = 'In this Lab' } = Astro.props;
 
 <style>
   .section-anchors {
-    position: sticky;
-    top: 72px;
-    margin: var(--space-5) 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--inset);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    z-index: 50;
+    position: sticky; top: var(--stuck); z-index: 50; height: var(--anchors);
+    display: flex; align-items: center; gap: 18px;
+    margin: var(--space-5) 0; padding: 0 16px; background: var(--inset);
   }
-
-  .section-anchors__label {
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    color: var(--soft);
-    margin-bottom: var(--space-2);
-    font-weight: 500;
-  }
-
-  .section-anchors__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .section-anchors__link {
-    font-family: var(--font-body);
-    font-size: var(--body-3);
-    color: var(--soft);
-    text-decoration: none;
-    transition: color var(--dur-micro) var(--ease-out);
-  }
-
-  .section-anchors__link:hover,
-  .section-anchors__link--active {
-    color: var(--accent);
-    font-weight: 500;
-  }
-
-  /* TopNav is static below 1000px, so stick to the viewport edge there. */
-  @media (max-width: 1000px) {
-    .section-anchors { top: 0; }
-  }
+  .section-anchors__label { flex: none; font-size: 16px; color: var(--soft); }
+  /* One row, always. Where it does not fit it slides sideways. */
+  .section-anchors__list { display: flex; gap: 18px; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .section-anchors__link { display: block; padding: 8px 0; font-size: 16px; color: var(--ink); white-space: nowrap; text-decoration: underline 2px transparent; text-underline-offset: 6px; }
+  .section-anchors__link:hover, .section-anchors__link--active { text-decoration-color: var(--accent); }
+  @media (max-width: 620px) { .section-anchors__label { display: none; } }
 </style>

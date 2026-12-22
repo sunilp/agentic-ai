@@ -35,7 +35,6 @@ const bookSchema = {
 <PageLayout
   title={`${BOOK_TITLE}: the book`}
   description={`A field guide to building reliable, evaluable, production-grade agent systems. ${chapters.length} chapters. ${free.length} are free to read here in full.`}
-  currentNav="Book"
 >
   <Container>
     <IndexHeader
@@ -191,7 +190,7 @@ const bookSchema = {
   .book-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
   @media (min-width: 900px) {
     .book-part { grid-template-columns: 250px minmax(0, 1fr); gap: var(--space-8); }
-    .book-part__header { position: sticky; top: 96px; align-self: start; }
+    .book-part__header { position: sticky; top: calc(var(--stuck) + 24px); align-self: start; }
   }
   .book-part__header h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.2vw, 38px); line-height: 1.08; margin: 0; }
   .book-part__kicker { display: block; font-family: var(--font-body); font-size: 15px; color: var(--accent); margin-bottom: 4px; }

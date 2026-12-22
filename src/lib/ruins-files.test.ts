@@ -13,7 +13,7 @@ const LIMITS: [string, number][] = [
   ['avenue-1080', 210], ['avenue-1536', 350], ['avenue-2304', 580],
   ...['west', 'east'].flatMap((c): [string, number][] => [[`col-${c}-360`, 60], [`col-${c}-900`, 230]]),
   ...SCENES.map((s): [string, number] => [`scene-${s}`, 215]),
-  ...['front', 'back'].flatMap((c): [string, number][] => [[`coin-${c}-132`, 12], [`coin-${c}-760`, 215]]),
+  ...['front', 'back'].flatMap((c): [string, number][] => [[`coin-${c}-132`, 12], [`coin-${c}-400`, 70]]),
   ['vine', 215], ['slab', 215], ['book', 215],
 ];
 

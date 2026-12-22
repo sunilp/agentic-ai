@@ -28,12 +28,11 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
-  currentNav?: string;     // matches TopNav `current` prop
   bodyClass?: string;
   articleData?: ArticleData;
 }
 
-const { title, description, ogImage, currentNav, bodyClass, articleData } = Astro.props;
+const { title, description, ogImage, bodyClass, articleData } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const absoluteOgImage = ogImage ? new URL(ogImage, Astro.site).toString() : undefined;
 
@@ -185,7 +184,7 @@ const websiteSchema = Astro.url.pathname === '/' ? {
   </head>
   <body class={bodyClass}>
     <a href="#main-content" class="skip-nav">Skip to content</a>
-    <TopNav current={currentNav} />
+    <TopNav />
     <CommandPalette client:idle />
     <main id="main-content">
       <slot />
