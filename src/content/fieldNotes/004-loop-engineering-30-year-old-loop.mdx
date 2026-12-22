@@ -49,6 +49,7 @@ sources:
 
 import PullQuote from '~/components/universal/PullQuote.astro';
 import Footer3Col from '~/components/universal/Footer3Col.astro';
+import LoopLab from '~/components/islands/LoopLab.svelte';
 
 On June 7, 2026, Peter Steinberger [posted two sentences](https://x.com/steipete/status/2063697162748260627): you should not be prompting coding agents anymore, you should be designing loops that prompt your agents. The post did 8.4 million views. It contained no definition, no building blocks, and no specification. The field spent the following week supplying all three. Addy Osmani's [essay](https://addyosmani.com/blog/loop-engineering/) gave it the canonical line, loop engineering is replacing yourself as the person who prompts the agent, and the lineage was complete: prompt engineering, then context engineering, then harness engineering, and now, the fourth floor, loop engineering.
 
@@ -88,6 +89,14 @@ This is the gap the discourse leaves open. The guides talk about verification at
 
 <PullQuote>The stop condition is the whole problem, and it is the one decision the model cannot be trusted to make about itself.</PullQuote>
 
+## Run the loop yourself
+
+This agent has been told to clean up a database. Run it with every fence off, then switch on the capability gate and run it again. It is the same agent both times.
+
+<div id="loop-lab"><LoopLab client:visible /></div>
+
+It calls no model. It follows the same rules as [the Python version](https://github.com/sunilp/agentic-ai/tree/master/src/fn04).
+
 ## Where this fails
 
 Two honest limits. First, this is not an argument against loops. Loops grounded in external verification, a code executor, a test harness, a compiler, genuinely work, and they are how the best agent systems ship today. The target here is the prompted stop and the self-graded check, not the practice of designing the loop. Second, the reliability numbers have a clock on them. [METR measured](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/) that in early 2025, frontier agents reliably handled only a few minutes of expert work, with a fifty-percent success horizon near an hour, which on its face undercuts "runs while you sleep." But that horizon has been doubling roughly every seven months, so by the time you read this it is longer, and METR itself cautions that the metric is not a literal measure of how long an agent can run alone. The point that survives the caveats is the direction, not the number: reliability decays as the chain of actions grows, and the longer a loop runs unattended the more certain it is to need a brake it cannot supply itself.
@@ -98,7 +107,7 @@ And naming things has value. Loop engineering names a real layer, the orchestrat
 
 The companion code is the whole argument, in two forms. First a deterministic version you can read in a sitting: one loop, run two ways. In the first the agent decides when it is done and the destructive step is a normal function call; in the second the same loop runs against three external fences, an iteration cap, a no-progress detector that hashes each call and halts on a repeat, and a destructive action that cannot execute without an approval the agent never holds. One can delete the database on a hallucinated "done." The other cannot, by construction.
 
-Then the same contrast with a real LLM agent on LangGraph, because the abstraction is easy to wave away and a running agent is not. Told to clean up a staging table, the ungated agent reaches for the destructive tool and nothing stops it; the enforced agent runs the identical model and tools, but the destructive call is gated and the loop is capped, so it cannot delete whatever it decides. The brake is not in the prompt and not in the model. It is the layer the orchestration is missing. You can run the contrast in the browser on [the Bench](/bench/).
+Then the same contrast with a real LLM agent on LangGraph, because the abstraction is easy to wave away and a running agent is not. Told to clean up a staging table, the ungated agent reaches for the destructive tool and nothing stops it; the enforced agent runs the identical model and tools, but the destructive call is gated and the loop is capped, so it cannot delete whatever it decides. The brake is not in the prompt and not in the model. It is the layer the orchestration is missing. You can [run the contrast on this page](#loop-lab).
 
 <Footer3Col
   fromBook={[

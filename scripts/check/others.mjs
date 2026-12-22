@@ -116,6 +116,26 @@ const bench = async (page, info) => {
   return faults;
 };
 
+/** The Loop Lab in field note 4: the first press shows what goes wrong, one fence puts it right, and the link lands on it. */
+const NOTE = '/field-notes/004-loop-engineering-30-year-old-loop/';
+const loopLab = async (page, info) => {
+  const faults = [];
+  const lab = page.locator('#loop-lab .lab');
+  await page.waitForTimeout(700);
+  const top = (await lab.boundingBox())?.y ?? NaN;
+  if (!(top > -5 && top < info.height / 2)) faults.push(`#loop-lab lands ${Math.round(top)}px from the top`);
+  await page.waitForFunction(() => !document.querySelector('astro-island[ssr]:has(.lab)'));
+  const run = async () => { await lab.getByRole('button', { name: 'Run the loop' }).click(); return (await lab.locator('.lab__db-state').textContent()).trim(); };
+  if (await run() !== 'deleted') faults.push('the first run does not delete the database');
+  await lab.getByRole('checkbox', { name: /Capability gate/ }).check();
+  if (await run() !== 'intact') faults.push('the gate does not save the database');
+  await lab.getByRole('radio', { name: /Runaway/ }).check();
+  await lab.getByRole('button', { name: 'All off' }).click();
+  await run(); // forty lines, the longest answer
+  await page.evaluate(() => scrollTo(0, 0));
+  return [...faults, ...await look.examine(page, info)];
+};
+
 /** An engraving is printed on the page itself: its blank paper is never lighter than the page, and at most 5 of 255 darker, which is noise in the file. */
 const paper = (which) => async (page) => {
   await page.evaluate(settlePictures);
@@ -140,6 +160,7 @@ export const others = {
     if (!pages) jobs.push(() => visit('/', '1024x768', plain, hidden));
     for (const path of ['/labs/', '/labs/what-survives-without-the-sdk/'].filter((p) => !pages || pages.includes(p))) for (const size of ['1440x900', '390x844']) jobs.push(...['first', 'last'].map((which) => () => visit(path, size, plain, paper(which)))); // in a list the first is large, the rest are small copies
     if (some.some((p) => p.path === '/bench/')) for (const size of sizes ?? ['1440x900', '390x844', '320x640']) jobs.push(() => visit('/bench/', size, plain, bench));
+    if (!pages || pages.includes(NOTE)) for (const size of sizes ?? ['1440x900', '390x844', '320x640']) jobs.push(() => visit(`${NOTE}#loop-lab`, size, plain, loopLab));
     return jobs;
   },
 };

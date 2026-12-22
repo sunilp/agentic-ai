@@ -67,7 +67,7 @@ const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
           <div class:list={['words', 'words--side', `words--${p.side}`, !p.column && 'words--bare']} data-words="side" data-on-picture>
             <h2>{p.line}</h2>
             <p>{p.words}</p>
-            <p class="acts"><a class="btn" href={p.href}>{p.go!(COUNT[p.id] ?? 0)}</a></p>
+            <p class="acts"><a class="btn" href={p.href}>{p.go!(COUNT[p.id] ?? 0)}</a>{p.also && <a class="link" href={p.also.href}>{p.also.label}</a>}</p>
           </div>
         )}
 
