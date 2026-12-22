@@ -98,6 +98,7 @@ const projects = defineCollection({
     description: z.string(),
     architecture: z.string(),
     repoUrl: z.string().url(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     liveDemoUrl: z.string().url().optional(),
     tryAgentTraceFile: z.string().optional(),
     caseStudyAnchor: z.string().optional(),    // e.g. '#case-study' if MDX has that heading

@@ -127,7 +127,7 @@ export const forMachines = (dist) => {
   const faults = [];
   for (const file of filesIn(dist).filter((f) => f.endsWith('index.html'))) {
     const nodes = [...walk(parse(read(file)))];
-    if (isRedirect(nodes) || nodes.some((n) => attr(n, 'name') === 'robots' && attr(n, 'content')?.includes('noindex'))) continue;
+    if (isRedirect(nodes) || nodes.some((n) => /^robots$/i.test(attr(n, 'name')) && /noindex/i.test(attr(n, 'content')))) continue;
     const path = file.replace(/index\.html$/, '');
     const say = (what) => faults.push(`${path}: ${what}`);
     const facts = nodes.filter((n) => attr(n, 'type') === 'application/ld+json').map((n) => n.childNodes[0]?.value ?? '');
@@ -143,9 +143,13 @@ export const forMachines = (dist) => {
     if (plain < words * 0.9) say(`its plain text holds ${plain} of ${words} words`);
     const tables = [main ? [...walk(main)].filter((n) => n.tagName === 'table').length : 0, (text.match(/^\s*\|(?: :?-+:? \|)+$/gm) ?? []).length];
     if (tables[1] < tables[0]) say(`its plain text has ${tables[1]} of ${tables[0]} tables`);
-    const flush = (s) => s.split('\n').map((l) => l.trim()).filter(Boolean).join('\n');
-    const flat = flush(text), all = (n) => (n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(all).join(''));
-    for (const pre of main ? [...walk(main)].filter((n) => n.tagName === 'pre') : []) if (!flat.includes(flush(all(pre)))) say(`its plain text changes a code sample: ${flush(all(pre)).split('\n')[0].slice(0, 60)}`);
+    // A sample in a list is moved in as a whole. Apart from that it is the same to the space.
+    const samples = new Set([...text.matchAll(/^([ >]*)(`{3,}|~{3,}).*\n([\s\S]*?)\n?^\1\2$/gm)].map(([, start, , code]) => code.split('\n').map((l) => (l.startsWith(start) ? l.slice(start.length) : l.trimStart())).join('\n')));
+    const all = (n) => (n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(all).join(''));
+    for (const pre of main ? [...walk(main)].filter((n) => n.tagName === 'pre') : []) {
+      const code = all(pre).replace(/\n+$/, '');
+      if (!samples.has(code)) say(`its plain text changes a code sample: ${code.trim().split('\n')[0].slice(0, 60)}`);
+    }
     const waits = nodes.some((n) => attr(n, 'class')?.split(/\s+/).includes('lesson-out'));
     if (!waits && !listed.has(path)) say('not in llms.txt');
   }

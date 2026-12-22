@@ -133,10 +133,12 @@ describe('what programs read', () => {
     const made = (md: string) => forMachines(pages(long + code, canonical + schema, { 'index.md': `${long}\n${md}` }));
     expect(made('```js\nif (a) {\n  b();\n}\n```')).toEqual([]);
     expect(made('- One\n\n  ```js\n  if (a) {\n    b();\n  }\n  ```')).toEqual([]);
+    expect(made('```js\nif (a) {\nb();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
     expect(made('```js\nif (a) {\n  b ();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
   });
   it('passes a table that is there', () => expect(forMachines(pages(long + table, canonical + schema))).toEqual([]));
   it('lets a lesson wait until it is out', () => expect(forMachines(pages(`${long}<b class="lesson-out">Soon</b>`, canonical + schema, { 'llms.txt': '' }))).toEqual([]));
+  it('knows a hidden page however it is written', () => expect(forMachines(pages(long, `${canonical}<meta name="ROBOTS" content="NOINDEX">`, { 'index.md': '', 'llms.txt': '' }))).toEqual([]));
   it('leaves hidden pages alone', () => expect(forMachines(pages(long, '<meta name="robots" content="noindex">', { 'llms.txt': '' }))).toEqual([]));
   it('finds an address in llms.txt that leads nowhere', () =>
     expect(forMachines(pages(long, canonical + schema, { 'llms.txt': `[a](${SITE}/) [b](${SITE}/gone/)` }))).toEqual(['llms.txt: /gone/ leads nowhere']));

@@ -43,12 +43,19 @@ const paragraph = (value: string): Node => element('p', [text(value)]);
 /** A list of facts, one to a line: its name, then what it is. */
 const facts = (dl: Node, url: string): Node => {
   const items: Node[] = [];
-  for (const n of all(dl, (x) => x.tagName === 'dt' || x.tagName === 'dd')) {
+  for (const n of all(dl, (x) => x.tagName === 'dt' || x.tagName === 'dd').filter((x) => !dropped(x))) {
     const inside = n.children!.flatMap((c) => tidy(c, url));
     if (n.tagName === 'dt') items.push(element('li', [element('strong', [text(`${words(n).trim().replace(/:$/, '')}:`)])]));
     else (items.at(-1) ?? (items.push(element('li', [])), items[0])).children!.push(text(' '), ...inside);
   }
   return element('ul', items);
+};
+
+/** Two parts that only the stylesheet keeps apart, which is not here. Inside a word, or before a comma, nothing is missing. */
+const touching = (a: Node, b: Node): boolean => {
+  const [before, after] = [words(a), words(b)];
+  if (!b.tagName || /[\s([]$/.test(before) || /^[\s,.;:!?)\]]/.test(after)) return false;
+  return Boolean(a.tagName) || (b.tagName === 'span' && /[.!?]$/.test(before) && /^\p{Lu}/u.test(after));
 };
 
 /** A copy of the tree with only what is worth reading, and links that work from anywhere. */
@@ -68,8 +75,7 @@ const tidy = (n: Node, url: string, inCode = false): Node[] => {
     if (!properties.ariaLabel) return [];
     children = [text(properties.ariaLabel as string)];
   }
-  // Two parts side by side are kept apart by the stylesheet, which is not here. Code is left as it is.
-  if (!code) children = children.flatMap((c, i) => (i && c.tagName && children[i - 1].tagName ? [text(' '), c] : [c]));
+  if (!code) children = children.flatMap((c, i) => (i && touching(children[i - 1], c) ? [text(' '), c] : [c]));
   // A cell is one line in Markdown.
   if (n.tagName === 'td' || n.tagName === 'th') children = children.map((c) => (c.tagName === 'div' || c.tagName === 'p' ? { ...c, tagName: 'span' } : c));
   // Markdown has no place for the name of a table, so it goes above it.
@@ -101,6 +107,7 @@ export const plainText = (html: string): PlainPage | undefined => {
   if (!main || !url) return undefined;
 
   const [kept] = tidy(main, url);
+  if (!kept) return undefined;
   const heading = find(kept, tag('h1'));
   const title = (heading ? words(heading) : words(find(tree, tag('title'))!)).replace(/\s+/g, ' ').trim();
   const without = (n: Node): Node => (n.children ? { ...n, children: n.children.filter((c) => c !== heading).map(without) } : n);

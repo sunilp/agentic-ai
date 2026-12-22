@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const files = (readdirSync('src/content', { recursive: true }) as string[]).filter((f) => f.endsWith('.mdx') && !f.startsWith('projects/'))
+const files = (readdirSync('src/content', { recursive: true }) as string[]).filter((f) => f.endsWith('.mdx'))
   .map((f) => ({ f, text: readFileSync(`src/content/${f}`, 'utf8') }));
 
 describe('a page with a correction', () => {

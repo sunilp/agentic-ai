@@ -29,7 +29,7 @@ const all = { href: '/projects/', label: 'See all projects' };
 <PageLayout
   title={`${d.title} — Projects`}
   description={d.description}
-  own={{ '@type': 'SoftwareSourceCode', name: d.title, codeRepository: d.repoUrl, author: AUTHOR }}
+  own={{ '@type': 'SoftwareSourceCode', name: d.title, codeRepository: d.repoUrl, author: AUTHOR, dateModified: d.corrected?.toISOString() }}
 >
   <ReadingPage>
     <ReadingHead

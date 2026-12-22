@@ -53,6 +53,17 @@ describe('the plain text of a page', () => {
     expect(text('<h1>One</h1><table><tr><th>A</th></tr><tr><td><a href="/a/">search</a><span>GenAI</span></td></tr><tr><td><div>rationale.</div><div>The rule</div></td></tr></table>')).toMatch(/\) GenAI[\s\S]*rationale\. The rule/);
     expect(text('<h1>One</h1><p><code><span>a</span><span>b</span></code></p>')).toContain('`ab`');
   });
+  it('adds a space only where two words would touch', () => {
+    expect(text('<h1>One</h1><p>1. <a href="/a/">Works</a><span> (free)</span><span>, </span><a href="/b/">Next</a></p>')).toMatch(/Works\]\([^)]*\) \(free\), \[Next/);
+    expect(text('<h1>One</h1><p>With a recorded rationale.<span>The committee raised it.</span></p>')).toContain('rationale. The committee');
+    expect(text('<h1>One</h1><p>un<em>believ</em>able</p>')).toContain('un*believ*able');
+  });
+  it('leaves out hidden facts, and a page that is hidden whole', () => {
+    const got = text('<h1>One</h1><dl><dt>Cost</dt><dd>5</dd><dt hidden>Answer</dt><dd hidden>B</dd></dl>');
+    expect(got).toContain('**Cost:** 5');
+    expect(got).not.toMatch(/Answer|B$/m);
+    expect(plainText(page('<h1>One</h1>').replace('<main', '<main hidden'))).toBeUndefined();
+  });
   it('leaves out what is hidden, and survives an address that is none', () => {
     const got = text('<h1>One</h1><div hidden>The answer is B</div><p><a href="https://[broken">Words</a></p>');
     expect(got).not.toContain('The answer');
