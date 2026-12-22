@@ -57,8 +57,8 @@ def make(job):
     if name == 'vine':
         return [save(cut.vine(painted('vine')), 'vine', 215)]
     if name == 'frame':
-        im = wide(cut.frame(painted('frame')), 1100)
-        return [save(im, 'frame', 190), 'its opening, in % of the frame (for Framed.astro): ' + ' '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
+        im = wide(cut.frame(painted('frame')), 940)
+        return [save(im, 'frame', 80), 'its opening, in % of the frame (for Framed.astro): ' + ' '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
     if name == 'slab':
         return [save(wide(painted('slab').convert('RGB'), 1200), 'slab', 80, best=84)]
     cover = Image.open(OUT.parent / 'images/book-cover.jpg').convert('RGB')

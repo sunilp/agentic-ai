@@ -30,7 +30,8 @@ const { src, alt = '', caption, size = 'article', eager = false } = Astro.props;
 
 <style>
   .spot { margin: 0 0 var(--space-6); }
-  .spot__img { display: block; width: min(560px, 100%); height: auto; }
+  /* The drawing's paper is a shade lighter than the page. Darken lets the page through. */
+  .spot__img { mix-blend-mode: darken; display: block; width: min(560px, 100%); height: auto; }
   .spot__caption { margin-top: var(--space-3); font-size: 17px; line-height: 1.45; }
   .spot--card { margin: 0; }
   .spot--card .spot__img { width: auto; height: 120px; }

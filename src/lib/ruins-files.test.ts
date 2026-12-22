@@ -14,7 +14,7 @@ const LIMITS: [string, number][] = [
   ...['west', 'east'].flatMap((c): [string, number][] => [[`col-${c}-360`, 60], [`col-${c}-900`, 230]]),
   ...SCENES.map((s): [string, number] => [`scene-${s}`, 215]),
   ...['front', 'back'].flatMap((c): [string, number][] => [[`coin-${c}-132`, 12], [`coin-${c}-400`, 70]]),
-  ['vine', 215], ['slab', 80], ['book', 215], ['book-small', 60], ['frame', 190],
+  ['vine', 215], ['slab', 80], ['book', 215], ['book-small', 60], ['frame', 80],
 ];
 
 describe('the pictures of the walk', () => {
