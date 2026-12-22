@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import PageLayout from './PageLayout.astro';
+import { AUTHOR } from '~/lib/structured-data';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 import NextPiece from '~/components/ruins/NextPiece.astro';
@@ -28,6 +29,7 @@ const all = { href: '/projects/', label: 'See all projects' };
 <PageLayout
   title={`${d.title} — Projects`}
   description={d.description}
+  own={{ '@type': 'SoftwareSourceCode', name: d.title, codeRepository: d.repoUrl, author: AUTHOR, dateModified: d.corrected?.toISOString() }}
 >
   <ReadingPage>
     <ReadingHead

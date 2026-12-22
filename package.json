@@ -37,8 +37,13 @@
     "pagefind": "^1.5.2",
     "parse5": "7.3.0",
     "playwright-core": "1.65.2",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
     "svelte": "^5.0.0",
     "typescript": "^5.0.0",
+    "unified": "^11.0.5",
     "vitest": "^2.0.0",
     "yaml": "^2.9.1"
   }

@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { inspect, oldLabels } from './dist.mjs';
+import { forMachines, inspect, oldLabels } from './dist.mjs';
 
 const made: string[] = [];
 /** A small built site: a home page and one more page, with `extra` files on top. */
@@ -106,4 +106,55 @@ describe('the built-site check', () => {
   it('says so when there is nothing to check', () => {
     expect(() => inspect(mkdtempSync(join(tmpdir(), 'empty-')))).toThrow(/no pages/);
   });
+});
+
+describe('what programs read', () => {
+  const canonical = `<link rel="canonical" href="${SITE}/">`;
+  const schema = '<script type="application/ld+json">{"@type":"WebSite"}</script>';
+  const long = 'word '.repeat(120);
+  const table = '<table><tr><th>A</th></tr><tr><td>1</td></tr></table>';
+  const pages = (home: string, head: string, extra: Record<string, string> = {}) => site(`<h1>Home</h1><p>${home}</p>`, { 'book/index.html': '<!doctype html><meta http-equiv="refresh" content="0;url=/">', 'index.md': `# Home\n\n${home.replace(table, '\n| A |\n| - |\n| 1 |\n')}`, 'llms.txt': `- [Home](${SITE}/)`, ...extra }, head);
+
+  it('passes a page with its facts, its plain text and a place in llms.txt', () =>
+    expect(forMachines(pages(long, canonical + schema))).toEqual([]));
+  it.each([
+    ['no structured data', pages.bind(null, long, canonical), 'no structured data'],
+    ['broken structured data', pages.bind(null, long, `${canonical}<script type="application/ld+json">{"@type"</script>`), 'structured data that does not parse'],
+    ['no plain text', pages.bind(null, long, canonical + schema, { 'index.md': '' }), 'its plain text holds 0 of 121 words'],
+    ['plain text with half missing', pages.bind(null, long, canonical + schema, { 'index.md': 'word '.repeat(60) }), 'its plain text holds 60 of 121 words'],
+    ['a page llms.txt forgot', pages.bind(null, long, canonical + schema, { 'llms.txt': 'nothing' }), 'not in llms.txt'],
+    ['a page llms.txt only mentions', pages.bind(null, long, canonical + schema, { 'llms.txt': `- Something else. Replaced by [Home](${SITE}/).` }), 'not in llms.txt'],
+    ['only the way to a page, not what it is', pages.bind(null, long, `${canonical}<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>`), 'no structured data'],
+    ['an article that does not say it is one', pages.bind(null, long, `${canonical}${schema}<meta property="og:type" content="article">`), 'no structured data'],
+    ['a table that got lost', pages.bind(null, long + table, canonical + schema, { 'index.md': long + 'more words' }), 'its plain text has 0 of 1 tables'],
+  ])('finds %s', (_, make, fault) => expect(forMachines(make())).toEqual([`/: ${fault}`]));
+  it('finds code that changed on the way, and accepts code that only moved in', () => {
+    const code = '<pre><code><span>if</span> (a) {\n  <span>b</span>();\n}</code></pre>';
+    const made = (md: string) => forMachines(pages(long + code, canonical + schema, { 'index.md': `${long}\n${md}` }));
+    expect(made('```js\nif (a) {\n  b();\n}\n```')).toEqual([]);
+    expect(made('- One\n\n  ```js\n  if (a) {\n    b();\n  }\n  ```')).toEqual([]);
+    expect(made('```js\nif (a) {\nb();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
+    expect(made('```js\nif (a) {\n  b ();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
+  });
+  it('finds the labels of a form without the words that explain it', () => {
+    const form = (more: string) => forMachines(pages(`${long}<div${more}><fieldset>Pick one</fieldset></div>`, canonical + schema));
+    expect(form('')).toEqual(['/: has controls, and no data-plain that says in words what they show']);
+    expect(form(' data-plain="It shows one."')).toEqual([]);
+  });
+  it('passes a table that is there', () => expect(forMachines(pages(long + table, canonical + schema))).toEqual([]));
+  it('lets a lesson wait until it is out', () => expect(forMachines(pages(`${long}<b class="lesson-out">Soon</b>`, canonical + schema, { 'llms.txt': '' }))).toEqual([]));
+  it('knows a hidden page however it is written', () => expect(forMachines(pages(long, `${canonical}<meta name="ROBOTS" content="NOINDEX">`, { 'index.md': '', 'llms.txt': '' }))).toEqual([]));
+  it('does not miss words that are hidden', () => {
+    expect(forMachines(pages(`${long}<div hidden>${long}</div>`, canonical + schema, { 'index.md': long }))).toEqual([]);
+    const dist = pages(long, canonical + schema, { 'index.md': '', 'llms.txt': '' });
+    writeFileSync(join(dist, 'index.html'), readFileSync(join(dist, 'index.html'), 'utf8').replace('<main', '<main hidden'));
+    expect(forMachines(dist)).toEqual([]);
+  });
+  it('accepts code that opens a list, and finds a missing sentence about a demo', () => {
+    expect(forMachines(pages(`${long}<ul><li><pre>x\n  y</pre></li></ul>`, canonical + schema, { 'index.md': `${long}\n- \`\`\`\n  x\n    y\n  \`\`\`` }))).toEqual([]);
+    expect(forMachines(pages(`${long}<div data-plain="It shows one.">x</div>`, canonical + schema, { 'index.md': long }))).toEqual(['/: its plain text does not say "It shows one."']);
+  });
+  it('leaves hidden pages alone', () => expect(forMachines(pages(long, '<meta name="robots" content="noindex">', { 'llms.txt': '' }))).toEqual([]));
+  it('finds an address in llms.txt that leads nowhere', () =>
+    expect(forMachines(pages(long, canonical + schema, { 'llms.txt': `[a](${SITE}/) [b](${SITE}/gone/)` }))).toEqual(['llms.txt: /gone/ leads nowhere']));
 });

@@ -11,6 +11,7 @@ const chapters = defineCollection({
     references: z.array(z.string()).optional(),
     cites: z.array(z.string()).optional(),
     patterns: z.array(z.string()).optional(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     date: z.coerce.date(),
     status: z.enum(['draft', 'published']).default('published'),
   }),
@@ -25,6 +26,7 @@ const fieldNotes = defineCollection({
     description: z.string(),
     primaryChapter: z.string(),
     banner: z.string(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     date: z.coerce.date(),
     readingTime: z.number(),
     pullQuote: z.string().optional(),
@@ -71,6 +73,7 @@ const signal = defineCollection({
     description: z.string(),
     primaryChapter: z.string().optional(),
     banner: z.string(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     date: z.coerce.date(),
     readingTime: z.number(),
     pullQuote: z.string().optional(),
@@ -95,6 +98,7 @@ const projects = defineCollection({
     description: z.string(),
     architecture: z.string(),
     repoUrl: z.string().url(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     liveDemoUrl: z.string().url().optional(),
     tryAgentTraceFile: z.string().optional(),
     caseStudyAnchor: z.string().optional(),    // e.g. '#case-study' if MDX has that heading
@@ -129,6 +133,7 @@ const labs = defineCollection({
     hypothesis: z.string(),
     result: z.string(),
     resultLabel: z.string(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     date: z.coerce.date(),
     readingTime: z.number(),
     reproduceRepo: z.string().url().optional(),
@@ -146,6 +151,7 @@ const patterns = defineCollection({
     // The filename is the slug and joins to src/data/pattern-language.ts,
     // which owns name, kind, layer, stage, status and attribution.
     description: z.string(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     updated: z.coerce.date(),
     readingTime: z.number(),
     forces: z.array(z.string()).min(2),
@@ -177,6 +183,7 @@ const architecture = defineCollection({
     layer: z.enum(['capability', 'control', 'evidence']),
     order: z.number(),              // sequence position; the section reads in order, not by date
     readingTime: z.number(),
+    corrected: z.coerce.date().optional(),  // the day its text or numbers were put right
     updated: z.coerce.date(),       // blueprints are revised, not published once
     specifies: z.string(),          // one line: what this blueprint pins down
     appliesTo: z.array(z.string()), // RAG platform, coding assistant, agent system, ...

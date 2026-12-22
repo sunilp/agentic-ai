@@ -104,7 +104,7 @@ const all = { href: '/patterns/', label: 'See all patterns' };
   description={d.description}
   ogImage={ogImage}
   articleData={{
-    publishedTime: d.updated.toISOString(),
+    modifiedTime: (d.corrected ?? d.updated).toISOString(),
     section: 'Patterns',
     headline: meta.name,
   }}

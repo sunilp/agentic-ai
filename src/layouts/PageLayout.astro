@@ -7,16 +7,10 @@ import { ClientRouter } from 'astro:transitions';
 import TopNav from '~/components/universal/TopNav.astro';
 import SiteFooter from '~/components/universal/SiteFooter.astro';
 import CommandPalette from '~/components/islands/CommandPalette.svelte';
+import { structuredData, type ArticleData, type PageFacts } from '~/lib/structured-data';
 import '~/styles/global.css';
 import marcellusWoff2 from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
 import albertWoff2 from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
-
-interface ArticleData {
-  publishedTime: string;   // ISO 8601 date string
-  modifiedTime?: string;   // ISO 8601; falls back to publishedTime
-  section: string;         // e.g. "Field Notes", "Signal", "Recipes"
-  headline?: string;       // overrides title for schema.org headline if title includes section suffix
-}
 
 // GA4 measurement id for the Agent Engineering Lab's own property. The Lab used
 // to report into the sunilprakash.com property (G-4KDCBS18GZ), which mixed
@@ -31,103 +25,14 @@ interface Props {
   bodyClass?: string;
   hidden?: boolean;  // reachable by its address, but kept out of search engines and the site's own search
   articleData?: ArticleData;
+  own?: PageFacts['own'];  // what the page is, when it is not an article or a list
 }
 
-const { title, description, ogImage, bodyClass, hidden = false, articleData } = Astro.props;
+const { title, description, ogImage, bodyClass, hidden = false, articleData, own } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const absoluteOgImage = ogImage ? new URL(ogImage, Astro.site).toString() : undefined;
 
-const SITE_NAME = 'Agent Engineering Lab';
-const siteOrigin = new URL('/', Astro.site).toString();
-
-const publisherOrg = {
-  '@type': 'Organization',
-  name: SITE_NAME,
-  url: siteOrigin,
-  logo: {
-    '@type': 'ImageObject',
-    url: new URL('/assets/logo.png', Astro.site).toString(),
-    width: 512,
-    height: 512,
-  },
-};
-
-const articleSchema = articleData ? {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: articleData.headline ?? title,
-  description: description,
-  image: absoluteOgImage,
-  datePublished: articleData.publishedTime,
-  dateModified: articleData.modifiedTime ?? articleData.publishedTime,
-  articleSection: articleData.section,
-  author: {
-    '@type': 'Person',
-    '@id': 'https://sunilprakash.com/#person',
-    name: 'Sunil Prakash',
-    url: 'https://sunilprakash.com/',
-    sameAs: [
-      'https://www.linkedin.com/in/sunilprakash',
-      'https://github.com/sunilp',
-      'https://x.com/_sunilp',
-      'https://scholar.google.com/citations?user=RdrGjZQAAAAJ',
-      'https://orcid.org/0000-0002-6670-1155',
-      'https://arxiv.org/a/prakash_s_3',
-      'https://www.amazon.com/stores/author/B0GV62HBNS',
-      'https://www.oreilly.com/people/sunil-prakash/',
-      'https://datatracker.ietf.org/person/Sunil%20Prakash',
-      'https://www.wikidata.org/wiki/Q142257652',
-    ],
-  },
-  publisher: publisherOrg,
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': canonicalURL,
-  },
-} : null;
-
-const SECTION_LABELS: Record<string, string> = {
-  architecture: 'Architecture',
-  governance: 'Governance',
-  'field-notes': 'Field Notes',
-  signal: 'Signal',
-  recipes: 'Recipes',
-  labs: 'Lab Notes',
-  book: 'The Book',
-  evidence: 'Evidence',
-  patterns: 'Patterns',
-  projects: 'Projects',
-};
-
-const segments = Astro.url.pathname.split('/').filter(Boolean);
-let breadcrumbSchema: Record<string, unknown> | null = null;
-if (articleData && segments.length >= 1) {
-  const crumbs = [{ name: 'Home', item: siteOrigin }];
-  const sectionSlug = segments[0];
-  if (SECTION_LABELS[sectionSlug]) {
-    crumbs.push({ name: SECTION_LABELS[sectionSlug], item: new URL(`/${sectionSlug}/`, Astro.site).toString() });
-  }
-  crumbs.push({ name: articleData.headline ?? title, item: canonicalURL });
-  breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map((c, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: c.name,
-      item: c.item,
-    })),
-  };
-}
-
-const websiteSchema = Astro.url.pathname === '/' ? {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE_NAME,
-  url: siteOrigin,
-  description: 'Building agents that survive contact with reality. Field Notes, Signals, Recipes, and Lab Notes.',
-  publisher: publisherOrg,
-} : null;
+const schemas = hidden ? [] : structuredData({ url: canonicalURL, title, description, image: absoluteOgImage, article: articleData, own });
 ---
 
 <!doctype html>
@@ -144,6 +49,7 @@ const websiteSchema = Astro.url.pathname === '/' ? {
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Agent Engineering Lab" href="/rss.xml" />
+    {!hidden && <link rel="alternate" type="text/markdown" title="This page as plain text" href={`${Astro.url.pathname}index.md`} />}
 
     <meta property="og:type" content={articleData ? "article" : "website"} />
     <meta property="og:title" content={title} />
@@ -154,21 +60,14 @@ const websiteSchema = Astro.url.pathname === '/' ? {
 
     {articleData && (
       <>
-        <meta property="article:published_time" content={articleData.publishedTime} />
+        {articleData.publishedTime && <meta property="article:published_time" content={articleData.publishedTime} />}
+        {articleData.modifiedTime && <meta property="article:modified_time" content={articleData.modifiedTime} />}
         <meta property="article:author" content="Sunil Prakash" />
         <meta property="article:section" content={articleData.section} />
       </>
     )}
 
-    {articleSchema && (
-      <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
-    )}
-    {breadcrumbSchema && (
-      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-    )}
-    {websiteSchema && (
-      <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
-    )}
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, '\\u003c')} />)}
 
     {/* Shared with sunilprakash.com (sunilp.github.io/js/analytics.js). Google's tag loads only after a
         reader scrolls, taps, types or moves a mouse, and logs a page view for each client-side page change. */}

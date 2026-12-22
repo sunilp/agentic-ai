@@ -41,6 +41,10 @@ const facts = ['Sunil Prakash', ...(free ? [longDate(d.date), `${d.readingTime} 
 <PageLayout
   title={`${d.title} — ${partTitle}`}
   description={d.description}
+  articleData={{
+    section: 'The Book', headline: d.title, publishedTime: free ? d.date.toISOString() : undefined, modifiedTime: free ? d.corrected?.toISOString() : undefined,
+    partOf: { '@type': 'Book', name: BOOK_TITLE, url: new URL('/book/', Astro.site).toString() },
+  }}
 >
   <ProgressReader />
   <ReadingPage>

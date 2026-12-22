@@ -40,7 +40,7 @@ const all = { href: '/architecture/', label: 'See all blueprints' };
   description={d.description}
   ogImage="/og-default.png"
   articleData={{
-    publishedTime: d.updated.toISOString(),
+    modifiedTime: (d.corrected ?? d.updated).toISOString(),
     section: 'Architecture',
     headline: d.title,
   }}

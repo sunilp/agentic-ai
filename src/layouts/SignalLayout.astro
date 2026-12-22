@@ -34,6 +34,7 @@ const all = { href: '/signal/', label: 'See all of Signal' };
   ogImage={d.banner}
   articleData={{
     publishedTime: d.date.toISOString(),
+    modifiedTime: d.corrected?.toISOString(),
     section: 'Signal',
     headline: d.title,
   }}
