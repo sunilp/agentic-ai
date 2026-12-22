@@ -1,5 +1,5 @@
 ---
-description: "Why the default in agent design should be a deterministic workflow, the enumerability test that tells you when autonomy has actually earned its place, and the measured run where a workflow router beat a three-agent hierarchy on accuracy, cost, and latency at once."
+description: "Why the default in agent design should be a deterministic workflow, the enumerability test that tells you when autonomy has actually earned its place, and what a lab found when it set a workflow router against a three-agent hierarchy."
 updated: 2026-08-22
 readingTime: 7
 forces:
@@ -54,7 +54,7 @@ Keep this apart from [Earn the Complexity](/patterns/earn-the-complexity/); the 
 ## Worked example
 
 <Callout type="warn" label="Correction, December 2026">
-The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A reproducible rebuild points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A rebuild on a small local model, with its code public, points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
 </Callout>
 
 [Lab-001](/labs/multi-agent-vs-router-100-queries/) measured this exact decision on 100 real customer-support queries, filtered to ones that resolve in under five turns: a workload whose category is clear before the first token generates. That is the shape this pattern says to encode in code rather than hand to an agent's judgement.

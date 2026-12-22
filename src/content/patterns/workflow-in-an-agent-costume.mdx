@@ -1,5 +1,5 @@
 ---
-description: "Why a system built with an agent framework can be autonomous in name only, the diagnostic that turns that from an opinion into a measurement, whether the tool-call sequence in its traces ever actually varies, and the Lab-001 numbers, a workflow router beating a three-agent hierarchy on accuracy, cost, and latency, read here as the price of autonomy that never had a case to resolve."
+description: "Why a system built with an agent framework can be autonomous in name only, the diagnostic that turns that from an opinion into a measurement, whether the tool-call sequence in its traces ever actually varies, and the price of autonomy that never had a case to resolve."
 updated: 2026-08-22
 readingTime: 7
 forces:
@@ -56,7 +56,7 @@ None of this is a matter of taste. There is a diagnostic that makes it checkable
 ## Worked example
 
 <Callout type="warn" label="Correction, December 2026">
-The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A reproducible rebuild points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A rebuild on a small local model, with its code public, points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
 </Callout>
 
 [Lab-001](/labs/multi-agent-vs-router-100-queries/) measured a version of this cost directly, on 100 real customer-support queries filtered to ones resolving within five turns, without setting out to measure this anti-pattern by name. One system was a workflow router: a switch statement mapping four known categories to one prompt each, a single agent call per query. The other was a three-agent hierarchy: a classifier agent choosing among the identical four categories, a worker agent answering, a verifier agent checking the answer before it returned.

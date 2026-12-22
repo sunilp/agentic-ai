@@ -1,5 +1,5 @@
 ---
-description: "Why a verifier that checks a step against the one before it lets a chain drift coherently to the wrong answer, what an explicit rubric with the power to fail actually requires, and the real multi-agent run where making a verifier stricter dropped the headline score by seven points because a rubber-stamp version had been hiding the difference."
+description: "Why a verifier that checks a step against the one before it lets a chain drift coherently to the wrong answer, what an explicit rubric with the power to fail actually requires, and how a rubber-stamp verifier can make the headline score look better than the system is."
 updated: 2026-08-22
 readingTime: 7
 forces:
@@ -54,7 +54,7 @@ What none of the three states as a rule is where the check has to anchor once a 
 ## Worked example
 
 <Callout type="warn" label="Correction, December 2026">
-The Lab-001 numbers below, the 14 percent among them, come from a harness that was never published, so they cannot be checked. A reproducible rebuild on a small model did not repeat them: its verifier rejected most first answers instead of waving them through. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+The Lab-001 numbers below, the 14 percent among them, come from a harness that was never published, so they cannot be checked. Read them as one unrepeated observation. What happened when the lab was rebuilt is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
 </Callout>
 
 [Lab-001](/labs/multi-agent-vs-router-100-queries/) ran a version of this exact question, in service of a different comparison: whether a three-agent hierarchy beats a single-agent workflow router on short-horizon support queries. Its architecture put a classifier, a worker, and a verifier in sequence, and by design the verifier checked the worker's output against the original query, not the classifier's routing decision. What the Lab measured next: a verifier with no rubric, and what happens to the topline number once it gets one.
