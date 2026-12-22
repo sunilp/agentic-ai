@@ -69,6 +69,8 @@
   .words--l { margin-left: 5vw; }
   .words--r { margin-left: 59vw; width: 37vw; }
 }
+/* Two links stay on one line here: a second line would lie over the ground of the painting. */
+@media (min-width: 821px) and (max-width: 1199px) { .words--side .acts { flex-wrap: nowrap; column-gap: 16px; white-space: nowrap; } }
 
 /* On a phone the picture is on top and the words are below it on plain ground. */
 @media (max-width: 820px) {
