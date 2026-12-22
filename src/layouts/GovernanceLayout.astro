@@ -5,6 +5,7 @@ import '~/styles/governance.css';
 import PageLayout from './PageLayout.astro';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import Opening from '~/components/ruins/Opening.astro';
 import NextPiece from '~/components/ruins/NextPiece.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
@@ -71,7 +72,7 @@ const meanwhile = nextPartRelated.flatMap((id) => architecture.filter((a) => a.i
       <span class="gov-track-row__note">Your choice changes the guidance in every step, and stays set as you move through the guide.</span>
     </div>
 
-    {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
+    <Opening>{d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}</Opening>
 
     <article class="gov-body prose">
       <slot />

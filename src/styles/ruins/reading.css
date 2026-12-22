@@ -63,6 +63,7 @@
 .reading__main > *, .reading .prose > * { max-width: 700px; }
 .reading .prose { max-width: none; }
 .reading .prose > :first-child { margin-top: 0; }
+.reading .prose > hr { margin: 2.6em 0; border: 0; border-top: 1px solid var(--line); }
 .reading .prose :is(pre, .gov-table-wrap, .scroll-table), .reading .prose > table { max-width: none; }
 .reading :is(.architecture--wide, .gov-figure--wide), .reading .prose :is(.architecture--wide, .gov-figure--wide) { width: 100%; max-width: none; margin-left: 0; }
 .reading__main > .gov-where { max-width: none; }
@@ -91,6 +92,30 @@
 }
 @media (min-width: 1600px) { .vine { --room: 298px; } }
 @media (prefers-reduced-motion: reduce) { .vine img { -webkit-mask-image: none; mask-image: none; } }
+
+/* ---- The picture it opens with ---- */
+
+.scene { margin: 0 0 var(--space-6); }
+.reading__main > .scene { max-width: none; }
+.scene img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+.scene figcaption { margin-top: 12px; font-size: 17px; line-height: 1.45; }
+
+/* A drawing that stands before the text, not in it. */
+.reading__main > .architecture { margin: 0 0 var(--space-7); }
+
+/* ---- What it is, at a glance ---- */
+
+.summary { margin: 0 0 var(--space-7); padding: clamp(14px, 1.6vw, 22px) clamp(20px, 2.4vw, 32px); background: var(--sky); font-size: 18px; line-height: 1.5; }
+.summary dl { margin: 0; }
+.summary dl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 24px; padding: 11px 0; }
+.summary dl > div + div { border-top: 1px solid rgb(23 48 31 / 0.18); }
+.summary dt { font-weight: 600; }
+.summary dd { margin: 0; }
+.summary ul { margin: 0; padding-left: 1.1em; }
+.summary li::marker { color: var(--accent); }
+.summary a { text-decoration: underline 1px var(--accent); text-underline-offset: 3px; }
+.summary a:hover { color: var(--accent); }
+@media (max-width: 620px) { .summary dl > div { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Stone ---- */
 

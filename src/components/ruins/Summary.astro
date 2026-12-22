@@ -1,0 +1,7 @@
+---
+/** What a page is about, at a glance. The slot holds one `div` with `dt` and `dd` for each row. */
+import '~/styles/ruins/reading.css';
+interface Props { label: string }
+---
+
+<section class="summary" aria-label={Astro.props.label}><dl><slot /></dl></section>

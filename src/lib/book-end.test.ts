@@ -28,6 +28,12 @@ describe('bookEnd', () => {
     expect(end.link).toBe('Read Chapter 1 free');
   });
 
+  it('never leads back to the page it stands on', () => {
+    const end = bookEnd(undefined, chapters, '/book/01-what-agentic-means/');
+    expect(end.href).toBe('/book/');
+    expect(end.link).toBe('See what the book covers');
+  });
+
   it('refuses a chapter that does not exist', () => {
     expect(() => bookEnd('ch-44', chapters)).toThrow('ch-44');
     expect(() => bookEnd('chapter five', chapters)).toThrow('chapter five');

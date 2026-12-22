@@ -1,0 +1,12 @@
+---
+/** The picture an article opens with: the scene drawn from it if there is one, or else its engraving in the slot. */
+import { sceneForPage } from '~/data/scenes';
+const scene = sceneForPage(Astro.url.pathname);
+---
+
+{scene ? (
+  <figure class="scene" data-scene={scene.id}>
+    <img src={`/assets/ruins/scene-${scene.id}.webp`} alt={scene.alt} width={scene.width} height={scene.height} loading="lazy" decoding="async" />
+    <figcaption>{scene.title}</figcaption>
+  </figure>
+) : <slot />}

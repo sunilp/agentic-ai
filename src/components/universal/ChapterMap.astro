@@ -1,18 +1,16 @@
 ---
-/**
- * ChapterMap — visual sitemap of all 19 chapters, current one highlighted.
- * Renders as 5 stacked rows (one per Part) of tiny rectangles.
- */
+/** Every chapter of the book, by part, with the current one marked and the free ones filled in. */
 import { getCollection } from 'astro:content';
 import { isFree } from '~/lib/book';
 
 interface Props {
   currentSlug: string;
+  below?: boolean;  // the copy after the text, for windows with no room beside it
 }
 
 const bookOnly = new Set((await getCollection('chapters')).filter((c) => !isFree(c)).map((c) => c.id));
 
-const { currentSlug } = Astro.props;
+const { currentSlug, below = false } = Astro.props;
 
 const parts = [
   {
@@ -42,7 +40,7 @@ function chapterLabel(slug: string): string {
 }
 ---
 
-<nav class="chapter-map" aria-label="Book chapter map">
+<nav class:list={['chapter-map', below && 'chapter-map--below']} aria-label="Book chapter map">
   {parts.map((part) => (
     <div class="chapter-map__row">
       <div class="chapter-map__label">{part.label}</div>
@@ -61,62 +59,26 @@ function chapterLabel(slug: string): string {
       </div>
     </div>
   ))}
-  <p class="chapter-map__key"><span class="chapter-map__chip">00</span> free to read <span class="chapter-map__chip chapter-map__chip--book">00</span> in the book</p>
+  <p class="chapter-map__key"><span><i class="chapter-map__chip"></i> free to read</span><span><i class="chapter-map__chip chapter-map__chip--book"></i> in the book</span></p>
 </nav>
 
 <style>
-  .chapter-map {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--line);
-  }
-
-  .chapter-map__row {
-    margin-bottom: var(--space-3);
-  }
-
-  .chapter-map__label {
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    color: var(--soft);
-    margin-bottom: var(--space-1);
-  }
-
-  .chapter-map__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-body); font-style: italic; font-size: var(--meta-3); color: var(--soft); margin: var(--space-3) 0 0; }
-  .chapter-map__key .chapter-map__chip { color: transparent; min-width: 18px; padding: 2px 4px; }
-
-  .chapter-map__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
+  .chapter-map { display: grid; gap: 18px; }
+  .chapter-map__label { margin-bottom: 7px; font-family: var(--font-display); font-size: 19px; line-height: 1.25; }
+  .chapter-map__chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chapter-map__chip {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    padding: 2px 6px;
-    background: var(--inset);
-    color: var(--soft);
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    text-decoration: none;
-    border-radius: 2px;
-    transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    display: grid; place-items: center; min-width: 40px; height: 36px; padding: 0 7px;
+    border: 1px solid transparent; background: var(--sky); color: var(--ink); font-size: 16px; line-height: 1; text-decoration: none;
   }
+  a.chapter-map__chip:hover { border-color: var(--accent); }
+  /* Chapters that are only in the book have an outline, so the free ones stand out. */
+  .chapter-map__chip--book { background: none; border-color: #93a5c4; }
+  .chapter-map__chip--current, .chapter-map__chip--current:hover { background: var(--accent); border-color: var(--accent); color: var(--white); font-weight: 600; }
+  .chapter-map__chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chapter-map__key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 16px; line-height: 1.4; }
+  .chapter-map__key span { display: inline-flex; align-items: center; gap: 8px; }
+  .chapter-map__key .chapter-map__chip { min-width: 24px; height: 18px; padding: 0; }
 
-  .chapter-map__chip:hover {
-    background: var(--line);
-    color: var(--ink);
-  }
-
-  /* Book-only chapters: an outline instead of a fill, so the free ones stand out. */
-  .chapter-map__chip--book { background: transparent; border: 1px dashed var(--line); color: var(--soft); }
-
-  .chapter-map__chip--current {
-    background: var(--accent);
-    color: var(--page);
-    font-weight: 600;
-  }
+  .chapter-map--below { margin-top: var(--space-7); }
+  @media (min-width: 1061px) { .chapter-map--below { display: none; } }
 </style>

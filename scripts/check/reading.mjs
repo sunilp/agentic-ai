@@ -4,14 +4,41 @@ import { look } from './look.mjs';
 const STEP = '/governance/15-make-human-oversight-real/';
 const NOTE = '/field-notes/009-agentic-system-design-seven-layers/';
 
+/** The list on the left: what it holds, and what stands in for it where there is no room. */
+const STEPS = { items: 'ol > li', count: 22, here: '.is-current', narrow: '.gov-bar' };
+const CHAPTERS = { items: '.chapter-map__chips a', count: 19, here: '[aria-current]', narrow: '.chapter-map--below' };
+
 /** What every page must have. `next` is where the page leads on to, `book` is the link in the book block. */
 export const PAGES = [
-  { path: STEP, where: ['Governance', '/governance/'], rail: 22, slab: true, next: '/governance/16-bound-reliability-safety-privacy/', book: '/book/05-human-in-the-loop/' },
-  { path: '/governance/17-govern-models-vendors-prompts-retrieval/', where: ['Governance', '/governance/'], rail: 22, slab: true, next: '/governance/18-agents-identity-and-bounded-authority/', book: '/book/01-what-agentic-means/' },
-  { path: '/governance/22-walk-one-system-through-it-all/', where: ['Governance', '/governance/'], rail: 22, slab: true, next: '/governance/#the-path', book: '/book/01-what-agentic-means/' },
-  { path: NOTE, where: ['Field notes', '/field-notes/'], next: '/field-notes/008-build-an-ai-agent-with-jamjet/', book: '/book/05-human-in-the-loop/' },
+  { path: STEP, scene: 'door', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/16-bound-reliability-safety-privacy/', book: '/book/05-human-in-the-loop/' },
+  { path: '/governance/17-govern-models-vendors-prompts-retrieval/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/18-agents-identity-and-bounded-authority/', book: '/book/01-what-agentic-means/' },
+  { path: '/governance/22-walk-one-system-through-it-all/', where: ['Governance', '/governance/'], rail: STEPS, slab: true, next: '/governance/#the-path', book: '/book/01-what-agentic-means/' },
+  { path: NOTE, scene: 'lisbon', where: ['Field notes', '/field-notes/'], next: '/field-notes/008-build-an-ai-agent-with-jamjet/', book: '/book/05-human-in-the-loop/' },
   { path: '/field-notes/010-how-hackers-break-ai-agents/', where: ['Field notes', '/field-notes/'], next: NOTE, book: '/book/11-security/' },
   { path: '/field-notes/001-multi-agent-papers-nobody-cites/', where: ['Field notes', '/field-notes/'], next: '/field-notes/', book: '/book/04-multi-agent-without-theater/' },
+];
+
+const at = (section, href) => ({ where: [section, href], book: '/book/01-what-agentic-means/' });
+const LAB = at('Labs', '/labs/'), PATTERN = at('Patterns', '/patterns/'), CHAPTER = { ...at('Book', '/book/'), rail: CHAPTERS };
+
+/** The longest page of each other kind, and the ones that differ in some way. */
+export const ARTICLES = [
+  { path: '/book/01-what-agentic-means/', ...CHAPTER, next: '/book/02-tools-context-agent-loop/', book: '/book/', buy: ['chapter-end'] },
+  { path: '/book/05-human-in-the-loop/', ...CHAPTER, next: '/book/06-evaluating-and-hardening/', facts: 2, buy: ['chapter-preview'] },
+  { path: '/book/13-agent-protocols-in-production/', ...CHAPTER, next: '/book/', facts: 2, buy: ['chapter-preview'] },
+  { path: '/patterns/workflow-in-an-agent-costume/', ...PATTERN, scene: 'costume' },
+  { path: '/patterns/verdict-composition/', ...PATTERN },
+  { path: '/architecture/003-measuring-detectors/', ...at('Architecture', '/architecture/'), next: '/architecture/004-the-decision-layer/', anchors: true, spot: true },
+  { path: '/architecture/008-production-execution/', ...at('Architecture', '/architecture/'), next: '/architecture/', anchors: true },
+  { path: '/labs/three-tests-for-your-own-agent/', ...LAB, next: '/labs/what-a-corpus-has-to-be/', anchors: true, slab: true, spot: true },
+  { path: '/labs/outcome-versus-trajectory/', ...LAB, anchors: true, slab: true, scene: 'gate' },
+  { path: '/signal/003-multi-agent-decision-variable/', ...at('Signal', '/signal/'), next: '/signal/002-when-long-context-replaces-rag/' },
+  { path: '/recipes/001-strands-on-agentcore-runtime/', ...at('Recipes', '/recipes/'), next: '/recipes/', book: '/book/09-deployment/', spot: true },
+  { path: '/evidence/failure-cases/', ...at('Evidence', '/evidence/') },
+  { path: '/projects/memory-agent/', ...at('Projects', '/projects/'), next: '/projects/research-agent/', facts: 1 },
+  { path: '/course/lesson-1/', ...at('Course', '/course/'), next: /^\/course\/(lesson-2\/)?$/, book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'] },
+  { path: '/course/lesson-3/', ...at('Course', '/course/'), next: '/course/', book: '/book/01-what-agentic-means/', facts: 4, buy: ['course-lesson'] },
+  { path: '/manifesto/', where: null, next: null, book: '/book/01-what-agentic-means/', facts: 2, scene: 'pebble' },
 ];
 
 const VINE_FROM = 1380, RAIL_FROM = 1061;
@@ -19,7 +46,7 @@ const plain = { reducedMotion: 'reduce' };
 
 const parts = (want) => async (page, info) => {
   const faults = await look.examine(page, info);
-  const got = await page.evaluate(() => {
+  const got = await page.evaluate((rail) => {
     const el = (s) => document.querySelector(s);
     const box = (e) => { const r = e?.getBoundingClientRect(); return r && r.width ? { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY, width: r.width, height: r.height } : undefined; };
     const shown = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetWidth);
@@ -34,25 +61,27 @@ const parts = (want) => async (page, info) => {
       name: el('.reading-head__painting') && getComputedStyle(el('.reading-head__painting')).viewTransitionName,
       main: box(el('.reading__main')), textWide: Math.max(0, ...text.map((e) => e.getBoundingClientRect().width)),
       wide: shown('.reading__main figure, .reading__main .gov-figure, .reading__main table, .reading__main pre, .reading__main :is(.gov-table-wrap, .scroll-table)').filter((e) => !e.parentElement.closest('.gov-table-wrap, .scroll-table')).map((e) => ({ ...box(e), what: e.className || e.tagName })),
-      vine: box(el('.vine img')), rail: box(el('.reading__rail')), railSteps: shown('.reading__rail ol > li').length, railHere: box(el('.reading__rail .is-current')),
-      bar: box(el('.gov-bar')),
+      vine: box(el('.vine img')), rail: box(el('.reading__rail')), railItems: rail && shown(`.reading__rail :is(${rail.items})`).length, railHere: rail && box(el(`.reading__rail ${rail.here}`)),
+      narrow: rail && box(el(rail.narrow)), readingBar: box(el('.progress-reader')),
+      scene: el('.scene')?.dataset.scene, spot: !!el('.spot'), buy: [...document.querySelectorAll('[data-buy]')].map((a) => a.dataset.buy),
+      deadAnchors: [...document.querySelectorAll('.section-anchors a')].filter((a) => !document.getElementById(a.hash.slice(1))).map((a) => a.hash), anchors: box(el('.section-anchors')),
       slab: el('.slab') && { box: box(el('.slab')), stone: getComputedStyle(el('.slab')).backgroundImage, inks: [...new Set([el('.slab'), ...el('.slab').querySelectorAll('*')].map((e) => getComputedStyle(e).color))] },
       old: shown('.article-header, .gov-progress, .gov-next, .gov-deeper a[href*="amazon"]').map((e) => e.className),
       next: el('.next-piece .btn')?.getAttribute('href'), book: el('.book-end .btn')?.getAttribute('href'),
       order: ['.sources', '.next-piece', '.book-end', '.site-footer'].map((s) => box(el(s))?.top),
       tight: shown('.reading__main h2').flatMap((h) => {
-        const before = [...document.querySelectorAll('.reading__main :is(p, li, figure, table, pre, dl)')].filter((e) => e.offsetWidth && e.compareDocumentPosition(h) & 4).at(-1);
+        const before = [...document.querySelectorAll('.reading__main :is(p, li, figure, table, pre, dl)')].filter((e) => e.offsetWidth && !e.contains(h) && e.compareDocumentPosition(h) & 4).at(-1);
         const gap = before && h.getBoundingClientRect().top - before.getBoundingClientRect().bottom;
         return gap < 36 ? [`${h.textContent.trim()} (${Math.round(gap)}px)`] : [];
       }),
       moving: document.getAnimations().length, screen: [innerWidth, innerHeight],
     };
-  });
+  }, want.rail);
   const [w] = got.screen;
   const bad = (when, say) => when && faults.push(say);
   bad(got.h1 !== 1, `${got.h1} main headings`);
-  bad(got.where.join() !== want.where.join(), `above the title: ${got.where}`);
-  bad(got.facts.length < 3 || got.facts[0] !== 'Sunil Prakash', `facts: ${got.facts.join(' | ')}`);
+  bad((got.where[0] ? got.where.join() : null) !== (want.where?.join() ?? null), `above the title: ${got.where}`);
+  bad(got.facts.length < (want.facts ?? 3) || got.facts[0] !== 'Sunil Prakash', `facts: ${got.facts.join(' | ')}`);
   bad(/ · |→/.test(got.chrome) || got.facts.some((f) => f.length > 6 && f === f.toUpperCase()), `old style label in: ${got.chrome.match(/.*( · |→).*/)?.[0] ?? got.facts}`);
   bad(got.name !== 'place', `the painting is called "${got.name}" for the page change`);
   bad(!got.painting, 'no painting');
@@ -70,10 +99,10 @@ const parts = (want) => async (page, info) => {
   } else bad(got.vine, 'the vine shows where it does not fit');
   if (want.rail) {
     if (w >= RAIL_FROM) {
-      bad(got.railSteps !== want.rail, `${got.railSteps} steps in the list`);
-      bad(got.bar, 'the foldout shows beside the list');
-      bad(!got.railHere || got.railHere.top < got.rail.top || got.railHere.bottom > got.rail.bottom, 'the current step is out of view in the list');
-    } else bad(!got.bar || got.rail, 'no foldout with the steps');
+      bad(got.railItems !== want.rail.count, `${got.railItems} entries in the list on the left`);
+      bad(got.narrow, 'the list shows twice');
+      bad(!got.rail || !got.railHere || got.railHere.top < got.rail.top || got.railHere.bottom > got.rail.bottom, 'the current entry is out of view in the list');
+    } else bad(!got.narrow || got.rail, 'no list where there is no room beside the text');
   } else bad(got.rail, 'an empty column on the left');
   if (want.slab) {
     bad(!got.slab?.stone.includes('slab.webp'), 'no stone behind "Done when"');
@@ -81,9 +110,17 @@ const parts = (want) => async (page, info) => {
   }
   bad(got.tight.length, `a heading sits on what comes before it: ${got.tight.join(', ')}`);
   bad(got.old.length, `still here: ${got.old.join(' ')}`);
-  bad(got.next !== want.next, `walks on to ${got.next}`);
+  if (want.next instanceof RegExp) bad(!want.next.test(got.next), `walks on to ${got.next}`); // the next lesson may not be out yet
+  else if (want.next !== undefined) bad((got.next ?? null) !== want.next, `walks on to ${got.next}`);
+  else bad(!got.next || got.next === want.where[1], `walks on to ${got.next}`);
+  bad(got.scene !== want.scene, `opens with the scene "${got.scene}"`);
+  bad(got.spot && got.scene, 'a scene and an engraving');
+  bad(want.spot && !got.spot, 'the engraving is gone');
+  bad(!!want.buy && got.buy.join() !== want.buy.join(), `ways to buy the book: ${got.buy}`);
+  bad(!!want.anchors !== !!got.anchors || got.deadAnchors.length, `section links: ${got.anchors ? `dead ${got.deadAnchors}` : 'none'}`);
+  bad(want.rail === CHAPTERS && !!got.readingBar !== (w < VINE_FROM), 'the thin reading bar and the vine should take turns');
   bad(got.book !== want.book, `the book block leads to ${got.book}`);
-  bad(got.order.some((t, i) => t === undefined || (i && t <= got.order[i - 1])), `end of the page, from top to bottom: ${got.order.map((t) => t && Math.round(t)).join(' ')}`);
+  bad(got.order.slice(want.next === null ? 2 : 1).some((t, i, a) => t === undefined || (i && t <= a[i - 1])), `end of the page, from top to bottom: ${got.order.map((t) => t && Math.round(t)).join(' ')}`);
   return faults;
 };
 
@@ -194,6 +231,35 @@ export const reading = {
       for (const size of ['1440x900', '1040x800', '390x844']) jobs.push(() => visit(STEP, size, plain, list));
       jobs.push(() => visit(STEP, '1024x768', plain, paper));
     }
+    return jobs;
+  },
+};
+
+/** Exactly six pages open with a scene, and those have no engraving. Reads the page source of the whole site. */
+const scenes = async (page) => {
+  const faults = [];
+  const got = await page.evaluate(async () => {
+    const urls = [...(await (await fetch('/sitemap-0.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+    const found = [];
+    for (const u of urls) {
+      const html = await (await fetch(u)).text();
+      const scene = html.match(/data-scene="(\w+)"/)?.[1];
+      if (scene) found.push([u, scene, /class="spot[ "]/.test(html)]);
+    }
+    return { n: urls.length, found };
+  });
+  if (got.n < 100) faults.push(`only ${got.n} pages read`);
+  if (got.found.length !== 6) faults.push(`${got.found.length} pages open with a scene: ${got.found.map((f) => f[0]).join(' ')}`);
+  got.found.filter((f) => f[2]).forEach((f) => faults.push(`${f[0]} has a scene and an engraving`));
+  return faults;
+};
+
+export const articles = {
+  jobs: ({ visit, pages, sizes }) => {
+    const at = sizes ?? ['1920x1080', '1440x900', '1190x800', '820x1180', '390x844', '360x740'];
+    const some = ARTICLES.filter((p) => !pages || pages.includes(p.path));
+    const jobs = some.flatMap((p) => at.map((size) => () => visit(p.path, size, plain, parts(p))));
+    if (!pages) jobs.push(() => visit('/', '1024x768', plain, scenes));
     return jobs;
   },
 };

@@ -11,7 +11,7 @@ interface Props {
 }
 const { chapter, note } = Astro.props;
 const chapters = (await getCollection('chapters')).map((c) => ({ id: c.id, title: c.data.title, free: isFree(c) }));
-const end = bookEnd(chapter, chapters);
+const end = bookEnd(chapter, chapters, Astro.url.pathname);
 ---
 
 <aside class="book-end" aria-label="The book">
@@ -20,7 +20,7 @@ const end = bookEnd(chapter, chapters);
     <div>
       <h2>{end.title}</h2>
       <p>{note ?? end.text}</p>
-      <p class="acts"><a class="btn" href={end.href}>{end.link}</a><a class="link" href="/book/">About the book</a></p>
+      <p class="acts"><a class="btn" href={end.href}>{end.link}</a>{end.href !== '/book/' && <a class="link" href="/book/">About the book</a>}</p>
     </div>
   </div>
 </aside>
