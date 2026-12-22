@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildHomeFeed, formatFeedDate, type FeedItem } from './home-feed';
+import { buildHomeFeed, formatFeedDate, latest, type FeedItem } from './home-feed';
 
 const d = (s: string) => new Date(s);
 
@@ -123,6 +123,16 @@ describe('buildHomeFeed', () => {
     const { featured, rest } = buildHomeFeed({ fieldNotes: [], signal: [], recipes: [], labs: [], architecture: [] });
     expect(featured).toBeUndefined();
     expect(rest).toEqual([]);
+  });
+});
+
+describe('latest', () => {
+  it('gives the three newest, newest first, even when a blueprint is newer than the featured piece', () => {
+    expect(latest(streams).map((i) => i.id)).toEqual(['arch-001', 'sg-004', 'lab-002']);
+  });
+  it('gives as many as asked, and fewer when there are fewer', () => {
+    expect(latest(streams, 1).map((i) => i.id)).toEqual(['arch-001']);
+    expect(latest({ fieldNotes: [], signal: [], recipes: [], labs: [], architecture: [] })).toEqual([]);
   });
 });
 

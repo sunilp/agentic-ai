@@ -12,6 +12,7 @@
 import * as playwright from 'playwright-core';
 import { look } from './look.mjs';
 import { header } from './header.mjs';
+import { homePlain } from './home.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -22,12 +23,12 @@ const list = (name, fallback) => arg(name)?.split(',') ?? fallback;
 export const SIZES = ['1920x1080', '1440x900', '1280x720', '1190x800', '1024x768', '820x1180', '390x844', '360x740'];
 const base = arg('base', 'http://localhost:4321');
 const browserName = arg('browser', 'chromium');
-const CHECKS = { look, header };
+const CHECKS = { look, header, 'home-plain': homePlain };
 
 const browser = await playwright[browserName].launch();
 
 /** Opens a page, runs `job`, and returns what went wrong, errors in the page included. */
-const visit = async (path, size, options, job) => {
+const visit = async (path, size, { noPictures, noScript, ...options }, job) => {
   const [width, height] = size.split('x').map(Number);
   const context = await browser.newContext({ viewport: { width, height }, ...options });
   const page = await context.newPage();
@@ -37,9 +38,19 @@ const visit = async (path, size, options, job) => {
   page.on('response', (r) => r.status() > 399 && r.url().startsWith(base) && faults.push(`${r.status()} ${r.url().slice(base.length)}`));
   // Nothing outside this machine: no analytics, no video embeds.
   await context.route((u) => !u.href.startsWith(base) && !/^(data|blob):/.test(u.protocol), (r) => r.abort());
+  // The page as someone without scripts gets it. Ours keep working, so the checks can still measure.
+  if (noScript) await context.route((u) => u.href.startsWith(base), async (r) => {
+    if (r.request().resourceType() !== 'document') return r.fallback();
+    const answer = await r.fetch();
+    return r.fulfill({ response: answer, body: (await answer.text()).replace(/<script[\s\S]*?<\/script>/g, '') });
+  });
+  if (noPictures) await context.route(/\.(webp|png|jpe?g|avif)$/, (r) => r.abort());
   try {
     await page.goto(base + path, { waitUntil: 'load' });
-    faults.push(...(await job(page, { width, height, path, context }) ?? []));
+    let clock;
+    const late = new Promise((_, no) => { clock = setTimeout(() => no(new Error('took more than 40 seconds')), 40_000); });
+    faults.push(...(await Promise.race([job(page, { width, height, path, context }), late]) ?? []));
+    clearTimeout(clock);
   } catch (e) {
     faults.push(`check failed: ${e.message.split('\n')[0]}`);
   }

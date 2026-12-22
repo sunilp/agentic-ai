@@ -1,0 +1,29 @@
+---
+/** The painting of one place. It is decoration: the words beside it say the same thing. */
+import { PLACES, type PlaceId } from '~/data/places';
+
+interface Props {
+  place: PlaceId;
+  eager?: boolean;
+  class?: string;
+}
+const { place, eager = false, class: className } = Astro.props;
+const { painting, centre } = PLACES.find((p) => p.id === place)!;
+const src = (width: number) => `/assets/ruins/${painting}-${width}.webp`;
+---
+
+<picture class:list={['painting', className]}>
+  <source media="(max-width: 820px)" srcset={src(1080)} width="1080" height="720" />
+  <img
+    src={src(1536)}
+    srcset={`${src(1536)} 1536w, ${src(2304)} 2304w`}
+    sizes="max(100vw, 150vh)"
+    width="1536"
+    height="1024"
+    alt=""
+    decoding="async"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    style={`--centre: ${centre}`}
+  />
+</picture>

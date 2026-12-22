@@ -110,6 +110,15 @@ export function buildHomeFeed(
   return { featured, rest: others.slice(0, limit) };
 }
 
+/** The `n` newest pieces of all, by date. */
+export const latest = (streams: HomeFeedStreams, n = 3): FeedItem[] => {
+  const { featured, rest } = buildHomeFeed(streams, { limit: n });
+  return [featured, ...rest]
+    .filter((i): i is FeedItem => !!i)
+    .sort((a, b) => b.date.getTime() - a.date.getTime() || a.id.localeCompare(b.id))
+    .slice(0, n);
+};
+
 /** 'Aug 14' when the year matches `now`, otherwise 'Dec 2, 2025'. */
 export function formatFeedDate(date: Date, now: Date = new Date()): string {
   const sameYear = date.getFullYear() === now.getFullYear();

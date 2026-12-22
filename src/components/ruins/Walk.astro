@@ -1,0 +1,85 @@
+---
+/**
+ * The homepage's walk: nine places, each an ordinary section with a heading and a link.
+ * Without the script they stand one below the other. scripts/walk.ts puts them in one
+ * place and lets scrolling carry you through.
+ */
+import { getCollection } from 'astro:content';
+import { PLACES, type Place } from '~/data/places';
+import { STEPS } from '~/data/governance-path';
+import Coin from './Coin.astro';
+import Painting from './Painting.astro';
+import '~/styles/ruins/walk.css';
+
+const live = (xs: { data: { status?: string } }[]) => xs.filter((x) => x.data.status !== 'draft').length;
+const [patterns, blueprints, labs] = await Promise.all([getCollection('patterns'), getCollection('architecture'), getCollection('labs')]);
+const COUNT: Record<string, number> = { patterns: patterns.length, governance: STEPS.length, architecture: live(blueprints), labs: labs.length };
+
+const CHAPTER_ONE = '/book/01-what-agentic-means/';
+
+/** Shape of each cut-out pillar, and where its shaft sits inside the picture. */
+const PILLAR = { west: { width: 900, height: 1005, shaft: 0.84 }, east: { width: 713, height: 1024, shaft: 0.85 } };
+const numbers = (p: Place) => ({ 'data-hold': p.hold, 'data-through': p.through.join(' '), 'data-centre': p.centre });
+const pillars = (p: Place): [keyof typeof PILLAR, 'l' | 'r'][] =>
+  p.id === 'hall' ? [['west', 'l'], ['east', 'r']] : p.column ? [[p.column, p.side!]] : [];
+---
+
+<div id="walk" class="walk">
+  <script is:inline>
+    // Keeps the browser from fetching nine paintings while the walk gets ready. If it never does, everything shows.
+    (function (walk) {
+      walk.dataset.walk = 'pending';
+      setTimeout(function () { if (walk.dataset.walk === 'pending') delete walk.dataset.walk; }, 4000);
+    })(document.currentScript.parentElement);
+  </script>
+  <div class="walk__stage">
+    {PLACES.map((p) => (
+      <section id={p.id} class:list={['place', `place--${p.id}`]} data-place={p.id} {...numbers(p)} aria-label={p.nav ?? (p.id === 'hall' ? 'Welcome' : 'The end of the walk')}>
+        <div class="scene">
+          <Painting place={p.id} eager={p.id === 'hall'} />
+          {pillars(p).map(([name, side]) => (
+            <picture class:list={['pillar', `pillar--${side}`]} style={`--shaft: ${PILLAR[name].shaft}`}>
+              <source media="(max-width: 820px)" srcset={`/assets/ruins/col-${name}-360.webp`} />
+              <img src={`/assets/ruins/col-${name}-900.webp`} width={PILLAR[name].width} height={PILLAR[name].height} alt="" loading="lazy" decoding="async" />
+            </picture>
+          ))}
+        </div>
+
+        {p.id === 'hall' && (
+          <>
+            <div class="words words--hero" data-words="hero" data-on-picture>
+              <h1>Build agents that are still standing after the demo</h1>
+              <p>The empires are gone. What they built well still holds. This lab is about building the part that lasts.</p>
+              <p class="acts"><a class="btn" href={CHAPTER_ONE}>Read Chapter 1 free</a><a class="link" href="https://sunilprakash.com/">By Sunil Prakash</a></p>
+            </div>
+            <div class="words words--key" data-words="key" data-on-picture>
+              <div><h2>The stone is what you build</h2><p>Your code, your rules, your tests.</p></div>
+              <div><h2>The vine is the model</h2><p>It grows back new every year, and it needs something to climb.</p></div>
+              <div><h2>The traveller in red is you</h2><p>The person who has to answer for it.</p></div>
+            </div>
+          </>
+        )}
+
+        {p.href && (
+          <div class:list={['words', 'words--side', `words--${p.side}`, !p.column && 'words--bare']} data-words="side" data-on-picture>
+            <h2>{p.line}</h2>
+            <p>{p.words}</p>
+            <p class="acts"><a class="btn" href={p.href}>{p.go!(COUNT[p.id] ?? 0)}</a></p>
+          </div>
+        )}
+
+        {p.id === 'avenue' && (
+          <div class="words words--end" data-words="end">
+            <img src="/assets/ruins/book.webp" alt="Agentic AI for Serious Engineers, by Sunil Prakash" width="760" height="1140" loading="lazy" decoding="async" />
+            <div>
+              <h2>For the engineers who ask “should we?” before “can we?”</h2>
+              <p>That is the book’s dedication. Past the last stone, the road runs between the golden trees on its cover.</p>
+              <p class="acts"><a class="btn" href={CHAPTER_ONE}>Read Chapter 1 free</a><a class="link" href="https://sunilprakash.com/">About Sunil Prakash</a></p>
+            </div>
+            <Coin size="large" turn />
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+</div>

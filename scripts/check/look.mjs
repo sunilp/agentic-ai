@@ -4,7 +4,17 @@
  */
 
 /** Every line of visible text, with its colour and where it sits. Drawings are left out. */
-const readLines = () => {
+/** Loads and paints every visible picture, so nothing is measured against a blank. Returns the ones that failed. */
+export const settlePictures = async () => {
+  const shown = [...document.images].filter((i) => i.offsetWidth);
+  shown.forEach((i) => { i.decoding = 'sync'; i.loading = 'eager'; });
+  await document.fonts.ready;
+  await Promise.all(shown.map((i) => i.decode().catch(() => {})));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return shown.filter((i) => !i.naturalWidth).map((i) => i.currentSrc || i.src);
+};
+
+export const readLines = () => {
   const out = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const skip = 'script,style,noscript,svg,canvas,iframe,.skip-nav,[data-check="skip"]';
@@ -62,13 +72,34 @@ const measure = async ({ png, top, lines }) => {
   });
 };
 
-const examine = async (page, { height }) => {
-  await page.evaluate(async () => {
-    document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; });
-    await document.fonts.ready;
-    await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode().catch(() => {})));
-  });
-  const faults = [];
+/** Lines too pale for what is really painted behind them, or lying over a busy part of a picture. */
+export const paleLines = async (page, lines, { total, need = 4.5, onPicture = 6 } = {}) => {
+  const style = await page.addStyleTag({ content: '*,*::before,*::after,*::marker{color:transparent!important;text-decoration-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;transition:none!important}' });
+  const { width, height } = page.viewportSize();
+  const lab = await page.context().newPage();
+  const pale = new Map();
+  const strip = total ? 6000 : height;
+  for (let top = 0; top < (total ?? height); top += strip) {
+    const here = lines.filter((l) => l.y >= top && l.y + l.h < top + strip);
+    if (!here.length) continue;
+    const png = await page.screenshot(total ? { fullPage: true, clip: { x: 0, y: top, width, height: Math.min(strip, total - top) } } : {});
+    const results = await lab.evaluate(measure, { png: png.toString('base64'), top, lines: here });
+    results.forEach((r, i) => {
+      if (!r) return;
+      const l = here[i];
+      const least = l.onPicture ? onPicture : need;
+      if (r.ratio < least - 0.05) pale.set(l.text, `contrast ${r.ratio.toFixed(1)}: "${l.text}"`);
+      if (l.onPicture && r.spread > 0.42) pale.set(`${l.text} busy`, `over a busy part of the picture: "${l.text}"`);
+    });
+  }
+  await lab.close();
+  await style.evaluate((e) => e.remove());
+  return [...pale.values()].slice(0, 8);
+};
+
+const examine = async (page) => {
+  const blank = await page.evaluate(settlePictures);
+  const faults = blank.map((b) => `picture did not load: ${b}`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 0) faults.push(`scrolls sideways by ${wide}px`);
 
@@ -88,27 +119,8 @@ const examine = async (page, { height }) => {
   });
   faults.push(...[...hit].slice(0, 5));
 
-  await page.addStyleTag({ content: '*,*::before,*::after,*::marker{color:transparent!important;text-decoration-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;transition:none!important}' });
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
-  const width = page.viewportSize().width;
-  const lab = await page.context().newPage();
-  const pale = new Map();
-  const STRIP = 6000;
-  for (let top = 0; top < total; top += STRIP) {
-    const here = lines.filter((l) => l.y >= top && l.y + l.h < top + STRIP);
-    if (!here.length) continue;
-    const png = await page.screenshot({ fullPage: true, clip: { x: 0, y: top, width, height: Math.min(STRIP, total - top) } });
-    const results = await lab.evaluate(measure, { png: png.toString('base64'), top, lines: here });
-    results.forEach((r, i) => {
-      if (!r) return;
-      const l = here[i];
-      const need = l.onPicture ? 6 : 4.5;
-      if (r.ratio < need - 0.05) pale.set(l.text, `contrast ${r.ratio.toFixed(1)}: "${l.text}"`);
-      if (l.onPicture && r.spread > 0.42) pale.set(`${l.text} busy`, `over a busy part of the picture: "${l.text}"`);
-    });
-  }
-  await lab.close();
-  faults.push(...[...pale.values()].slice(0, 8));
+  faults.push(...await paleLines(page, lines, { total }));
   return faults;
 };
 

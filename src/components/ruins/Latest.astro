@@ -1,0 +1,46 @@
+---
+/** The three newest pieces, for people who come back. */
+import { getCollection } from 'astro:content';
+import { formatFeedDate, latest } from '~/lib/home-feed';
+import { stepBySlug } from '~/data/governance-path';
+
+const [notes, signal, recipes, labs, blueprints, steps] = await Promise.all([
+  getCollection('fieldNotes'), getCollection('signal'), getCollection('recipes'),
+  getCollection('labs'), getCollection('architecture'), getCollection('governance'),
+]);
+
+const pieces = latest({
+  fieldNotes: notes.map((e) => ({ ...e.data, slug: e.id })),
+  signal: signal.map((e) => ({ ...e.data, slug: e.id })),
+  recipes: recipes.map((e) => ({ ...e.data, slug: e.id })),
+  labs: labs.map((e) => ({ ...e.data, slug: e.id })),
+  architecture: blueprints.map((e) => ({ ...e.data, slug: e.id })),
+  governance: steps.flatMap((e) => {
+    const s = stepBySlug(e.id);
+    return s ? [{ id: `Step ${s.n}`, slug: e.id, title: s.title, dek: e.data.dek, order: s.n, updated: e.data.updated, status: e.data.status }] : [];
+  }),
+});
+---
+
+<section class="latest" aria-labelledby="latest-heading">
+  <h2 id="latest-heading">Latest</h2>
+  <ul>
+    {pieces.map((p) => (
+      <li>
+        <a href={p.href}>{p.title}</a>
+        <time datetime={p.date.toISOString().slice(0, 10)}>{p.dateLabel && `${p.dateLabel} `}{formatFeedDate(p.date)}</time>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .latest { max-width: var(--container-max); margin: 0 auto; padding: 72px var(--space-5) 0; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px 40px; }
+  .latest h2 { margin: 0; font-size: var(--display-2); line-height: 1.1; }
+  .latest ul { list-style: none; margin: 0; padding: 0; }
+  .latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 32px; align-items: baseline; padding: 6px 0 14px; }
+  .latest a { max-width: 34em; font-size: 21px; line-height: 1.35; color: var(--ink); text-decoration: underline 1px var(--accent); text-underline-offset: 5px; }
+  .latest a:hover { color: var(--accent); }
+  .latest time { font-size: 16px; color: var(--soft); }
+  @media (max-width: 820px) { .latest { grid-template-columns: minmax(0, 1fr); padding-top: 48px; } .latest a { font-size: 19px; } }
+</style>

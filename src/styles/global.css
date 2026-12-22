@@ -95,3 +95,11 @@ a {
 a:hover { color: var(--accent); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The one button, and the plain link that often stands beside it. */
+.acts { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--accent); color: var(--white); font-weight: 600; font-size: 18px; line-height: 1.2; text-decoration: none; }
+.btn:hover { background: var(--accent-hover); color: var(--white); }
+.link { color: inherit; text-decoration: underline 1px var(--accent); text-underline-offset: 4px; }
+.link:hover { color: var(--accent); }
+:is(.btn, .link):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
