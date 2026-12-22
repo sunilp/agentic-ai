@@ -29,6 +29,7 @@ export interface Place {
   line?: string;
   words?: string;
   go?: (n: number) => string;  // the button, with how many there are today
+  also?: { href: string; label: string };
   monument?: string;
   scene?: SceneId;
 }
@@ -81,6 +82,7 @@ export const PLACES: Place[] = [
     line: 'Never trust an echo',
     words: 'Ashoka gave the caves at Barabar to wandering ascetics. The granite inside is polished like a mirror, and your own voice comes back to you. An agent that checks its own work hears the same thing. Our labs go and test it from outside.',
     go: (n) => `See the ${n} labs`,
+    also: { href: '/field-notes/004-loop-engineering-30-year-old-loop/#loop-lab', label: 'Try the Loop Lab' },
     monument: 'The real caves are in Bihar, cut in the third century BC. The doorway is painted after the Lomas Rishi cave, which may be a little later.',
   },
   {
