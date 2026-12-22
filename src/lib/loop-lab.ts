@@ -1,4 +1,4 @@
-/** The loop of src/fn04/loop.py for the browser: the same agent, with and without three fences around it. No model is called. */
+/** A small copy of src/fn04/loop.py for the browser: the same agent, with and without three fences around it. The caps are lower, and nobody can approve a call. No model is called. */
 export type Scenario = 'hallucinated' | 'runaway';
 export interface Fences { gate: boolean; noProgress: boolean; cap: boolean }
 export interface TraceRow { turn: number; label: string; status: 'executed' | 'blocked' | 'done' | 'halt'; note: string }

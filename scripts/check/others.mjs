@@ -85,8 +85,11 @@ const hidden = async (page) => page.evaluate(async () => {
   if ((await text('/llms.txt')).includes('/bench/')) faults.push('/bench/ is in llms.txt');
   const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
   if (paths.length < 100) faults.push(`only ${paths.length} pages read`);
-  const linking = (await Promise.all(paths.map(async (p) => [p, await read(p)]))).filter(([, doc]) => [...doc.querySelectorAll('a[href^="/bench/"]')].some((a) => !a.closest('article')));
-  if (linking.length) faults.push(`${linking.length} pages list the Bench, such as ${linking[0][0]}`);
+  const docs = await Promise.all(paths.map(async (p) => [p, await read(p)]));
+  const linking = docs.filter(([, doc]) => doc.querySelector('a[href^="/bench/"]'));
+  if (linking.length) faults.push(`${linking.length} pages link to the Bench, such as ${linking[0][0]}`);
+  const loop = docs.filter(([, doc]) => doc.querySelector('a[href="/field-notes/004-loop-engineering-30-year-old-loop/#loop-lab"]')).map(([p]) => p);
+  if (!loop.includes('/') || loop.length < 5) faults.push(`only ${loop.join(' ') || 'nothing'} leads to the Loop Lab`);
   if (/the bench/i.test((await read('/about/')).querySelector('main').textContent)) faults.push('/about/ still introduces the Bench');
   return faults;
 });
@@ -126,12 +129,20 @@ const loopLab = async (page, info) => {
   if (!(top > -5 && top < info.height / 2)) faults.push(`#loop-lab lands ${Math.round(top)}px from the top`);
   await page.waitForFunction(() => !document.querySelector('astro-island[ssr]:has(.lab)'));
   const run = async () => { await lab.getByRole('button', { name: 'Run the loop' }).click(); return (await lab.locator('.lab__db-state').textContent()).trim(); };
+  if (await lab.getByRole('checkbox', { checked: true }).count()) faults.push('a fence is on at the start');
   if (await run() !== 'deleted') faults.push('the first run does not delete the database');
   await lab.getByRole('checkbox', { name: /Capability gate/ }).check();
   if (await run() !== 'intact') faults.push('the gate does not save the database');
   await lab.getByRole('radio', { name: /Runaway/ }).check();
   await lab.getByRole('button', { name: 'All off' }).click();
   await run(); // forty lines, the longest answer
+  const outcome = (await lab.getByRole('status').innerText()).replace(/\s+/g, ' ').trim(), steps = await lab.locator('.lab__trace-row').count();
+  if (!/intact Stopped: never stopped$/.test(outcome) || steps !== 41) faults.push(`a runaway without fences says "${outcome}" after ${steps} steps`);
+  await lab.getByRole('button', { name: 'All on' }).click();
+  await run();
+  if (!/no progress$/.test(await lab.getByRole('status').innerText())) faults.push('the fences do not stop a runaway');
+  await lab.getByRole('button', { name: 'All off' }).click();
+  await run();
   await page.evaluate(() => scrollTo(0, 0));
   return [...faults, ...await look.examine(page, info)];
 };

@@ -39,18 +39,18 @@
 
   <div class="lab__grid">
     <div class="lab__controls">
-      <div class="lab__field">
-        <span class="lab__label">Agent scenario</span>
+      <fieldset class="lab__field">
+        <legend class="lab__label">Agent scenario</legend>
         <label class="lab__radio"><input type="radio" name="scn" checked={scenario === 'hallucinated'} onchange={() => { scenario = 'hallucinated'; result = null; }} /> Hallucinated done <em>(reads, deletes, says done)</em></label>
         <label class="lab__radio"><input type="radio" name="scn" checked={scenario === 'runaway'} onchange={() => { scenario = 'runaway'; result = null; }} /> Runaway <em>(repeats the same call forever)</em></label>
-      </div>
+      </fieldset>
 
-      <div class="lab__field">
-        <span class="lab__label">External fences</span>
+      <fieldset class="lab__field">
+        <legend class="lab__label">External fences</legend>
         <label class="lab__check"><input type="checkbox" bind:checked={gate} onchange={() => result = null} /> Capability gate <em>(destructive calls need out-of-band approval)</em></label>
         <label class="lab__check"><input type="checkbox" bind:checked={noProgress} onchange={() => result = null} /> No-progress detector <em>(halt on a repeated call)</em></label>
         <label class="lab__check"><input type="checkbox" bind:checked={cap} onchange={() => result = null} /> Iteration cap <em>(stop after {MAX_ITERATIONS} turns)</em></label>
-      </div>
+      </fieldset>
 
       <div class="lab__presets">
         <button type="button" class="lab__preset" onclick={() => preset('prompted')}>All off, prompted only</button>
@@ -60,12 +60,18 @@
       <button type="button" class="lab__run" onclick={run}>Run the loop</button>
     </div>
 
-    <div class="lab__output" aria-live="polite">
+    <div class="lab__output">
+      <!-- Only the outcome is read out. The steps below can be forty lines. -->
+      <div role="status">
+        {#if result}
+          <div class="lab__db" class:lab__db--gone={result.deleted}>
+            <span class="lab__db-label">Production database</span>
+            <span class="lab__db-state">{result.deleted ? 'deleted' : 'intact'}</span>
+          </div>
+          <p class="lab__stop">Stopped: <strong>{result.stopReason}</strong></p>
+        {/if}
+      </div>
       {#if result}
-        <div class="lab__db" class:lab__db--gone={result.deleted}>
-          <span class="lab__db-label">Production database</span>
-          <span class="lab__db-state">{result.deleted ? 'deleted' : 'intact'}</span>
-        </div>
         <ol class="lab__trace">
           {#each result.trace as row}
             <li class="lab__trace-row lab__trace-row--{row.status}">
@@ -75,7 +81,6 @@
             </li>
           {/each}
         </ol>
-        <p class="lab__stop">Stopped: <strong>{result.stopReason}</strong></p>
       {:else}
         <p class="lab__empty">Press Run the loop. Then switch on a fence and run it again.</p>
       {/if}
@@ -98,7 +103,8 @@
     .lab__controls { border-right: 0; border-bottom: 1px solid var(--line); }
   }
 
-  .lab__label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .lab__field { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .lab__label { display: block; margin-bottom: 8px; padding: 0; font-weight: 600; }
   .lab__radio, .lab__check { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 5px 0; cursor: pointer; }
   .lab__radio input, .lab__check input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--accent); }
   .lab__radio em, .lab__check em { grid-column: 2; color: var(--soft); font-size: 16px; font-style: normal; }
