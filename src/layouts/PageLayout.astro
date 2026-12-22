@@ -29,10 +29,11 @@ interface Props {
   description?: string;
   ogImage?: string;
   bodyClass?: string;
+  hidden?: boolean;  // reachable by its address, but kept out of search engines and the site's own search
   articleData?: ArticleData;
 }
 
-const { title, description, ogImage, bodyClass, articleData } = Astro.props;
+const { title, description, ogImage, bodyClass, hidden = false, articleData } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const absoluteOgImage = ogImage ? new URL(ogImage, Astro.site).toString() : undefined;
 
@@ -96,7 +97,6 @@ const SECTION_LABELS: Record<string, string> = {
   evidence: 'Evidence',
   patterns: 'Patterns',
   projects: 'Projects',
-  bench: 'The Bench',
 };
 
 const segments = Astro.url.pathname.split('/').filter(Boolean);
@@ -140,6 +140,7 @@ const websiteSchema = Astro.url.pathname === '/' ? {
     <link rel="preload" as="font" type="font/woff2" href={marcellusWoff2} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={albertWoff2} crossorigin />
     <link rel="canonical" href={canonicalURL} />
+    {hidden && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Agent Engineering Lab" href="/rss.xml" />
@@ -186,10 +187,11 @@ const websiteSchema = Astro.url.pathname === '/' ? {
     <a href="#main-content" class="skip-nav">Skip to content</a>
     <TopNav />
     <CommandPalette client:idle />
-    <main id="main-content">
+    <main id="main-content" data-pagefind-ignore={hidden ? 'all' : undefined}>
       <slot />
     </main>
     <SiteFooter />
+    <script>import '~/scripts/scrollers';</script>
   </body>
 </html>
 

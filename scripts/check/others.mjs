@@ -1,18 +1,19 @@
 /** The pages without a place of their own: the hall above, one column under it, and the book at the end. */
 import { look } from './look.mjs';
 
+/** `has` is what the page is for, and the least there must be of it. */
 export const OTHERS = [
-  { path: '/start/', h1: 'Start' },
-  { path: '/signal/', h1: 'Signal' },
-  { path: '/videos/', h1: 'Videos' },
-  { path: '/topics/', h1: 'Topics' },
-  { path: '/glossary/', h1: 'Glossary' },
-  { path: '/evidence/', h1: 'Evidence' },
-  { path: '/recipes/', h1: 'Recipes' },
-  { path: '/bench/', h1: 'The Bench' },
-  { path: '/projects/', h1: 'Projects', painting: 'celsus' },
-  { path: '/about/', h1: 'Agent Engineering Lab' },
-  { path: '/manifesto/', h1: "The Serious Engineer's Manifesto", vine: true },
+  { path: '/start/', h1: 'Start', has: ['.path__item', 19] },
+  { path: '/signal/', h1: 'Signal', has: ['.entry-list a', 4] },
+  { path: '/videos/', h1: 'Videos', has: ['.card__title a', 12] },
+  { path: '/topics/', h1: 'Topics', has: ['.ledger__links a', 18] },
+  { path: '/glossary/', h1: 'Glossary', has: ['.ledger__what', 17] },
+  { path: '/evidence/', h1: 'Evidence', has: ['.ledger__name a', 4] },
+  { path: '/recipes/', h1: 'Recipes', has: ['.entry-list a', 1] },
+  { path: '/bench/', h1: 'The Bench', has: ['.lab__run, .trace-replay__chip', 2] },
+  { path: '/projects/', h1: 'Projects', has: ['.ledger__name a', 7], painting: 'celsus' },
+  { path: '/about/', h1: 'Agent Engineering Lab', has: ['.prose p', 6] },
+  { path: '/manifesto/', h1: "The Serious Engineer's Manifesto", has: ['.reading__main h2', 10], vine: true },
   { path: '/404.html', h1: 'This page never survived contact with reality.', book: false, links: ['/', '/field-notes/'] },
 ];
 
@@ -35,23 +36,26 @@ const leftovers = () => {
 };
 
 const other = (want) => async (page, info) => {
+  if (want.path === '/bench/') { await page.locator('.trace-replay').scrollIntoViewIfNeeded(); await page.locator('.trace-replay__chip').first().waitFor(); await page.evaluate(() => scrollTo(0, 0)); }
   const faults = await look.examine(page, info);
   faults.push(...await page.evaluate(leftovers));
-  const got = await page.evaluate(() => {
+  const got = await page.evaluate((has) => {
     const el = (s) => document.querySelector(s);
     const box = (e) => { const r = e?.getBoundingClientRect(); return r?.width ? { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY } : undefined; };
     const main = box(el('.reading__main'));
     return {
-      h1: [...document.querySelectorAll('main h1')].map((h) => h.textContent.trim().replace(/\s+/g, ' ')),
+      there: has && [...document.querySelectorAll(has)].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.offsetWidth && e.innerText.trim()).length,
+      h1: [...document.querySelectorAll('main h1')].filter((h) => h.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((h) => h.textContent.trim().replace(/\s+/g, ' ')),
       src: el('.reading-head .painting img')?.currentSrc, head: box(el('.reading-head')), words: box(el('.reading-head__words')), painting: box(el('.reading-head .painting img')),
       vine: !!box(el('.vine img')), main, middle: main && (main.left + main.right) / 2,
       out: main && [...document.querySelectorAll('.reading__main *')].filter((e) => e.offsetWidth && !e.closest('svg, pre') && (e.getBoundingClientRect().right > main.right + 1 || e.getBoundingClientRect().left < main.left - 1)).slice(0, 3).map((e) => e.className || e.tagName),
       long: Math.max(0, ...[...document.querySelectorAll('.reading__main :is(p, dd)')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; })),
       book: el('.book-end .btn')?.getAttribute('href'), links: [...document.querySelectorAll('main a')].map((a) => a.getAttribute('href')),
-      levels: [...document.querySelectorAll('main :is(h1, h2, h3, h4)')].map((h) => Number(h.tagName[1])),
+      levels: [...document.querySelectorAll('main :is(h1, h2, h3, h4, h5, h6)')].map((h) => Number(h.tagName[1])),
     };
-  });
+  }, want.has?.[0]);
   const bad = (when, say) => when && faults.push(say);
+  bad(want.has && got.there < want.has[1], `${got.there} of ${want.has?.join(' x ')}`);
   bad(got.h1.join() !== want.h1, `main heading: ${got.h1.join(' | ')}`);
   bad(!got.src?.includes(want.painting ?? 'hall'), `the painting is ${got.src?.split('/').at(-1) ?? 'missing'}`);
   if (!got.main || !got.words || !got.painting) return [...faults, 'not on the reading page'];
@@ -66,6 +70,26 @@ const other = (want) => async (page, info) => {
   (want.links ?? []).forEach((l) => bad(!got.links.includes(l), `no link to ${l}`));
   return faults;
 };
+
+/** The Bench and the "not found" page stay out of menus, lists, search and the sitemap. Articles may still link to the Bench. */
+const hidden = async (page) => page.evaluate(async () => {
+  const faults = [], text = async (path) => (await fetch(path)).text();
+  const read = async (path) => new DOMParser().parseFromString(await text(path), 'text/html');
+  const sitemap = await text('/sitemap-0.xml');
+  for (const path of ['/bench/', '/404.html']) {
+    const doc = await read(path);
+    if (!/noindex/.test(doc.querySelector('meta[name="robots"]')?.content)) faults.push(`${path} asks to be found by search engines`);
+    if (doc.querySelector('main')?.dataset.pagefindIgnore !== 'all') faults.push(`${path} is in the site's own search`);
+  }
+  if (sitemap.includes('/bench/')) faults.push('/bench/ is in the sitemap');
+  if ((await text('/llms.txt')).includes('/bench/')) faults.push('/bench/ is in llms.txt');
+  const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]);
+  if (paths.length < 100) faults.push(`only ${paths.length} pages read`);
+  const linking = (await Promise.all(paths.map(async (p) => [p, await read(p)]))).filter(([, doc]) => [...doc.querySelectorAll('a[href^="/bench/"]')].some((a) => !a.closest('article')));
+  if (linking.length) faults.push(`${linking.length} pages list the Bench, such as ${linking[0][0]}`);
+  if (/the bench/i.test((await read('/about/')).querySelector('main').textContent)) faults.push('/about/ still introduces the Bench');
+  return faults;
+});
 
 /** Both experiments on the Bench do what they say, and still look right while they do it. */
 const bench = async (page, info) => {
@@ -87,6 +111,7 @@ const bench = async (page, info) => {
   await page.locator('.trace-replay').scrollIntoViewIfNeeded();
   await page.locator('.trace-replay__chip').first().click();
   await page.locator('.trace-replay__cost').waitFor({ timeout: 25_000 });
+  if ((await page.locator('.trace-replay__response').innerText()).trim().length < 100) faults.push('the replay shows no answer');
   await see('replay');
   return faults;
 };
@@ -95,7 +120,8 @@ export const others = {
   jobs: ({ visit, pages, sizes, allSizes }) => {
     const some = OTHERS.filter((p) => !pages || pages.includes(p.path));
     const jobs = some.flatMap((p) => (sizes ?? allSizes).map((size) => () => visit(p.path, size, plain, other(p))));
-    if (some.some((p) => p.path === '/bench/')) for (const size of ['1440x900', '390x844']) jobs.push(() => visit('/bench/', size, plain, bench));
+    if (!pages) jobs.push(() => visit('/', '1024x768', plain, hidden));
+    if (some.some((p) => p.path === '/bench/')) for (const size of sizes ?? ['1440x900', '390x844', '320x640']) jobs.push(() => visit('/bench/', size, plain, bench));
     return jobs;
   },
 };

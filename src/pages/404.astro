@@ -4,10 +4,10 @@ import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 ---
 
-<PageLayout title="Page not found — Agent Engineering Lab" description="This page does not exist.">
+<PageLayout title="Page not found — Agent Engineering Lab" description="This page does not exist." hidden>
   <ReadingPage vine={false}>
     <ReadingHead slot="head" title="This page never survived contact with reality." />
-    <div class="lost" data-pagefind-ignore="all">
+    <div class="lost">
       <p>The address may have moved when the Lab was reorganized. Start over from the front page, or head for the field notes.</p>
       <p class="acts"><a href="/" class="btn">Front page</a> <a href="/field-notes/" class="link">Field Notes</a></p>
     </div>

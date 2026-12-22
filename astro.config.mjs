@@ -24,7 +24,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     svelte(),
-    sitemap(),
+    sitemap({ filter: (page) => !page.endsWith('/bench/') }), // hidden, see src/pages/bench
   ],
   vite: {
     build: {

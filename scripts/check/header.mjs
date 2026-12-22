@@ -1,6 +1,6 @@
 /** The header, the phone menu and the bar that stays on screen. */
 const SECTIONS = ['Book', 'Patterns', 'Governance', 'Architecture', 'Field notes', 'Labs', 'Course'];
-const ALSO = ['Start', 'Signal', 'Videos', 'Topics', 'Glossary', 'Evidence', 'Recipes', 'Bench', 'About'];
+const ALSO = ['Start', 'Signal', 'Videos', 'Topics', 'Glossary', 'Evidence', 'Recipes', 'About'];
 const missing = (want, got) => want.filter((w) => !got.includes(w));
 
 /** `how` is "page" on the section's own page and "true" on the pages inside it. Both menus say the same. */
@@ -110,7 +110,7 @@ export const header = {
     () => visit('/governance/15-make-human-oversight-real/', '1440x900', {}, current('Governance', 'true')),
     () => visit('/course/', '1440x900', {}, current('Course', 'page')),
     () => visit('/projects/memory-agent/', '1440x900', {}, current('Book', 'true')),
-    () => visit('/bench/', '1440x900', {}, current('Bench', 'page')),
+    () => visit('/about/', '1440x900', {}, current('About', 'page')),
     () => visit('/', '1440x900', {}, current('')),
     () => visit('/labs/three-tests-for-your-own-agent/', '390x844', {}, barKeepsFocus),
     () => visit('/about/', '390x844', { noPalette: true, quiet: true }, searchTooEarly),
