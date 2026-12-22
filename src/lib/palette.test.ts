@@ -34,6 +34,20 @@ const displayRulesMarcellusLacks = (dir: string) =>
       })
     );
 
+/** Page text under 14px. Drawings are left out: their text is in the drawing's own units and grows with it. */
+const DRAWN = /gov-svg|machine__|arch-figure|wheel__|\btext\b/;
+const tinyText = (dir: string) =>
+  files(dir)
+    .filter((f) => /\.(astro|css|svelte)$/.test(f))
+    .flatMap((f) =>
+      read(f).split('}').flatMap((chunk) => {
+        const open = chunk.lastIndexOf('{');
+        const selector = chunk.slice(0, open).trim().split('\n').pop()?.trim() ?? '';
+        const sizes = [...chunk.slice(open + 1).matchAll(/font(?:-size)?:[^;]*?\b(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+        return sizes.some((n) => n < 14) && !DRAWN.test(selector) ? [`${f}: ${selector}`] : [];
+      })
+    );
+
 const channel = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16) / 255));
@@ -52,6 +66,8 @@ const OLD = [
 ];
 
 describe('the palette', () => {
+  it('sets no page text under 14px', () => expect(tinyText('src')).toEqual([]));
+
   it('leaves no brick in the diagrams or the script that draws them', () => {
     expect(filesContaining('public/assets/diagrams', ['#9b4a3f'])).toEqual([]);
     expect(filesContaining('scripts/diagrams', ['#9b4a3f', '#1a1a1a', '#6b6b6b', '#fafaf8', '#e8e8e8', '#f5ece9'])).toEqual([]);

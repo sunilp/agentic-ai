@@ -27,7 +27,7 @@
 .machine-figure__drawing .machine { min-width: 720px; }
 @media (min-width: 1240px) { .machine-figure__grid { grid-template-columns: minmax(0, 1fr) 240px; } }
 .machine-panel { border-left: 3px solid var(--accent); background: var(--tint); padding: 12px 14px; }
-.machine-panel__k { font: 500 10px/1.4 var(--font-body); color: var(--soft); margin: 10px 0 2px; }
+.machine-panel__k { font: 500 var(--meta-3)/1.4 var(--font-body); color: var(--soft); margin: 10px 0 2px; }
 .machine-panel__k:first-child { margin-top: 0; }
 .machine-panel__t { font-family: var(--font-display, Georgia, serif); font-size: 20px; line-height: 1.25; margin: 0 0 4px; }
 .machine-panel__l { font-size: 15px; line-height: 1.45; margin: 0; }
