@@ -1,5 +1,5 @@
 ---
-description: "Why an eval rubric that returns a single accuracy figure can hold perfectly steady while the mix of failures underneath it changes completely, the three properties a failure bucket needs to earn its place on a rubric, and the real Chapter 6 baseline evaluation where five citation failures were hiding inside one 37 percent failure rate."
+description: "Why an eval rubric that returns a single accuracy figure can hold perfectly steady while the mix of failures underneath it changes completely, the three properties a failure bucket needs to earn its place on a rubric, and a worked example where five citation failures hide inside one failure rate."
 updated: 2026-08-22
 readingTime: 7
 forces:
@@ -20,6 +20,8 @@ anchors:
   - { label: Related patterns, anchor: related-patterns }
 diagram: /assets/diagrams/pattern-failure-buckets.svg
 ---
+
+import Callout from '~/components/universal/Callout.astro';
 
 ## The problem
 
@@ -51,13 +53,17 @@ None of this is new; cataloguing failures into named categories is old, unremark
 
 ## Worked example
 
-The book's own Chapter 6 baseline evaluation of a document-intelligence agent, written up in full in [Failure Case Studies](/evidence/failure-cases/), is a real instance of this shape, not one built to make the argument. Thirty gold-standard cases, eleven failures, a 37 percent failure rate and a 63.3 percent pass rate, one number an engineering review reads as needs work and nothing more specific.
+<Callout type="warn" label="Correction, December 2026">
+This is a worked example with illustrative numbers. An earlier version of this page presented it as a recorded evaluation.
+</Callout>
 
-The largest single bucket, no_citation, accounts for five of the eleven, the plurality. But the label is coarser than it looks. Of the two no_citation cases written up in full, one is a citation pointing at the wrong artifact, the source file rather than the chapter describing it, scoring zero on the grounding check even though the substantive answer was correct; its fix is a validator that checks the cited source against the corpus index. The other is a retrieval chunk-boundary miss, the supporting detail split across two chunks that never landed adjacent in context, so there was nothing to cite at all; its fix is a neighbor-boost on the retrieval ranking, a different layer entirely. Same label, two distinct causes, two distinct fixes: the label itself has not passed this pattern's third test.
+Picture a document-intelligence agent like the one in [Failure Case Studies](/evidence/failure-cases/). Thirty gold-standard cases, eleven failures, a 37 percent failure rate: one number an engineering review reads as needs work and nothing more specific.
 
-Three more documented cases close differently: a confidence-estimation gap (answering fluently from a retrieval score too weak to trust) closes with an escalation threshold before the model call; a hallucinated tool argument (an invented collection name) closes by constraining that parameter to an enum; step-budget exhaustion on a multi-hop question closes by decomposing the query before retrieval.
+Say the largest single bucket, no_citation, holds five of the eleven. But the label is coarser than it looks. Of the two no_citation cases written out there, one is a citation pointing at the wrong artifact, the source file rather than the chapter describing it, scoring zero on the grounding check even though the substantive answer was correct; its fix is a validator that checks the cited source against the corpus index. The other is a retrieval chunk-boundary miss, the supporting detail split across two chunks that never landed adjacent in context, so there was nothing to cite at all; its fix is a neighbor-boost on the retrieval ranking, a different layer entirely. Same label, two distinct causes, two distinct fixes: the label itself has not passed this pattern's third test.
 
-Five documented fixes moved the pass rate from 63.3 to 83.3 percent, six of the eleven original failures resolved. The other five, concentrated in judgment and no_answer categories, needed deeper model capability, not a system fix, and stayed failing. A single 37 percent figure could not say which six were reachable this quarter and which five were not. The bucket distribution, and the split inside its own largest bucket, is what did.
+Three more of the examples close differently: a confidence-estimation gap (answering fluently from a retrieval score too weak to trust) closes with an escalation threshold before the model call; a hallucinated tool argument (an invented collection name) closes by constraining that parameter to an enum; step-budget exhaustion on a multi-hop question closes by decomposing the query before retrieval.
+
+Five cases, five fixes, each in a different layer of the system. A single 37 percent figure cannot say which failures a system fix can reach this quarter and which ones need a better model. The bucket distribution, and the split inside its own largest bucket, can.
 
 ## When not to use it
 

@@ -82,10 +82,11 @@ Three end-to-end systems built incrementally through the chapters:
 
 ## Evidence
 
-- **[Baseline Eval Report](proof/baseline-eval-report.md)** -- Gold dataset evaluation with rubric scoring
-- **[Architecture Comparison](proof/workflow-vs-agent-comparison.md)** -- Workflow vs agent side-by-side metrics
-- **[Trace Examples](proof/trace-example.md)** -- Structured execution traces with token accounting
-- **[Failure Case Studies](proof/failure-cases.md)** -- Real failure analysis and lessons learned
+- **[Document Agent Runs, November 2026](proof/runs/README.md)** -- Every answer, with a script that checks the scores
+- **[Baseline Eval Report](proof/baseline-eval-report.md)** -- Withdrawn
+- **[Architecture Comparison](proof/workflow-vs-agent-comparison.md)** -- Withdrawn
+- **[Trace Examples](proof/trace-example.md)** -- Worked examples of how to read a trace
+- **[Failure Case Studies](proof/failure-cases.md)** -- Worked examples of how an agent fails
 
 ---
 

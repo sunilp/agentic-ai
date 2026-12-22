@@ -37,7 +37,7 @@ Start with the **Foundations** -- five hands-on sections that take you from zero
 - **Three end-to-end projects** -- Document Intelligence Agent, Incident Runbook Agent, and Memory-Augmented Agent
 - **130+ passing tests** -- unit and integration tests for every module
 - **40+ architecture diagrams** -- hand-crafted SVGs covering system types, coordination patterns, trust boundaries, failure surfaces, memory architectures, and protocol layers
-- **Evaluation evidence** -- baseline eval reports, architecture comparisons, traced execution examples, failure case studies, and memory poisoning attack demos
+- **Lab results** -- most labs publish their code and results under `labs/`, plus worked examples of traces and failures
 
 ## The Book
 
@@ -110,7 +110,7 @@ Content lives under `src/content/` as MDX with Zod-validated frontmatter:
 - **signal/** — commentary on external discourse: papers, tools, marketplaces, vendor claims
 - **recipes/** — buildable-in-an-afternoon walkthroughs (Wednesdays)
 - **projects/** — case-study teardowns of 7 reference systems
-- **evidence/** — measured eval data backing the homepage stats
+- **evidence/** — a measured run of the document agent, worked examples, and links to the labs that publish their results
 - **labs/** — empirical Lab Reports (every 2-3 weeks)
 - **patterns/** — cross-cutting agent patterns
 
@@ -157,7 +157,7 @@ Copy `.env.example` to `.env` and add your API key before running.
 │   ├── book/                      # Foundations, sample chapter, chapter summaries
 │   ├── diagrams/                  # Architecture-grade SVG diagrams
 │   ├── projects/                  # Project documentation
-│   └── proof/                     # Evaluation evidence and analysis
+│   └── proof/                     # Worked examples of traces and failures
 ├── pyproject.toml                 # Dependencies
 ├── Makefile                       # install, test, eval, run, compare, serve
 └── PRINCIPLES.md                  # Engineering principles

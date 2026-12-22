@@ -1,0 +1,57 @@
+---
+id: document-agent-seven-ways
+title: The Document Agent, Run Seven Ways
+description: The same 30 questions put to a workflow, a single agent and a multi-agent system. Every answer is published, with its sources, cost and score.
+status: measured
+measuredOn: 2026-11-10
+model: Claude Sonnet 5.5
+downloads:
+  - { label: "The run's own report", file: docs/proof/runs/ref-sonnet55-2026-11-v22/RESULTS.md }
+  - { label: Every answer from the seven setups, file: docs/proof/runs/ref-sonnet55-2026-11-v22 }
+  - { label: Every answer from the repeat runs, file: docs/proof/runs/var-sonnet55-2026-11-v22 }
+  - { label: The 30 questions, file: project/doc-intelligence-agent/evals/dataset.jsonl }
+  - { label: The script that checks the scores, file: docs/proof/runs/check_scores.py }
+---
+
+import RunTable from '~/components/universal/RunTable.astro';
+import { repeats, setups } from '~/lib/document-run';
+
+export const s = Object.fromEntries(setups().map((x) => [x.arm, x]));
+export const again = { workflow: repeats('workflow'), agent: repeats('agent') };
+export const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+export const pc = (x) => Math.round(x * 100);
+export const cents = (x) => (x * 100).toFixed(1);
+
+The [Document Intelligence Agent](/projects/doc-intelligence-agent/) answers questions about this project's own code and design notes. We ran it seven ways on the same {s.agent.asked} questions. The next edition of the book uses this run in place of its older numbers.
+
+<RunTable />
+
+A script scores each answer. Up to 60 points are for the expected words, and up to 40 for citing the file that holds the answer. It takes 70 to pass, and citing a file the agent never saw fails the answer. Two questions have no answer in the documents. Those pass when the agent flags them for a person or says it cannot answer.
+
+## What it shows
+
+**The single agent passed the most, and flagged everything.** It passed {s.agent.passed} of {s.agent.asked}, and flagged all {s.agent.flagged} answers for a person. It flags an answer when its confidence is below 0.6, and in this run no answer got that far. The workflow and the multi-agent system flag below 0.3. So the third column mostly shows where that line was set. It does not show that one design can be left alone and another cannot.
+
+**More agents cost more and did not help here.** The multi-agent system cost {cents(s.multi.cost)} cents a question against {cents(s.workflow.cost)} for the workflow, and passed {s.multi.passed} against {s.workflow.passed}.
+
+**A strict check stopped too much.** The hardened setups flag a question before the model sees it, when the best passage found scores below 0.5. That stopped {s.workflow_h.stopped} of the {s.workflow_h.asked} questions, and only {s.workflow_h.passed} passed. With that check off, the same setups passed {s.workflow_h_ungated.passed} and {s.agent_h_ungated.passed}. Test a limit like this on your own documents before you rely on it.
+
+## How steady it is
+
+We ran the workflow and the single agent {again.agent.passed.length} more times. The workflow passed {sum(again.workflow.passed)} of {again.workflow.asked}, between {Math.min(...again.workflow.passed)} and {Math.max(...again.workflow.passed)} each time. The single agent passed {sum(again.agent.passed)}, between {Math.min(...again.agent.passed)} and {Math.max(...again.agent.passed)}, and left {again.agent.unflagged} of its {again.agent.asked} answers unflagged. The other setups ran once.
+
+## What it does not show
+
+- **A pass does not mean the answer is right.** The script matches words. One question asks for the agent's own confidence limit. Every answer to it passed, and none of them gave the 0.6.
+- **It is a small test.** With {s.agent.asked} questions, {s.agent.passed} passes fit a true rate anywhere from {pc(s.agent.range[0])} to {pc(s.agent.range[1])} percent, and {s.multi.passed} fit {pc(s.multi.range[0])} to {pc(s.multi.range[1])}. Those overlap.
+- **It is one model on one set of documents,** and the documents are this project's own.
+- **You can check the scores, but you cannot repeat the run yet.** It used a newer version of the agent, which comes out with the next edition.
+
+## Check it yourself
+
+This scores every saved answer again and compares it with the published score. It calls no model and needs only Python.
+
+```bash
+git clone https://github.com/sunilp/agentic-ai
+python3 agentic-ai/docs/proof/runs/check_scores.py
+```

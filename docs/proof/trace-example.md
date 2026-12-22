@@ -1,10 +1,12 @@
 ---
-description: "Annotated traces of Document Intelligence Agent runs showing every step with timing, tokens, and decision points across three scenarios."
+description: "Three worked examples of an agent trace, with timing, tokens and decision points: a clean pass, a failure to escalate, and a run that uses a tool. They show how to read a trace."
 ---
 
 # Trace Examples
 
-Three traced agent runs from the baseline evaluation. Each illustrates a different execution pattern: a clean pass, a failure, and a multi-step tool-using run.
+> **Correction, December 2026.** These three traces are worked examples, and their numbers are illustrative. An earlier version of this page presented them as recorded runs.
+
+Three worked examples. Each shows a different pattern: a clean pass, a failure, and a run of several steps that uses a tool.
 
 ---
 
@@ -220,4 +222,4 @@ These three traces illustrate the three questions you should ask when reviewing 
 
 3. **Where did the time and tokens go?** In all three traces, model calls dominate. Retrieval and tool execution are fast. Context assembly is negligible. If you need to optimize latency, optimize the model call (shorter context, faster model, or caching).
 
-The trace format used here matches the `Tracer` output from `src/ch06/tracer.py`. In production, these traces would be stored as JSON and queryable through whatever observability stack you use. The human-readable format above is what `make trace-report` produces for review.
+The trace format used here matches the `Tracer` output from `src/ch06/tracer.py`. In production, these traces would be stored as JSON and queryable through whatever observability stack you use.

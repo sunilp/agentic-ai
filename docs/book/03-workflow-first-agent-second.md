@@ -24,8 +24,6 @@ The working code for this chapter is in [`src/ch03/`](https://github.com/sunilp/
 - `state.py` -- State management
 - `compare.py` -- Side-by-side comparison runner
 
-See the [Architecture Comparison](../proof/workflow-vs-agent-comparison.md) for evaluation results.
-
 ## Get the full chapter
 
 The complete chapter text is available in the book.

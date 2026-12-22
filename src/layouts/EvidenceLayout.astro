@@ -8,8 +8,8 @@ import NextPiece from '~/components/ruins/NextPiece.astro';
 import CitedBy from '~/components/ruins/CitedBy.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import Figures from '~/components/universal/Figures.astro';
+import { byStanding, onGitHub, standing } from '~/lib/evidence';
 import { longDate } from '~/lib/article-head';
-import { newestFirst } from '~/lib/newest-first';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -20,7 +20,8 @@ const { entry } = Astro.props;
 const d = entry.data;
 
 const reports = (await getCollection('evidence'))
-  .sort(newestFirst((e) => e.data.measuredOn))
+  .filter((e) => e.data.status !== 'withdrawn' || e.id === entry.id)
+  .sort(byStanding)
   .map((e) => ({ href: `/evidence/${e.id}/`, title: e.data.title }));
 const next = nextPiece(reports, `/evidence/${entry.id}/`);
 const all = { href: '/evidence/', label: 'See all the evidence' };
@@ -36,16 +37,18 @@ const all = { href: '/evidence/', label: 'See all the evidence' };
       where={{ label: 'Evidence', href: '/evidence/' }}
       title={d.title}
       dek={d.description}
-      facts={['Sunil Prakash', `Measured ${longDate(d.measuredOn)}`, ...(d.model ? [d.model] : [])]}
+      facts={['Sunil Prakash', standing(d), ...(d.model ? [d.model] : []), ...(d.status === 'example' && d.corrected ? [`Corrected ${longDate(d.corrected)}`] : [])]}
     />
-    <Figures items={d.heroStats} />
+    {d.heroStats.length > 0 && <Figures items={d.heroStats} />}
     <article class="evidence-body prose">
       <slot />
     </article>
-    <section class="linked">
-      <h2>Downloads</h2>
-      <ul>{d.downloads.map((f) => <li><a href={f.href} download>{f.label}</a></li>)}</ul>
-    </section>
+    {d.downloads.length > 0 && (
+      <section class="linked">
+        <h2>Results</h2>
+        <ul>{d.downloads.map((f) => <li><a href={onGitHub(f.file)}>{f.label}</a></li>)}</ul>
+      </section>
+    )}
     <CitedBy id={entry.id} />
     <NextPiece
       heading={next ? 'Walk on to the next report' : 'Back to the evidence'}

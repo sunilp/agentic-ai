@@ -1,5 +1,7 @@
 # Lab-006: what produced Lab-001's gap, the topology or the extra attempt?
 
+> **Correction, December 2026.** Two findings below do not hold. The +6.0pp belongs to one sentence of prompt, not to a second attempt, and every arm ran on a tool loop that dropped the tool calls. The [lab page](https://agenticlab.sunilprakash.com/labs/what-produced-lab-001s-gap/) explains both.
+
 Lab-001 compared a rule-based router against a three-agent hierarchy and the
 hierarchy scored higher. The two systems differ in two ways at once, so the result
 cannot attribute the gap to either. This varies the two factors independently.

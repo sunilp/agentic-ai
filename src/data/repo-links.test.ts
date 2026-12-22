@@ -7,8 +7,7 @@ const LINK = /https:\/\/github\.com\/sunilp\/agentic-ai\/(tree|blob|raw|edit)\/(
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 
-// The downloads on the evidence pages lead nowhere. They go when those pages are corrected.
-const SKIP = /\.test\.ts$|^src\/content\/evidence\/|^docs\/superpowers\//;
+const SKIP = /\.test\.ts$|^docs\/superpowers\//;
 
 const links = [...files('src'), ...files('docs')]
   .filter((f) => /\.(mdx?|astro|ts|svelte|txt)$/.test(f) && !SKIP.test(f))

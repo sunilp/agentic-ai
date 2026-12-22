@@ -1,6 +1,6 @@
 # Document Intelligence Agent
 
-A document question-answering system that retrieves evidence from ingested documents and answers with citations. Built incrementally across Chapters 2, 3, 4, and 6 of "Agentic AI for Serious Engineers." This page is the full case study -- the architecture, what we measured, what surprised us, and what we would change.
+A document question-answering system that retrieves evidence from ingested documents and answers with citations.
 
 ## What it does
 
@@ -8,205 +8,107 @@ A document question-answering system that retrieves evidence from ingested docum
 - Chunks and indexes content using vector similarity
 - Retrieves relevant passages for a query
 - Answers with source citations
-- Escalates when evidence is insufficient (does not hallucinate)
+- Flags an answer for a person when the evidence is weak
 
 ## Architecture walkthrough
 
 The system has four layers, each responsible for a distinct concern. The diagram below shows the full architecture; the narrative walks through each layer and the decisions behind it.
 
 <figure>
-  <img src="../../diagrams/system-architecture.svg" alt="Document Intelligence Agent system architecture showing ingestion pipeline, retrieval layer, agent loop, and response pipeline" />
+  <img src="https://agenticlab.sunilprakash.com/assets/diagrams/system-architecture.svg" alt="Document Intelligence Agent system architecture showing ingestion pipeline, retrieval layer, agent loop, and response pipeline" />
   <figcaption>Figure 1: System architecture -- ingestion, retrieval, agent loop, and response pipeline</figcaption>
 </figure>
 
-**Ingestion pipeline.** Documents enter through the document loader (`src/ch02/loader.py`), which handles PDF, markdown, and plain text. The loader extracts raw text and metadata (filename, page numbers, headings). The chunker splits text into 512-token chunks with 64-token overlap. This overlap value was chosen deliberately -- shorter overlaps miss cross-sentence context, and longer overlaps waste tokens on duplication. After chunking, each chunk is embedded using a sentence-transformer model and stored in the vector index.
+**Ingestion pipeline.** Documents enter through the document loader (`src/ch02/tools/document_loader.py`), which handles PDF, markdown, and plain text. The loader returns the plain text. The chunker cuts it into pieces of about 1,000 characters that overlap by 200, and ends a piece at a paragraph break when there is one nearby. With no overlap, a sentence can be cut off from the one that explains it. With too much, you pay for the same text twice. After chunking, each chunk is embedded using a sentence-transformer model and stored in the vector index.
 
-**Retrieval layer.** Given a query, the retriever embeds it using the same model and runs a cosine similarity search against the index. It returns the top-5 chunks ranked by relevance score. After the hardening pass (Chapter 6), a neighbor boost was added: when a chunk scores above 0.7, its immediate neighbors (chunk N-1 and chunk N+1) receive a 0.15 relevance boost. This keeps related content adjacent in the context window and prevents chunk-boundary misses.
+**Retrieval layer.** Given a query, the retriever embeds it using the same model and runs a cosine similarity search against the index. It returns the top-5 chunks ranked by relevance score. Chapter 6 suggests one addition, a neighbor boost: when a chunk scores well, the chunks on either side of it get a small lift too. That keeps related content together and helps when an answer is split across two chunks.
 
 **Agent loop.** The orchestration layer comes in three configurations, each built in a different chapter:
 
 1. **Workflow** (`src/ch03/workflow.py`): Fixed pipeline. Retrieve, build context, answer. One model call. Deterministic control flow.
-2. **Single agent** (`src/ch03/agent.py`): Bounded autonomy with a 5-step budget. Can refine its search query, call `extract_code_block` for precise code retrieval, and escalate when evidence is insufficient. Averages 2.8 model calls per query.
-3. **Multi-agent** (`src/ch04/multi_agent.py`): Router classifies query complexity, primary agent retrieves and reasons, verifier agent cross-checks citations and factual claims. Averages 4.6 model calls per query.
+2. **Single agent** (`src/ch03/agent.py`): A budget of 5 steps. It can call the tools you register, such as another search, and it flags weak answers for a person.
+3. **Multi-agent** (`src/ch04_multiagent/`): A retriever finds the passages, a reasoner writes the answer from them, and a verifier checks the answer against its sources. If the verifier objects, the reasoner tries again with the objection in hand.
 
-**Response pipeline.** The response parser validates the agent's output against the citation contract: every factual claim must reference a document in the corpus index. After hardening, invalid citations (those referencing source code files instead of indexed documents) trigger a retry with explicit citation instructions. The response is then scored by the eval harness if running in evaluation mode.
+**Response pipeline.** The single agent gives its answer a confidence, based on how relevant the passages were and on whether the answer cites a source. Below 0.6 it returns the answer with a flag that says a person should look. A stricter version would check that every citation points at a document in the index, and ask again when one does not.
 
 ## Two implementations, one comparison
 
 This project is built twice to demonstrate the core architectural tradeoff:
 
 1. **Workflow** (`src/ch03/workflow.py`): Fixed pipeline. Retrieve, build context, answer. One model call. Deterministic.
-2. **Agent** (`src/ch03/agent.py`): Bounded autonomy. Can refine its search, plan steps, and escalate. Multiple model calls. Adaptive.
+2. **Agent** (`src/ch03/agent.py`): A budget of 5 steps. It can call the tools you register. One model call or several.
 
-Running both side by side with `make eval` shows exactly where each approach wins and loses. The comparison is not hypothetical -- it produces the data that drives the architectural decisions in Chapter 7.
+`ComparisonRunner` in `src/ch03/compare.py` runs both on the same questions and prints tokens, time, confidence and flags side by side. It gives the agent no tools, so register a search tool there if you want the agent to search again.
 
-## What we measured
+## Results
 
-### Baseline evaluation
+> **Correction, December 2026.** An earlier version of this page gave results for the agent. The numbers cannot be reproduced from the published test set and scoring code, so they have been taken down, along with the lessons drawn from them.
 
-The baseline evaluation ran 30 test cases across 11 categories against the single-agent architecture. Full results are in the [baseline evaluation report](../proof/baseline-eval-report.md).
-
-| Metric | Value |
-|--------|-------|
-| Total cases | 30 |
-| Passed | 19 |
-| Failed | 11 |
-| Pass rate | 63.3% |
-| Average score | 0.68 |
-| Average latency | 2,340ms |
-| Total tokens | 47,200 |
-| Total cost | $0.118 |
-
-The failure distribution told us more than the pass rate:
-
-| Failure Category | Count | Description |
-|-----------------|-------|-------------|
-| no_citation | 5 | Answer lacked source citations or cited non-existent sources |
-| incorrect | 4 | Answer contained wrong information |
-| escalation_missed | 2 | Should have escalated but answered confidently |
-
-Seven of eleven failures traced back to the same root cause: the agent lacked a reliable mechanism for assessing its own confidence. It did not know when it did not know. The five no_citation failures and two escalation_missed failures accounted for 64% of all failures, and both categories are uncertainty calibration problems, not retrieval quality problems. The [failure case studies](../proof/failure-cases.md) trace each failure to its root cause with full agent traces.
-
-### After hardening
-
-Chapter 6's hardening pass applied five targeted fixes, each addressing a different layer of the system:
-
-| Fix | Layer | What it addressed |
-|-----|-------|-------------------|
-| Retrieval relevance threshold (0.5 minimum) | System-level control | Confident wrong answers on out-of-scope queries |
-| Citation validation + retry on format mismatch | Response parsing | Citations referencing source code instead of indexed documents |
-| Neighbor boost in retrieval ranking | Retrieval pipeline | Answers missing detail that spanned chunk boundaries |
-| Constrained tool parameters (enum instead of free string) | Tool design | Agent hallucinating non-existent collection names |
-| Query decomposition + adaptive step budget | Agent architecture | Budget exhaustion on multi-hop questions |
-
-Post-hardening results:
-
-| Metric | Baseline | After Hardening | Change |
-|--------|----------|----------------|--------|
-| Pass rate | 63.3% | 76.7% | +13.4pp |
-| Average score | 0.68 | 0.79 | +0.11 |
-| no_citation failures | 5 | 1 | -4 |
-| escalation_missed failures | 2 | 0 | -2 |
-| incorrect failures | 4 | 3 | -1 |
-
-The +13.4 percentage point improvement came almost entirely from fixing uncertainty calibration and citation enforcement -- system-level controls, not model upgrades. The remaining failures are concentrated in judgment and no_answer categories that require deeper model capability improvements.
-
-## Architecture comparison
-
-We ran all three architectures (workflow, single agent, multi-agent) on the same 30 test cases. Full data is in the [architecture comparison](../proof/workflow-vs-agent-comparison.md).
-
-| Metric | Workflow | Single Agent | Multi-Agent |
-|--------|----------|-------------|-------------|
-| Pass rate | 56.7% | 63.3% | 66.7% |
-| Avg score | 0.61 | 0.68 | 0.71 |
-| Avg latency | 890ms | 2,340ms | 5,120ms |
-| Avg tokens/query | 620 | 1,570 | 3,840 |
-| Estimated cost (30 queries) | $0.047 | $0.118 | $0.288 |
-| P95 latency | 1,240ms | 3,680ms | 8,940ms |
-
-### Where each architecture wins
-
-Not all query types benefit equally from more sophisticated architectures:
-
-| Category | Best Architecture | Why |
-|----------|------------------|-----|
-| simple_retrieval | Workflow (tie) | All three get these right. No reason to pay for agent overhead. |
-| technical_detail | Single Agent | Agent can refine query when first retrieval misses. Workflow cannot. Multi-agent adds no improvement. |
-| comparison | Multi-Agent | Verifier catches incorrect comparisons that single agent misses. Worth the overhead here. |
-| design_reasoning | Multi-Agent | Synthesis across sources benefits from reasoner + verifier separation. Multi-agent scores 0.72 vs single agent's 0.58. |
-| judgment / no_answer | None | All three fail. Uncertainty calibration is a model problem, not an architecture problem. |
-
-### The verdict
-
-Multi-agent improves pass rate by only 3.4 percentage points over single-agent, but costs 2.4x more and takes 2.2x longer. The improvement is concentrated in just two categories (comparison and design_reasoning). On every other category, multi-agent matches single-agent at 2.4x the cost.
-
-The hybrid approach outperforms any single architecture:
-
-- **Workflow** for simple, single-source questions (60% of real queries). Latency: sub-second. Cost: $0.0016 per query.
-- **Single agent** for multi-hop or refinement-needed queries (30%). The agent's query refinement justifies its 2.6x cost over the workflow.
-- **Multi-agent** only for explicitly flagged high-value queries where verification matters (10%). The 2.4x premium over single-agent is justified only for comparison and design reasoning queries.
-
-This hybrid routing reduces average cost by 40% compared to running every query through the single agent, with no reduction in pass rate.
-
-## What surprised us
-
-Five things about this system were not what we expected going in.
-
-**Retrieval quality was not the bottleneck -- uncertainty calibration was.** Before building the system, we assumed we would spend most of our hardening effort improving retrieval: better embeddings, smarter chunking, more sophisticated re-ranking. In practice, retrieval worked well for 80%+ of queries. The biggest source of failures was the agent's inability to recognize when its retrieval was insufficient. It would receive chunks with relevance scores of 0.31 and answer confidently, hallucinating from training knowledge. The fix was a system-level retrieval threshold (0.5 minimum), not a better embedding model. This one change eliminated all escalation_missed failures.
-
-**Multi-agent improved accuracy by only 3.4 percentage points at 2.4x cost.** We expected the verifier agent to be more valuable. In practice, it confirmed what the primary agent already got right on 90%+ of queries. Its genuine contributions were limited to comparison and design_reasoning queries -- about 15% of the test set. For everything else, the verifier was performing a confirmation ceremony. A deterministic validation step (checking that cited documents exist in the index, checking that numbers parse correctly) would have caught most of the same errors at negligible cost.
-
-**The hybrid approach (workflow default, agent escalation) outperformed any single architecture.** This was the most important finding. No single architecture was best for all query types. But a routing layer that sends simple queries to the workflow and escalates complex ones to the agent produced better cost-adjusted results than running everything through any single architecture. The routing decision is simple: if the workflow's retrieval confidence is above threshold, use the workflow answer. If not, escalate to the agent. This is not sophisticated. It is effective.
-
-**Chunk overlap of 200 characters prevented more failures than expected.** The initial chunker used 64-token overlap. This was not enough to prevent cross-boundary misses on several technical_detail and comparison queries. The [chunk boundary miss case study](../proof/failure-cases.md) (Case 3) traces a specific failure to this cause: a key example (HTTP 429 vs 400 distinction) was split across chunks and lost when an unrelated chunk with a higher relevance score was interleaved between them. Increasing overlap and adding the neighbor boost in the retrieval pipeline resolved this category of failure. Chunking is not a preprocessing detail -- it is an architectural decision that sets your retrieval ceiling.
-
-**The model's citation behavior required enforcement, not instruction.** The system prompt clearly stated the citation format. The model ignored it roughly 17% of the time -- not because it could not follow the format, but because it made reasonable inferences that violated the contract (citing source code files instead of the indexed documents that described them). The [citation fabrication case study](../proof/failure-cases.md) (Case 2) illustrates this: the answer was factually correct but cited `src/ch06/tracer.py` instead of `chapter_06.md`. The fix was citation validation in the response parser, not a stronger prompt. When correctness matters, enforce with code, not with instructions.
+On 10 November 2026 we ran the agent seven ways on the same questions. The [results](../proof/runs/ref-sonnet55-2026-11-v22/RESULTS.md) and [every answer](../proof/runs/) are here.
 
 ## What we would change
 
-Five changes we would make if starting this project over, informed by the evaluation data and failure analysis.
+**Replace the confidence rule with a calibrated one.** The agent mostly uses retrieval relevance as a stand-in for confidence in its answer, with one fixed threshold. That is a rough guess. Fitting it to scored answers from a real evaluation would make for better decisions about when to escalate.
 
-**Replace heuristic confidence estimation with a calibrated model.** The biggest class of failures -- confident wrong answers and missed escalations -- traces to the confidence estimation heuristic being too generous. The current system uses retrieval relevance scores as a proxy for answer confidence, with a hard threshold at 0.5. This is better than no threshold (the baseline had none), but a calibrated model trained on (retrieval_score, answer_score) pairs from evaluation data would produce more nuanced escalation decisions. The data from the evaluation runs provides exactly the training signal needed: we know which retrieval scores led to correct answers and which led to failures.
+**Add query expansion.** When the words in a question do not match the words in the documents, retrieval misses. Generating two or three versions of the question before searching helps, and it does not need an agent loop.
 
-**Add query expansion for vocabulary mismatch cases.** Several technical_detail failures traced to the user's query terminology not matching the document's vocabulary. "How does the idempotency tracker key its cache?" is a valid question, but "idempotency tracker" appears in the code while the documentation uses "deduplication" and "cache key." Query expansion -- generating 2-3 synonym queries before retrieval -- would bridge this gap without requiring an agent loop. This is a retrieval improvement, not an agent improvement.
+**Chunk by the structure of the document.** The chunker looks for paragraph breaks and nothing else. Technical documents have natural boundaries: headings, code blocks, numbered lists. A chunker that respects them would split fewer answers in two.
 
-**Implement adaptive chunking based on document structure.** The current chunker uses a fixed 512-token window regardless of document structure. Technical documents have natural boundaries: section headings, code blocks, numbered lists. A structure-aware chunker that respects these boundaries would produce more coherent chunks and reduce cross-boundary misses. The trade-off is implementation complexity (parsing document structure is non-trivial for diverse formats), but the evaluation data shows that 3 of 11 failures involved chunk boundary issues.
+**Learn from corrections.** A person who corrects or rejects an answer is giving you exactly the signal you need. Log it, tie it back to the question, the passages and the answer, and use it to set the thresholds.
 
-**Add an online feedback loop from user corrections.** The current system improves only through offline evaluation and manual hardening. In production, users who correct or reject the agent's answers are providing exactly the signal needed to improve retrieval and calibration. Logging user corrections, mapping them back to the query-retrieval-answer chain, and using them to update retrieval weights and escalation thresholds would create a continuous improvement loop. This requires infrastructure (feedback collection, data pipeline, periodic retraining) but the evaluation framework from Chapter 6 already provides the scoring mechanism.
-
-**Build the hybrid router from day one.** The comparison data makes it clear that no single architecture is optimal for all query types. If we were building this again, we would start with the hybrid architecture (workflow + agent escalation) rather than building the workflow first, then the agent, then comparing. The routing logic is simple enough that it does not add meaningful complexity, and it would have saved weeks of evaluation time by letting us measure both architectures concurrently from the first deployment.
+**Build the router from day one.** Send simple questions to the workflow, and pass the rest to the agent when the workflow's retrieval is weak. The routing rule is small. Starting with it is easier than adding it later.
 
 ## Chapter cross-references
 
 | Chapter | What gets built |
 |---------|-----------------|
-| [Chapter 2: Tools, Context, and the Agent Loop](../book/02-tools-context-agent-loop.md) | Tool registry, document loader, chunker, retriever, basic agent loop |
-| [Chapter 3: Workflow-First, Agent-Second](../book/03-workflow-first-agent-second.md) | Workflow implementation, bounded agent, side-by-side comparison |
-| [Chapter 4: Multi-Agent Without Theater](../book/04-multi-agent-without-theater.md) | Multi-agent architecture with retriever, reasoner, and verifier |
-| [Chapter 6: Evaluating and Hardening Agent Systems](../book/06-evaluating-and-hardening.md) | Eval harness, tracer, reliability hardening, cost profiler, security hardening |
-| [Chapter 7: When Not to Use Agents](../book/07-when-not-to-use-agents.md) | Decision framework, honest retrospective with comparison data |
+| Chapter 2: Tools, Context, and the Agent Loop | Tool registry, document loader, chunker, retriever, basic agent loop |
+| Chapter 3: Workflow-First, Agent-Second | Workflow implementation, bounded agent, side-by-side comparison |
+| Chapter 4: Multi-Agent Without Theater | Multi-agent architecture with retriever, reasoner, and verifier |
+| Chapter 6: Evaluating and Hardening Agent Systems | Eval harness, tracer, reliability hardening, cost profiler, security hardening |
+| Chapter 7: When Not to Use Agents | Decision framework |
 
 ## Evidence
 
-| Document | What it contains |
-|----------|-----------------|
-| [Baseline Evaluation Report](../proof/baseline-eval-report.md) | 63.3% pass rate, per-category scores, failure distribution |
-| [Architecture Comparison](../proof/workflow-vs-agent-comparison.md) | Workflow vs single-agent vs multi-agent on same 30 queries |
-| [Failure Case Studies](../proof/failure-cases.md) | 5 traced failures with root cause analysis and fixes |
-| [Trace Examples](../proof/trace-example.md) | 3 annotated agent runs showing step-by-step execution |
+- [Failure Case Studies](https://agenticlab.sunilprakash.com/evidence/failure-cases/): five worked examples of how an agent like this fails, with a fix for each
+- [Trace Examples](https://agenticlab.sunilprakash.com/evidence/trace-example/): three worked examples of a trace, and how to read one
 
 ## Running
 
 ```bash
 make install
 python -m src.ch02.run --docs path/to/your/documents/
-python -m src.ch03.compare
 make eval
 ```
 
+Both commands use the first agent, from Chapter 2.
+
 ## Evaluation
 
-The eval harness tests 30 cases across six categories:
+The test set has 30 questions in 11 categories:
 
-| Category | Cases | What it tests |
-|----------|-------|---------------|
-| Simple retrieval | 5 | Direct factual questions with clear answers |
-| Technical detail | 5 | Specific implementation details in the docs |
-| Comparison | 5 | "What is the difference between X and Y" |
-| Design reasoning | 5 | Why decisions were made |
-| Error handling | 5 | Ambiguous or partially-answerable questions |
-| No-answer | 5 | Questions where the system should escalate rather than guess |
+| Category | Questions |
+|----------|-----------|
+| Technical detail | 10 |
+| Simple retrieval | 3 |
+| Comparison | 3 |
+| Design reasoning | 3 |
+| Conceptual | 2 |
+| Error handling | 2 |
+| Security | 2 |
+| No answer in the documents | 2 |
+| Judgment | 1 |
+| Failure handling | 1 |
+| Enumeration | 1 |
 
-See `evals/rubric.yaml` for scoring criteria and `evals/gold.json` for the gold dataset.
+See `evals/rubric.yaml` for the scoring criteria that `make eval` uses, and `evals/dataset.jsonl` for the questions. The November run used its own scoring, described on [its page](https://agenticlab.sunilprakash.com/evidence/document-agent-seven-ways/).
 
 ## Critical failure surfaces
 
 These are not bugs to fix -- they are architectural constraints to understand and design around.
 
-- **Retrieval miss**: The answer exists in the documents but the query does not match the right chunks. Addressed by query expansion and neighbor boost.
+- **Retrieval miss**: The answer exists in the documents but the query does not match the right chunks. Query expansion and a neighbor boost help.
 - **Context overflow**: Too many retrieved chunks degrade answer quality by diluting focus. Mitigated by chunk relevance thresholds.
-- **Hallucination on sparse evidence**: The model generates plausible-sounding but unsupported answers when retrieval is weak. Addressed by the 0.5 retrieval relevance threshold.
+- **Hallucination on sparse evidence**: The model generates plausible-sounding but unsupported answers when retrieval is weak. A minimum relevance score helps.
 - **Escalation threshold tuning**: Too conservative means unhelpful escalations; too permissive means hallucinated answers. Requires calibration against evaluation data.
-- **Chunk boundary splits**: Information spanning chunk boundaries may be retrieved but separated by unrelated content. Addressed by neighbor boost and increased overlap.
-
-The system architecture is further documented in `docs/architecture.md`. Known failure surfaces are catalogued in `docs/failure-analysis.md`.
+- **Chunk boundary splits**: Information spanning chunk boundaries may be retrieved but separated by unrelated content. A neighbor boost and more overlap help.

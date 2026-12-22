@@ -67,9 +67,9 @@ The pattern is implemented in [`src/ch04_multiagent/`](https://github.com/sunilp
 
 - `contracts.py` -- typed message contracts between agents, addressing the second question
 - `orchestrator.py` -- single-orchestrator pattern with a verifier loop, addressing the third question
-- `compare.py` -- single-agent versus multi-agent on the same task, with accuracy, cost, and latency reported side by side
+- `compare.py` -- single-agent versus multi-agent on the same task, with tokens and time side by side
 
-Run `python -m ch04_multiagent.compare` to reproduce the comparison on the document-intelligence workload. The numbers move with model choice and seed. The shape is consistent with what MAST and DeepMind reported on much larger studies.
+Use `MultiAgentComparisonRunner` in `compare.py` to set the two side by side on your own questions. The numbers move with the model, so run it on yours.
 
 <div class="fn-pullquote" markdown>
 Free-form agent collaboration is the slowest known way to amplify a small error into a large one.

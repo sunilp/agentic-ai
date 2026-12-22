@@ -1,42 +1,73 @@
 ---
+import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
-import { newestFirst } from '~/lib/newest-first';
+import { byStanding, onGitHub, standing } from '~/lib/evidence';
 import PageLayout from '~/layouts/PageLayout.astro';
 import ReadingPage from '~/components/ruins/ReadingPage.astro';
 import ReadingHead from '~/components/ruins/ReadingHead.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
-import Figures from '~/components/universal/Figures.astro';
 import '~/styles/ruins/ledger.css';
 
-const entries = await getCollection('evidence');
-const sorted = entries.sort(newestFirst((e) => e.data.measuredOn));
-
-// The comparison the book turns on, in the words of its own page.
-const headline = sorted.find((e) => e.id === 'workflow-vs-agent-comparison')!.data.heroStats;
-const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+// A lab is evidence when its results are in the repo, next to its code.
+const folder = (id: string) => `labs/${id.replace('-', '_')}`;
+const labs = (await getCollection('labs'))
+  .filter((l) => existsSync(`${folder(l.data.id)}/RESULTS.md`))
+  .sort((a, b) => b.data.id.localeCompare(a.data.id));
+const entries = (await getCollection('evidence')).sort(byStanding);
+const measured = entries.filter((e) => e.data.status === 'measured');
+const examples = entries.filter((e) => e.data.status === 'example');
+const withdrawn = entries.filter((e) => e.data.status === 'withdrawn');
 ---
 
 <PageLayout
   title="Evidence — Agent Engineering Lab"
-  description="What we measured. Provenance. Downloads."
+  description="The experiments that publish their results, and worked examples of traces and failures."
 >
   <ReadingPage wide>
-    <ReadingHead slot="head" title="Evidence" dek="Numbers, not narratives. Every claim on this site links back here. Every Evidence page links its own raw data, harness code, and measurement provenance." />
-    <Figures items={headline} />
+    <ReadingHead slot="head" title="Evidence" dek="These experiments publish their results, so you can check them yourself." />
     <div class="ledger">
-      {sorted.map((e) => (
+      {measured.map((e) => (
         <section class="ledger__entry">
           <h2 class="ledger__name"><a href={`/evidence/${e.id}/`}>{e.data.title}</a></h2>
           <div class="ledger__what">
             <p>{e.data.description}</p>
             <ul class="ledger__facts">
-              {e.data.heroStats.slice(0, 2).map((s) => <li><b>{s.value}</b> {s.label}</li>)}
-              <li>Measured {day(e.data.measuredOn)}</li>
+              <li><a href={onGitHub(e.data.downloads[0].file)}>Results</a></li>
+              <li><a href={onGitHub('docs/proof/runs')}>Answers</a></li>
+            </ul>
+          </div>
+        </section>
+      ))}
+      {labs.map((l) => (
+        <section class="ledger__entry">
+          <h2 class="ledger__name"><a href={`/labs/${l.id}/`}>{l.data.title}</a></h2>
+          <div class="ledger__what">
+            <p>{l.data.description}</p>
+            <ul class="ledger__facts">
+              <li><a href={onGitHub(`${folder(l.data.id)}/RESULTS.md`)}>Results</a></li>
+              <li><a href={onGitHub(folder(l.data.id))}>Code</a></li>
             </ul>
           </div>
         </section>
       ))}
     </div>
+    <h2 class="ledger__part">Worked examples</h2>
+    <div class="ledger">
+      {examples.map((e) => (
+        <section class="ledger__entry">
+          <h3 class="ledger__name"><a href={`/evidence/${e.id}/`}>{e.data.title}</a></h3>
+          <div class="ledger__what">
+            <p>{e.data.description}</p>
+            <ul class="ledger__facts"><li>{standing(e.data)}</li></ul>
+          </div>
+        </section>
+      ))}
+    </div>
+    {withdrawn.length > 0 && (
+      <p class="ledger__note">
+        Withdrawn in December 2026, because their numbers cannot be reproduced from the published test set: {withdrawn.map((e, i) => <>{i > 0 && ' and '}<a href={`/evidence/${e.id}/`}>{e.data.title}</a></>)}.
+      </p>
+    )}
     <BookEnd slot="end" />
   </ReadingPage>
 </PageLayout>

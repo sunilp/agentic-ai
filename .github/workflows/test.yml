@@ -36,3 +36,6 @@ jobs:
           python-version: '3.11'
 
       - run: python -m unittest discover -s labs/lab_009/tests -t .
+
+      # Scores every saved answer of the document agent again. Standard library only.
+      - run: python docs/proof/runs/check_scores.py
