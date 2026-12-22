@@ -58,6 +58,11 @@ describe('the plain text of a page', () => {
     expect(text('<h1>One</h1><p>With a recorded rationale.<span>The committee raised it.</span></p>')).toContain('rationale. The committee');
     expect(text('<h1>One</h1><p>un<em>believ</em>able</p>')).toContain('un*believ*able');
   });
+  it('says what an interactive part shows, in place of its labels', () => {
+    const got = text('<h1>One</h1><div data-plain="A demo. With the gate on, the rows stay."><label><input type="radio"> Runaway</label></div>');
+    expect(got).toContain('A demo. With the gate on, the rows stay.');
+    expect(got).not.toContain('Runaway');
+  });
   it('leaves out hidden facts, and a page that is hidden whole', () => {
     const got = text('<h1>One</h1><dl><dt>Cost</dt><dd>5</dd><dt hidden>Answer</dt><dd hidden>B</dd></dl>');
     expect(got).toContain('**Cost:** 5');

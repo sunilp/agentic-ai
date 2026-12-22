@@ -93,7 +93,7 @@ This is the gap the discourse leaves open. The guides talk about verification at
 
 This agent has been told to clean up a database. Run it with every fence off, then switch on the capability gate and run it again. It is the same agent both times.
 
-<div id="loop-lab"><LoopLab client:visible /></div>
+<div id="loop-lab" data-plain="The page has an interactive demo here. With every fence off, the agent deletes the database and says it is done. With the capability gate on, the delete is blocked and the database stays intact. A second agent repeats the same call forever, until the no-progress detector or the iteration cap stops it."><LoopLab client:visible /></div>
 
 It calls no model. It is a small copy of [the Python version](https://github.com/sunilp/agentic-ai/tree/master/src/fn04), with the same three fences.
 

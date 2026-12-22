@@ -136,6 +136,11 @@ describe('what programs read', () => {
     expect(made('```js\nif (a) {\nb();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
     expect(made('```js\nif (a) {\n  b ();\n}\n```')).toEqual(['/: its plain text changes a code sample: if (a) {']);
   });
+  it('finds the labels of a form without the words that explain it', () => {
+    const form = (more: string) => forMachines(pages(`${long}<div${more}><fieldset>Pick one</fieldset></div>`, canonical + schema));
+    expect(form('')).toEqual(['/: has controls, and no data-plain that says in words what they show']);
+    expect(form(' data-plain="It shows one."')).toEqual([]);
+  });
   it('passes a table that is there', () => expect(forMachines(pages(long + table, canonical + schema))).toEqual([]));
   it('lets a lesson wait until it is out', () => expect(forMachines(pages(`${long}<b class="lesson-out">Soon</b>`, canonical + schema, { 'llms.txt': '' }))).toEqual([]));
   it('knows a hidden page however it is written', () => expect(forMachines(pages(long, `${canonical}<meta name="ROBOTS" content="NOINDEX">`, { 'index.md': '', 'llms.txt': '' }))).toEqual([]));

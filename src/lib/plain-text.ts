@@ -65,6 +65,7 @@ const tidy = (n: Node, url: string, inCode = false): Node[] => {
     const says = (n.properties?.ariaLabel as string) ?? words(find(n, tag('title')) ?? { type: 'text', value: '' });
     return says.trim() ? [paragraph(`Diagram: ${says.trim()}`)] : [];
   }
+  if (n.properties?.dataPlain) return [paragraph(String(n.properties.dataPlain))]; // an interactive part, in words
   if (!n.children) return [n];
   if (n.tagName === 'dl') return [facts(n, url)];
   const properties = { ...n.properties };

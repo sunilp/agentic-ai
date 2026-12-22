@@ -114,7 +114,7 @@ const spoken = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)
 function* wordsOf(node) {
   if (node.nodeName === '#text') yield* spoken(node.value);
   if (['nav', 'script', 'style', 'template', 'button', 'svg'].includes(node.tagName) || attr(node, 'aria-hidden') === 'true') return;
-  if (attr(node, 'class')?.split(/\s+/).some((c) => AROUND.includes(c))) return;
+  if (attr(node, 'data-plain') || attr(node, 'class')?.split(/\s+/).some((c) => AROUND.includes(c))) return;
   for (const child of node.childNodes ?? []) yield* wordsOf(child);
 }
 
@@ -150,6 +150,8 @@ export const forMachines = (dist) => {
       const code = all(pre).replace(/\n+$/, '');
       if (!samples.has(code)) say(`its plain text changes a code sample: ${code.trim().split('\n')[0].slice(0, 60)}`);
     }
+    const inWords = (n) => n && (attr(n, 'data-plain') || inWords(n.parentNode));
+    if (nodes.some((n) => n.tagName === 'fieldset' && !inWords(n))) say('has controls, and no data-plain that says in words what they show');
     const waits = nodes.some((n) => attr(n, 'class')?.split(/\s+/).includes('lesson-out'));
     if (!waits && !listed.has(path)) say('not in llms.txt');
   }
