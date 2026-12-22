@@ -99,6 +99,9 @@
   }
 
   let hoveredSlug = $state<string | null>(null);
+  let detail = $state<HTMLElement>();
+  /** The panel stays as it is while the focus moves into it, so its link can be reached with Tab. */
+  const leave = (e: FocusEvent) => { if (!detail?.contains(e.relatedTarget as Node | null)) hoveredSlug = null; };
   let selectedSlug = $state<string | null>(null);
 
   const activeSlug = $derived(hoveredSlug ?? selectedSlug);
@@ -261,7 +264,7 @@
           onmouseenter={() => (hoveredSlug = p.slug)}
           onmouseleave={() => (hoveredSlug = null)}
           onfocus={() => (hoveredSlug = p.slug)}
-          onblur={() => (hoveredSlug = null)}
+          onblur={leave}
           onclick={() => toggleSelect(p.slug)}
           onkeydown={(e) => onMarkKeydown(e, p.slug)}
         >
@@ -289,7 +292,7 @@
     </svg>
   </div>
 
-  <div class="wheel__detail" aria-live="polite">
+  <div class="wheel__detail" aria-live="polite" bind:this={detail} onfocusout={leave}>
     {#if activeEntry}
       <div class="wheel__detail-head">
         <span class={`wheel__legend-swatch wheel__legend-swatch--${activeEntry.layer}`} aria-hidden="true"></span>

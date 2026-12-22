@@ -57,12 +57,15 @@ def recolour(im, paper='#eef3fd'):
 
 
 def pictures():
-    done = 0
+    done, small = 0, ASSETS / 'recoloured/small'  # for lists, where a picture is 148 pixels wide
     for f in sorted([*(ASSETS / 'spots').glob('*.png'), *(ASSETS / 'banners').glob('sg-*.png')]):
         to = ASSETS / 'recoloured' / f.parent.name / f'{f.stem}.webp'
         to.parent.mkdir(parents=True, exist_ok=True)
         im = Image.open(f)
-        (im.convert('RGB') if f.stem in PHOTOS else recolour(im)).save(to, quality=84, method=6)
+        im = im.convert('RGB') if f.stem in PHOTOS else recolour(im)
+        im.save(to, quality=84, method=6)
+        small.mkdir(exist_ok=True)
+        im.resize((360, round(im.height * 360 / im.width)), Image.LANCZOS).save(small / f'{f.stem}.webp', quality=82, method=6)
         done += 1
     print(f'{done} pictures made')
 

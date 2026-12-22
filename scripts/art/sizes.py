@@ -57,8 +57,9 @@ def make(job):
     if name == 'vine':
         return [save(cut.vine(painted('vine')), 'vine', 215)]
     if name == 'slab':
-        return [save(wide(painted('slab').convert('RGB'), 1200), 'slab', 215, best=84)]
-    return [save(wide(Image.open(OUT.parent / 'images/book-cover.jpg').convert('RGB'), 760), 'book', 215)]
+        return [save(wide(painted('slab').convert('RGB'), 1200), 'slab', 80, best=84)]
+    cover = Image.open(OUT.parent / 'images/book-cover.jpg').convert('RGB')
+    return [save(wide(cover, 760), 'book', 215), save(wide(cover, 360), 'book-small', 60)]
 
 
 if __name__ == '__main__':

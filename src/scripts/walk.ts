@@ -286,9 +286,9 @@ const resized = safely(() => {
   const stuck = innerWidth > 1000 ? 68 : 0;
   // Only when it may work this time. A phone also calls this whenever its address bar slides away.
   if (!walk || innerHeight < LOWEST + stuck || (walk.dataset.walk === 'below' && innerWidth === triedAt)) { stackedAt = innerWidth; return; }
-  triedAt = innerWidth;
   const y = scrollY;
   start(left ?? { progress: 0, past: 0, foot: Infinity });
+  triedAt = running ? 0 : innerWidth; // the width it did not fit at
   if (!running) scrollTo({ top: y, behavior: 'instant' });
 });
 
