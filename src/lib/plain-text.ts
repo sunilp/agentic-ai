@@ -23,6 +23,7 @@ const find = (n: Node, is: (n: Node) => boolean): Node | undefined => {
   for (const child of n.children ?? []) { const hit = find(child, is); if (hit) return hit; }
   return undefined;
 };
+const seen = (n: Node, is: (n: Node) => boolean): Node[] => (dropped(n) ? [] : [...(is(n) ? [n] : []), ...(n.children ?? []).flatMap((c) => seen(c, is))]);
 const all = (n: Node, is: (n: Node) => boolean): Node[] => [...(is(n) ? [n] : []), ...(n.children ?? []).flatMap((c) => all(c, is))];
 const tag = (name: string) => (n: Node) => n.tagName === name;
 
@@ -43,7 +44,7 @@ const paragraph = (value: string): Node => element('p', [text(value)]);
 /** A list of facts, one to a line: its name, then what it is. */
 const facts = (dl: Node, url: string): Node => {
   const items: Node[] = [];
-  for (const n of all(dl, (x) => x.tagName === 'dt' || x.tagName === 'dd').filter((x) => !dropped(x))) {
+  for (const n of seen(dl, (x) => x.tagName === 'dt' || x.tagName === 'dd')) {
     const inside = n.children!.flatMap((c) => tidy(c, url));
     if (n.tagName === 'dt') items.push(element('li', [element('strong', [text(`${words(n).trim().replace(/:$/, '')}:`)])]));
     else (items.at(-1) ?? (items.push(element('li', [])), items[0])).children!.push(text(' '), ...inside);
@@ -51,11 +52,13 @@ const facts = (dl: Node, url: string): Node => {
   return element('ul', items);
 };
 
+/** Written inside a sentence, with its own spaces around it. */
+const INLINE = ['a', 'em', 'i', 'strong', 'code', 'sub', 'sup'];
 /** Two parts that only the stylesheet keeps apart, which is not here. Inside a word, or before a comma, nothing is missing. */
 const touching = (a: Node, b: Node): boolean => {
   const [before, after] = [words(a), words(b)];
-  if (!b.tagName || /[\s([]$/.test(before) || /^[\s,.;:!?)\]]/.test(after)) return false;
-  return Boolean(a.tagName) || (b.tagName === 'span' && /[.!?]$/.test(before) && /^\p{Lu}/u.test(after));
+  if (!before || !after || /[\s([]$/.test(before) || /^[\s,.;:!?)\]]/.test(after)) return false;
+  return !(a.tagName && b.tagName) ? !INLINE.includes(a.tagName ?? b.tagName!) : true;
 };
 
 /** A copy of the tree with only what is worth reading, and links that work from anywhere. */

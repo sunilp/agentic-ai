@@ -111,9 +111,10 @@ export const inspect = (dist) => {
 /** The words a reader gets from a page: not menus, drawings, or what is only for a hand. Kept apart from src/lib/plain-text.ts, which it checks. */
 const AROUND = ['reading__rail', 'section-anchors', 'gov-bar', 'next-piece', 'book-end', 'progress-reader'];
 const spoken = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+const isHidden = (node) => attr(node, 'hidden') !== undefined;
 function* wordsOf(node) {
   if (node.nodeName === '#text') yield* spoken(node.value);
-  if (['nav', 'script', 'style', 'template', 'button', 'svg'].includes(node.tagName) || attr(node, 'aria-hidden') === 'true') return;
+  if (['nav', 'script', 'style', 'template', 'button', 'svg'].includes(node.tagName) || attr(node, 'aria-hidden') === 'true' || isHidden(node)) return;
   if (attr(node, 'data-plain') || attr(node, 'class')?.split(/\s+/).some((c) => AROUND.includes(c))) return;
   for (const child of node.childNodes ?? []) yield* wordsOf(child);
 }
@@ -137,6 +138,7 @@ export const forMachines = (dist) => {
       if (article ? !types.includes('Article') : !types.length) say('no structured data');
     } catch { say('structured data that does not parse'); }
     const main = nodes.find((n) => n.tagName === 'main');
+    if (main && isHidden(main)) continue;
     const words = main ? [...wordsOf(main)].length : 0;
     const text = read(file.replace(/html$/, 'md'));
     const plain = spoken(text).length;
@@ -144,12 +146,14 @@ export const forMachines = (dist) => {
     const tables = [main ? [...walk(main)].filter((n) => n.tagName === 'table').length : 0, (text.match(/^\s*\|(?: :?-+:? \|)+$/gm) ?? []).length];
     if (tables[1] < tables[0]) say(`its plain text has ${tables[1]} of ${tables[0]} tables`);
     // A sample in a list is moved in as a whole. Apart from that it is the same to the space.
-    const samples = new Set([...text.matchAll(/^([ >]*)(`{3,}|~{3,}).*\n([\s\S]*?)\n?^\1\2$/gm)].map(([, start, , code]) => code.split('\n').map((l) => (l.startsWith(start) ? l.slice(start.length) : l.trimStart())).join('\n')));
+    const samples = new Set([...text.matchAll(/^((?:[ >]|[-*] |\d+\. )*)(`{3,}|~{3,}).*\n([\s\S]*?)\n?^[ >]*\2$/gm)].map(([, start, , code]) => code.split('\n').map((l) => (/^[ >]*$/.test(l.slice(0, start.length)) ? l.slice(start.length) : l)).join('\n')));
     const all = (n) => (n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(all).join(''));
     for (const pre of main ? [...walk(main)].filter((n) => n.tagName === 'pre') : []) {
       const code = all(pre).replace(/\n+$/, '');
       if (!samples.has(code)) say(`its plain text changes a code sample: ${code.trim().split('\n')[0].slice(0, 60)}`);
     }
+    const flat = (s) => s.replace(/[\\\s]+/g, ' ').trim();
+    for (const said of nodes.map((n) => attr(n, 'data-plain')).filter(Boolean)) if (!flat(text).includes(flat(said))) say(`its plain text does not say "${said.slice(0, 60)}"`);
     const inWords = (n) => n && (attr(n, 'data-plain') || inWords(n.parentNode));
     if (nodes.some((n) => n.tagName === 'fieldset' && !inWords(n))) say('has controls, and no data-plain that says in words what they show');
     const waits = nodes.some((n) => attr(n, 'class')?.split(/\s+/).includes('lesson-out'));

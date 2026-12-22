@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -144,6 +144,16 @@ describe('what programs read', () => {
   it('passes a table that is there', () => expect(forMachines(pages(long + table, canonical + schema))).toEqual([]));
   it('lets a lesson wait until it is out', () => expect(forMachines(pages(`${long}<b class="lesson-out">Soon</b>`, canonical + schema, { 'llms.txt': '' }))).toEqual([]));
   it('knows a hidden page however it is written', () => expect(forMachines(pages(long, `${canonical}<meta name="ROBOTS" content="NOINDEX">`, { 'index.md': '', 'llms.txt': '' }))).toEqual([]));
+  it('does not miss words that are hidden', () => {
+    expect(forMachines(pages(`${long}<div hidden>${long}</div>`, canonical + schema, { 'index.md': long }))).toEqual([]);
+    const dist = pages(long, canonical + schema, { 'index.md': '', 'llms.txt': '' });
+    writeFileSync(join(dist, 'index.html'), readFileSync(join(dist, 'index.html'), 'utf8').replace('<main', '<main hidden'));
+    expect(forMachines(dist)).toEqual([]);
+  });
+  it('accepts code that opens a list, and finds a missing sentence about a demo', () => {
+    expect(forMachines(pages(`${long}<ul><li><pre>x\n  y</pre></li></ul>`, canonical + schema, { 'index.md': `${long}\n- \`\`\`\n  x\n    y\n  \`\`\`` }))).toEqual([]);
+    expect(forMachines(pages(`${long}<div data-plain="It shows one.">x</div>`, canonical + schema, { 'index.md': long }))).toEqual(['/: its plain text does not say "It shows one."']);
+  });
   it('leaves hidden pages alone', () => expect(forMachines(pages(long, '<meta name="robots" content="noindex">', { 'llms.txt': '' }))).toEqual([]));
   it('finds an address in llms.txt that leads nowhere', () =>
     expect(forMachines(pages(long, canonical + schema, { 'llms.txt': `[a](${SITE}/) [b](${SITE}/gone/)` }))).toEqual(['llms.txt: /gone/ leads nowhere']));

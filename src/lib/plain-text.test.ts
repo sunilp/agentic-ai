@@ -57,6 +57,8 @@ describe('the plain text of a page', () => {
     expect(text('<h1>One</h1><p>1. <a href="/a/">Works</a><span> (free)</span><span>, </span><a href="/b/">Next</a></p>')).toMatch(/Works\]\([^)]*\) \(free\), \[Next/);
     expect(text('<h1>One</h1><p>With a recorded rationale.<span>The committee raised it.</span></p>')).toContain('rationale. The committee');
     expect(text('<h1>One</h1><p>un<em>believ</em>able</p>')).toContain('un*believ*able');
+    expect(text('<h1>One</h1><h3><span>Start here</span>Foundations</h3><p>platform<span>Steps 3</span></p><p><b>THE WAIST</b>register</p>')).toMatch(/Start here Foundations[\s\S]*platform Steps 3[\s\S]*WAIST\*\* register/);
+    expect(text('<h1>One</h1><p>two <code>def</code>s</p>')).toContain('`def`s');
   });
   it('says what an interactive part shows, in place of its labels', () => {
     const got = text('<h1>One</h1><div data-plain="A demo. With the gate on, the rows stay."><label><input type="radio"> Runaway</label></div>');
@@ -64,7 +66,7 @@ describe('the plain text of a page', () => {
     expect(got).not.toContain('Runaway');
   });
   it('leaves out hidden facts, and a page that is hidden whole', () => {
-    const got = text('<h1>One</h1><dl><dt>Cost</dt><dd>5</dd><dt hidden>Answer</dt><dd hidden>B</dd></dl>');
+    const got = text('<h1>One</h1><dl><dt>Cost</dt><dd>5</dd><dt hidden>Answer</dt><dd hidden>B</dd><div hidden><dt>Answer</dt><dd>B</dd></div></dl>');
     expect(got).toContain('**Cost:** 5');
     expect(got).not.toMatch(/Answer|B$/m);
     expect(plainText(page('<h1>One</h1>').replace('<main', '<main hidden'))).toBeUndefined();
