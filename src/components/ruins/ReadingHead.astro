@@ -1,0 +1,27 @@
+---
+/** The top of an article: its section's painting, with the title and the facts on the open sky. */
+import { placeFor } from '~/data/places';
+import { headFit } from '~/lib/article-head';
+import Painting from './Painting.astro';
+
+interface Props {
+  where: { label: string; href: string; note?: string };  // Governance, step 15 of 22
+  title: string;
+  dek?: string;
+  facts?: string[];
+}
+const { where, title, dek, facts = [] } = Astro.props;
+const { id, side, sky } = placeFor(Astro.url.pathname);
+const { size, dekOnSky } = headFit(title, dek);
+---
+
+<header class:list={['reading-head', `reading-head--${side ?? 'c'}`, size === 'small' && 'reading-head--small']} style={`--sky-edge: ${sky[0]}; --sky-y: ${sky[1] * 100}%`}>
+  <div class="reading-head__painting"><Painting place={id} eager /></div>
+  <div class="reading-head__words" data-on-picture>
+    <p class="reading-head__where"><a href={where.href}>{where.label}</a>{where.note && `, ${where.note}`}</p>
+    <h1>{title}</h1>
+    {dekOnSky && <p class="reading-head__dek">{dek}</p>}
+    {facts.length > 0 && <ul class="reading-head__facts">{facts.map((f) => <li>{f}</li>)}</ul>}
+  </div>
+</header>
+{dek && !dekOnSky && <div class="reading__page reading__under"><p class="reading-head__dek">{dek}</p></div>}

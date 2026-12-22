@@ -59,10 +59,14 @@ const short = (v) => (v === undefined ? '(none)' : JSON.stringify(v).slice(0, 16
 
 /** Leaf by leaf, so one changed field gives one line. */
 function* compare(a, b, path) {
-  if (typeof a === 'string' && typeof b === 'string' && (a.includes('\n') || b.includes('\n'))) {
-    const x = a.split('\n');
-    const y = b.split('\n');
-    for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) yield `${path} line ${i + 1}: ${short(x[i])} -> ${short(y[i])}`;
+  if (path.startsWith('files ') && typeof a === 'string' && typeof b === 'string') {
+    // Pieces of the same day may change places from one build to the next, so only lines that came or went count.
+    const lines = (text) => text.split(/\n|(?=<item>|<url>)/);
+    const left = new Map();
+    lines(b).forEach((l) => left.set(l, (left.get(l) ?? 0) + 1));
+    const gone = lines(a).filter((l) => { const n = left.get(l) ?? 0; if (n) left.set(l, n - 1); return !n; });
+    const added = [...left].flatMap(([l, n]) => Array(n).fill(l));
+    for (let i = 0; i < Math.max(gone.length, added.length); i++) yield `${path}: ${short(gone[i])} -> ${short(added[i])}`;
   } else if (a && b && typeof a === 'object' && typeof b === 'object') {
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) yield* compare(a[k], b[k], path ? `${path} ${k}` : k);
   } else if (a !== b) {

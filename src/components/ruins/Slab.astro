@@ -1,0 +1,7 @@
+---
+/** A slab of stone, for the one rule or test a page turns on. Only ink goes on it. */
+import '~/styles/ruins/reading.css';
+interface Props { label: string }
+---
+
+<section class="slab" aria-label={Astro.props.label}><slot /></section>

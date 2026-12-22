@@ -215,7 +215,7 @@ const governance = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/governance' }),
   schema: z.object({
     // The filename (e.g. 03-list-every-ai-system) joins to src/data/governance-path.ts,
-    // which owns the title, checklist line, dependencies, patterns and starter kit.
+    // which owns the title, what done looks like, dependencies, patterns and starter kit.
     dek: z.string(),
     description: z.string(),
     updated: z.coerce.date(),

@@ -1,21 +1,18 @@
 ---
 /**
- * ArchitectureDiagram — wraps an SVG architecture diagram with caption + frame.
- * Used by ProjectLayout for the main system diagram.
+ * A drawing on white, with its caption. `wide` lets it use the whole text column, up to 880px.
  */
 interface Props {
   src: string;
   alt: string;
   caption?: string;
-  traceIn?: boolean;
-  /** Break out past the reader column. Structural diagrams need the width. */
   wide?: boolean;
 }
 
-const { src, alt, caption, traceIn = true, wide = false } = Astro.props;
+const { src, alt, caption, wide = false } = Astro.props;
 ---
 
-<figure class:list={['architecture', wide && 'architecture--wide', traceIn && 'architecture--trace-in']}>
+<figure class:list={['architecture', wide && 'architecture--wide']}>
   <img src={src} alt={alt} class="architecture__svg" loading="lazy" />
   {caption && <figcaption class="architecture__caption">{caption}</figcaption>}
 </figure>
@@ -26,7 +23,6 @@ const { src, alt, caption, traceIn = true, wide = false } = Astro.props;
     padding: var(--space-5);
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: var(--radius-md);
   }
 
   /* Breaks out symmetrically past the reader column; collapses back on narrow
@@ -61,27 +57,8 @@ const { src, alt, caption, traceIn = true, wide = false } = Astro.props;
   .architecture__caption {
     position: sticky;
     left: 0;
-    margin-top: var(--space-3);
-    text-align: center;
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-  }
-
-  @supports (animation-timeline: view()) {
-    .architecture--trace-in .architecture__svg {
-      animation: arch-trace-in linear;
-      animation-timeline: view();
-      animation-range: cover 0% cover 30%;
-    }
-
-    @keyframes arch-trace-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .architecture--trace-in .architecture__svg { animation: none; }
+    margin-top: 16px;
+    font-size: 17px;
+    line-height: 1.45;
   }
 </style>

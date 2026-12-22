@@ -2,12 +2,15 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import PageLayout from './PageLayout.astro';
-import Reader from '~/components/layout/Reader.astro';
-import ArticleHeader from '~/components/universal/ArticleHeader.astro';
+import ReadingPage from '~/components/ruins/ReadingPage.astro';
+import ReadingHead from '~/components/ruins/ReadingHead.astro';
+import NextPiece from '~/components/ruins/NextPiece.astro';
+import CitedBy from '~/components/ruins/CitedBy.astro';
+import BookEnd from '~/components/ruins/BookEnd.astro';
 import Spot from '~/components/universal/Spot.astro';
 import Sources from '~/components/universal/Sources.astro';
-import { buildReverseIndex, getReverseLinks } from '~/lib/cross-links';
-import { entriesToContentEntries } from '~/lib/content-helpers';
+import { longDate } from '~/lib/article-head';
+import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
   entry: CollectionEntry<'fieldNotes'>;
@@ -16,53 +19,12 @@ interface Props {
 const { entry } = Astro.props;
 const d = entry.data;
 
-const [chapters, fieldNotes, recipes, labs, evidence, projects, signal] = await Promise.all([
-  getCollection('chapters'),
-  getCollection('fieldNotes'),
-  getCollection('recipes'),
-  getCollection('labs'),
-  getCollection('evidence'),
-  getCollection('projects'),
-  getCollection('signal'),
-]);
-const allEntries = [
-  ...chapters, ...fieldNotes, ...recipes, ...labs, ...evidence, ...projects, ...signal,
-];
-const reverseIndex = buildReverseIndex(entriesToContentEntries(allEntries as any));
-const links = getReverseLinks(reverseIndex, d.id);
-const hasReverseLinks = links.referencedBy.length > 0 || links.citedBy.length > 0;
-
-const collectionRoute: Record<string, string> = {
-  chapters: '/book',
-  fieldNotes: '/field-notes',
-  recipes: '/recipes',
-  projects: '/projects',
-  evidence: '/evidence',
-  labs: '/labs',
-  patterns: '/patterns',
-  signal: '/signal',
-};
-
-function linkHref(l: { id: string; collection: string }): string {
-  const base = collectionRoute[l.collection] ?? `/${l.collection}`;
-  return `${base}/${l.id}/`;
-}
-
-function linkLabel(l: { id: string; collection: string }): string {
-  // Use uppercase ID for ids that look like 'fn-001', 'r-001', 'lab-001', etc.
-  // For chapter slugs like '04-multi-agent-without-theater', show 'Ch 4'.
-  const m = l.id.match(/^(\d+)([a-z]?)-/);
-  if (m && l.collection === 'chapters') {
-    return `Ch ${parseInt(m[1], 10)}${m[2].toUpperCase()}`;
-  }
-  return l.id.toUpperCase();
-}
-
-const chapterLabel = d.primaryChapter.startsWith('ch-')
-  ? `Ch ${parseInt(d.primaryChapter.slice(3), 10)}`
-  : d.primaryChapter;
-const dateLong = d.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
-const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`, chapterLabel.toUpperCase()];
+// Newest first, so the way on leads back through the older ones.
+const notes = (await getCollection('fieldNotes'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id))
+  .map((n) => ({ href: `/field-notes/${n.id}/`, title: n.data.title }));
+const next = nextPiece(notes, `/field-notes/${entry.id}/`);
+const allNotes = { href: '/field-notes/', label: 'See all field notes' };
 ---
 
 <PageLayout
@@ -75,77 +37,26 @@ const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`, chapterLabel.
     headline: d.title,
   }}
 >
-  <Reader>
-    <ArticleHeader rubric={`FIELD NOTE · ${d.id.toUpperCase()}`} title={d.title} dek={d.dek} byline={byline} />
+  <ReadingPage>
+    <ReadingHead
+      slot="head"
+      where={{ label: 'Field notes', href: '/field-notes/', note: d.id.toUpperCase() }}
+      title={d.title}
+      dek={d.dek}
+      facts={['Sunil Prakash', longDate(d.date), `${d.readingTime} min`]}
+    />
     {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
     <article class="fn-body prose">
       <slot />
     </article>
     <Sources items={d.sources} />
-    {hasReverseLinks && (
-      <section class="fn-referenced-by">
-        <h2 class="fn-referenced-by__heading">Cited by</h2>
-        <ul class="fn-referenced-by__list">
-          {[...links.referencedBy, ...links.citedBy].map((l) => (
-            <li>
-              <a href={linkHref(l)} class="fn-referenced-by__link">
-                <span class="fn-referenced-by__collection">{l.collection}</span>
-                <span class="fn-referenced-by__id">{linkLabel(l)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-  </Reader>
+    <CitedBy id={d.id} />
+    <NextPiece
+      heading={next ? 'Walk on to the note before this' : 'This is where the notes begin'}
+      title={next?.title}
+      go={next ? { href: next.href, label: 'Read it' } : allNotes}
+      all={next && allNotes}
+    />
+    <BookEnd slot="end" chapter={d.primaryChapter} />
+  </ReadingPage>
 </PageLayout>
-
-<style>
-  .fn-referenced-by {
-    margin-top: var(--space-6);
-  }
-
-  .fn-referenced-by__heading {
-    font-family: var(--font-body);
-    font-size: var(--meta-2);
-    color: var(--soft);
-    margin: 0 0 var(--space-3);
-    font-weight: 500;
-  }
-
-  .fn-referenced-by__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .fn-referenced-by__link {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 3px;
-    transition: color var(--dur-micro) var(--ease-out);
-  }
-
-  .fn-referenced-by__link:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
-  }
-
-  .fn-referenced-by__collection {
-    font-family: var(--font-body);
-    font-size: var(--meta-3);
-    color: var(--soft);
-  }
-
-  .fn-referenced-by__id {
-    font-family: var(--font-body);
-    font-size: var(--body-3);
-  }
-</style>

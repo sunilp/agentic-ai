@@ -1,0 +1,22 @@
+---
+/**
+ * The page every article is read on. Slots: `head` for the painting and title, `rail` for a list
+ * on the left if the section has one, the text itself, and `end` for the book.
+ */
+import Vine from './Vine.astro';
+import '~/styles/ruins/reading.css';
+
+interface Props { vine?: boolean }
+const { vine = true } = Astro.props;
+const rail = Astro.slots.has('rail');
+---
+
+<div class:list={['reading', rail && 'reading--rail']}>
+  <slot name="head" />
+  <div class="reading__page">
+    {rail && <aside class="reading__rail"><slot name="rail" /></aside>}
+    <div class="reading__main"><slot /></div>
+    {vine && <Vine />}
+  </div>
+  <slot name="end" />
+</div>

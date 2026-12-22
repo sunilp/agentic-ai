@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import { buildReverseIndex, getReverseLinks } from '~/lib/cross-links';
+import { entriesToContentEntries } from '~/lib/content-helpers';
+
+/** The pages that point at this one. Nothing shows when none do. */
+interface Props { id: string }
+const { id } = Astro.props;
+
+const KINDS = {
+  chapters: ['Chapter', '/book'], fieldNotes: ['Field note', '/field-notes'], recipes: ['Recipe', '/recipes'],
+  labs: ['Lab', '/labs'], evidence: ['Evidence', '/evidence'], projects: ['Project', '/projects'], signal: ['Signal', '/signal'],
+} as const;
+type Kind = keyof typeof KINDS;
+
+const all = (await Promise.all((Object.keys(KINDS) as Kind[]).map((k) => getCollection(k)))).flat();
+const { referencedBy, citedBy } = getReverseLinks(buildReverseIndex(entriesToContentEntries(all as any)), id);
+const links = [...referencedBy, ...citedBy].map((l) => {
+  const [kind, base] = KINDS[l.collection as Kind];
+  return { kind, href: `${base}/${l.id}/`, title: all.find((e) => e.collection === l.collection && e.id === l.id)!.data.title };
+});
+---
+{links.length > 0 && (
+  <section class="linked">
+    <h2>Cited by</h2>
+    <ul>{links.map((l) => <li>{l.kind}: <a href={l.href}>{l.title}</a></li>)}</ul>
+  </section>
+)}

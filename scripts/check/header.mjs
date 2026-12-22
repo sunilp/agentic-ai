@@ -38,7 +38,7 @@ const phoneMenu = async (page) => {
 /** A link inside the page must leave its heading clear of everything that stays on screen. */
 const anchor = async (page) => {
   const id = await page.evaluate(() => {
-    const links = [...document.querySelectorAll('.section-anchors a, .gov-rail .gov-nav__sections a, .chapter-sidebar a')]
+    const links = [...document.querySelectorAll('.section-anchors a, .reading__rail .gov-nav__sections a, .chapter-sidebar a')]
       .filter((a) => a.checkVisibility() && a.hash && document.getElementById(a.hash.slice(1)));
     const link = links[Math.min(2, links.length - 1)];
     link?.setAttribute('data-try', '');
