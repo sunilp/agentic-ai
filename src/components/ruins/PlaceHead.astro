@@ -1,0 +1,29 @@
+---
+/**
+ * The top of a section page: its place close up on one side, the words on the other.
+ * The slot takes the page's own buttons and facts.
+ */
+import { PLACES, type PlaceId } from '~/data/places';
+import Painting from './Painting.astro';
+import '~/styles/ruins/place.css';
+
+interface Props {
+  place: PlaceId;
+  title: string;
+  dek?: string;
+}
+const { place, title, dek } = Astro.props;
+const { side, close, line, monument } = PLACES.find((p) => p.id === place)!;
+const [x, y, near] = close!;
+---
+
+<header class:list={['place-head', `place-head--${side}`]}>
+  <div class="place-head__painting" style={`--x: ${x}; --y: ${y}; --near: ${near}`}><Painting place={place} eager /></div>
+  <div class="place-head__words">
+    <h1>{title}</h1>
+    <p class="place-head__line">{line}</p>
+    {dek && <p class="place-head__dek">{dek}</p>}
+    <slot />
+    <p class="place-head__real">{monument}</p>
+  </div>
+</header>

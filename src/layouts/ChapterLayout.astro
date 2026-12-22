@@ -101,7 +101,6 @@ const collectionRoute: Record<string, string> = {
         ) : (
           <BuyCard
             compact
-            kicker="Preview"
             title="This page is a preview. The full chapter is in the book."
             text="Below: what the chapter covers, and where its working code lives."
             location="chapter-preview"
@@ -115,8 +114,7 @@ const collectionRoute: Record<string, string> = {
 
         {free && nextIsBookOnly && next && (
           <BuyCard
-            kicker="Next in the book"
-            title={next.data.title}
+            title={`Next in the book: ${next.data.title}`}
             text={next.data.description}
             location="chapter-end"
             secondary={{ href: `/book/${next.id}/`, label: 'See what it covers' }}

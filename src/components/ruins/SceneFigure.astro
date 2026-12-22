@@ -1,0 +1,17 @@
+---
+/** A small scene drawn from one of Sunil's pieces, with a line about it and a link to it. */
+import { SCENES, type SceneId } from '~/data/scenes';
+import '~/styles/ruins/place.css';
+
+interface Props { scene: SceneId }
+const s = SCENES[Astro.props.scene];
+---
+
+<figure class="scene-figure">
+  <img src={`/assets/ruins/scene-${s.id}.webp`} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" />
+  <figcaption>
+    <h2>{s.title}</h2>
+    <p>{s.words}</p>
+    <p><a class="link" href={s.href}>{s.link}</a></p>
+  </figcaption>
+</figure>

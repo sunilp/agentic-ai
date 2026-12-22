@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import EntryList from '~/components/universal/EntryList.astro';
 
 const entries = (await getCollection('fieldNotes')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -16,10 +19,21 @@ const items = entries.map((e) => ({
   title="Field Notes — Agent Engineering Lab"
   description="Field Notes on building agents that survive contact with reality."
 >
+  <PlaceHead
+    place="field-notes"
+    title="Field Notes"
+    dek="Notes from inside the work of building agents that survive contact with reality."
+  >
+    {items.length > 0 && (
+      <p class="place-head__note">The newest: <a href={items[0].href}>{items[0].title}</a></p>
+    )}
+  </PlaceHead>
+  <SceneFigure scene="lisbon" />
+
   <Container maxWidth="1080px">
-    <IndexHeader title="Field Notes" dek="Notes from inside the work of building agents that survive contact with reality." />
     {items.length === 0 ? <p class="index-empty">No Field Notes published yet.</p> : <EntryList items={items} lead label="Field Notes, newest first" />}
   </Container>
+  <WalkOn {...neighbours('field-notes')} view />
 </PageLayout>
 
 <style>

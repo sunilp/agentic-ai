@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import PatternWheel from '~/components/islands/PatternWheel.svelte';
 import { ENTRIES, REFERENCED, byLayer, counts, type Entry } from '~/data/pattern-language';
 import { placeEntries } from '~/lib/pattern-wheel';
@@ -69,13 +72,18 @@ const patternTermSet = {
   description="A pattern language for shipping agentic systems. Authority, control and evidence patterns, each with its forces, its boundary and its attribution."
   ogImage="/assets/og/patterns.png"
 >
-  <Container>
-    <IndexHeader
-      title="Patterns"
-      dek={`A pattern language for shipping agentic systems. ${c.total} entries: ${c.patterns} patterns and ${c.antiPatterns} anti-patterns. ${c.documented} keep an established name, ${c.restated} are named here after a prior description, and ${c.proposed} are proposed.`}
-    />
+  <PlaceHead
+    place="patterns"
+    title="Patterns"
+    dek={`A pattern language for shipping agentic systems. ${c.total} entries: ${c.patterns} patterns and ${c.antiPatterns} anti-patterns. ${c.documented} keep an established name, ${c.restated} are named here after a prior description, and ${c.proposed} are proposed.`}
+  >
+    <p class="acts"><a class="btn" href="#wheel">Turn the wheel</a></p>
+  </PlaceHead>
+  <SceneFigure scene="costume" />
 
-    <PatternWheel client:visible essaySlugs={essaySlugs} />
+  <Container>
+
+    <div id="wheel"><PatternWheel client:visible essaySlugs={essaySlugs} /></div>
 
     <section class="pat-statuses">
       <dl>
@@ -139,6 +147,7 @@ const patternTermSet = {
       </ul>
     </section>
   </Container>
+  <WalkOn {...neighbours('patterns')} view />
 
   <script type="application/ld+json" set:html={JSON.stringify(patternTermSet)} />
 </PageLayout>

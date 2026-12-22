@@ -118,6 +118,13 @@ const begin = (walk: HTMLElement) => {
     try { history.replaceState({ ...history.state, walk: progress }, ''); } catch { /* the browser may refuse; Back then starts from its own guess */ }
   };
 
+  /** Gives the painting on screen the name the section page uses for its own, so the browser moves one into the other. */
+  const moveCloser = (which: (p: (typeof places)[number]) => boolean = () => true) => {
+    const here = places.find((p) => which(p) && p.words.some((w) => w.dataset.seen !== undefined));
+    here?.scene.style.setProperty('view-transition-name', 'place');
+    return here;
+  };
+
   const fromHash = () => places.findIndex((p) => p.el.id === location.hash.slice(1));
   /** Where you already are on the stacked page, if you scrolled before the walk was ready. */
   const fromScroll = () => places.reduce((n, p, i) => (p.el.getBoundingClientRect().top < innerHeight * 0.4 ? i : n), 0);
@@ -131,6 +138,11 @@ const begin = (walk: HTMLElement) => {
   walk.dataset.walk = 'on';
   if (!measure()) { undo(); return; }
   if (arrive === undefined) paint(); else goTo(arrive);
+  if (history.state?.walk !== undefined) {
+    // Coming back from a section, its painting moves away again.
+    const here = moveCloser();
+    setTimeout(() => here?.scene.style.removeProperty('view-transition-name'), 1000);
+  }
 
   let frame = 0;
   addEventListener('scroll', () => {
@@ -155,8 +167,10 @@ const begin = (walk: HTMLElement) => {
 
   addEventListener('hashchange', () => { if (fromHash() >= 0) goTo(spotFor(fromHash(), stops)); }, { signal });
   document.addEventListener('astro:before-preparation', (e) => {
+    const { navigationType, to } = e as Event & { navigationType?: string; to?: URL };
     // On Back and Forward the history entry has already changed, and this is not ours to write to.
-    if ((e as Event & { navigationType?: string }).navigationType !== 'traverse') remember();
+    if (navigationType !== 'traverse') remember();
+    moveCloser((p) => !!to && p.el.querySelector<HTMLAnchorElement>('.btn')?.pathname === to.pathname);
   }, { signal });
 
   // The browser scrolls to an address's #place once more when the page has loaded. Stand still through that.

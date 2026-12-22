@@ -26,7 +26,7 @@
 .machine-figure__drawing { min-width: 0; overflow-x: auto; }
 .machine-figure__drawing .machine { min-width: 720px; }
 @media (min-width: 1240px) { .machine-figure__grid { grid-template-columns: minmax(0, 1fr) 240px; } }
-.machine-panel { border-left: 3px solid var(--accent); background: var(--tint); padding: 12px 14px; }
+.machine-panel { background: var(--tint); padding: 16px 18px; }
 .machine-panel__k { font: 500 var(--meta-3)/1.4 var(--font-body); color: var(--soft); margin: 10px 0 2px; }
 .machine-panel__k:first-child { margin-top: 0; }
 .machine-panel__t { font-family: var(--font-display); font-size: 20px; line-height: 1.25; margin: 0 0 4px; }

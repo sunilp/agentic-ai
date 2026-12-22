@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
-import IndexHeader from '~/components/universal/IndexHeader.astro';
+import PlaceHead from '~/components/ruins/PlaceHead.astro';
+import SceneFigure from '~/components/ruins/SceneFigure.astro';
+import WalkOn from '~/components/ruins/WalkOn.astro';
+import { neighbours } from '~/data/places';
 import BuyCard from '~/components/universal/BuyCard.astro';
 import { AMAZON_URL, BOOK_TITLE, CODE_REPO, chapterNumber, isFree, parsePreview } from '~/lib/book';
 
@@ -36,24 +39,29 @@ const bookSchema = {
   title={`${BOOK_TITLE}: the book`}
   description={`A field guide to building reliable, evaluable, production-grade agent systems. ${chapters.length} chapters. ${free.length} are free to read here in full.`}
 >
+  <PlaceHead
+    place="book"
+    title={BOOK_TITLE}
+    dek="A field guide to building reliable, evaluable, production-grade agent systems. It teaches you when to build an agent, when not to, and how to make the ones you build hold up in production."
+  >
+    <div class="book-get">
+      <a class="book-cover" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-cover">
+        <img src="/assets/images/book-cover.jpg" alt={`${BOOK_TITLE}, book cover`} loading="eager" width="320" height="480" />
+      </a>
+      <div>
+        <p class="acts">
+          <a class="btn" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-hero">Get the book on Amazon</a>
+          <a class="link" href={`/book/${firstFree.id}/`}>Read {free.length} chapters free</a>
+        </p>
+        <p class="place-head__note">
+          {chapters.length} chapters. {free.length} are free to read here, in full. The other {locked.length} are in the book, each with a preview below.
+        </p>
+      </div>
+    </div>
+  </PlaceHead>
+  <SceneFigure scene="candle" />
+
   <Container>
-    <IndexHeader
-      title={BOOK_TITLE}
-      dek="A field guide to building reliable, evaluable, production-grade agent systems. It teaches you when to build an agent, when not to, and how to make the ones you build hold up in production."
-    >
-      <div class="book-cta">
-        <a class="book-btn book-btn--primary" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-hero">Get the book on Amazon</a>
-        <a class="book-btn" href={`/book/${firstFree.id}/`}>Read {free.length} chapters free</a>
-      </div>
-      <p class="book-facts">
-        {chapters.length} chapters. {free.length} are free to read here, in full. The other {locked.length} are in the book, each with a preview below.
-      </p>
-      <div slot="aside" class="book-cover">
-        <a href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-cover">
-          <img src="/assets/images/book-cover.jpg" alt={`${BOOK_TITLE}, book cover`} loading="eager" width="320" height="480" />
-        </a>
-      </div>
-    </IndexHeader>
 
     <section class="book-why" aria-label="What you get">
       <div>
@@ -125,7 +133,7 @@ const bookSchema = {
                       )}
                       {preview.code && <p class="book-row__code">Working code: <a href={preview.code.href}><code>{preview.code.label}</code> on GitHub</a></p>}
                       <p class="book-row__actions">
-                        <a class="book-btn book-btn--primary book-btn--small" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-row">Get the book on Amazon</a>
+                        <a class="btn btn--small" href={AMAZON_URL} target="_blank" rel="noopener noreferrer" data-buy="book-row">Get the book on Amazon</a>
                         {(preview.points.length > 0 || preview.code) && <a class="book-row__preview" href={`/book/${c.id}/`}>Open the preview page</a>}
                       </p>
                     </div>
@@ -139,7 +147,6 @@ const bookSchema = {
     </section>
 
     <BuyCard
-      kicker="The rest of the book"
       title={`The other ${locked.length} chapters are in the book.`}
       text="Tools and the agent loop, workflows before agents, multi-agent systems, human oversight, evaluation, deployment, governance, security, memory and agent protocols."
       location="book-end"
@@ -154,26 +161,17 @@ const bookSchema = {
       </p>
     </section>
   </Container>
+  <WalkOn {...neighbours('book')} view />
 
   <script type="application/ld+json" set:html={JSON.stringify(bookSchema)} />
 </PageLayout>
 
 <style>
-  .book-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-  .book-btn {
-    display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--ink);
-    font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.2; color: var(--ink);
-    transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-  }
-  .book-btn:hover { color: var(--accent); border-color: var(--accent); }
-  .book-btn--primary { background: var(--ink); color: var(--page); }
-  .book-btn--primary:hover { background: var(--accent); border-color: var(--accent); color: var(--page); }
-  .book-btn--small { padding: 9px 16px; font-size: 16px; }
-  .book-facts { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: var(--soft); margin: var(--space-4) 0 0; max-width: 52ch; }
-
-  .book-cover img { display: block; width: 230px; height: auto; box-shadow: 0 12px 28px rgb(23 48 31 / 0.14); transition: transform var(--dur-micro) var(--ease-out); }
-  .book-cover a:hover img { transform: translateY(-2px); }
-  @media (max-width: 859px) { .book-cover img { width: 170px; } }
+  .book-get { display: flex; gap: 24px; align-items: flex-start; margin-top: 26px; }
+  .book-get .acts { margin: 0; }
+  .book-cover { flex: none; }
+  .book-cover img { display: block; width: clamp(92px, 8vw, 128px); height: auto; box-shadow: 0 10px 26px rgb(23 48 31 / 0.28); }
+  @media (max-width: 430px) { .book-get { gap: 18px; } .book-get .btn { padding: 8px 16px; font-size: 17px; } }
 
   .book-why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-5) var(--space-7); margin: 0 0 var(--space-7); }
   .book-why h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin: 0 0 var(--space-2); }
@@ -184,10 +182,12 @@ const bookSchema = {
   .book-contents__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5); border-top: 1px solid var(--ink); padding-top: var(--space-5); }
   .book-contents__head h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--display-2); margin: 0; }
   .book-key { font-family: var(--font-body); font-size: 16px; color: var(--soft); margin: 0; }
-  .book-tag { font-family: var(--font-body); font-style: italic; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; margin: 0 4px 0 10px; white-space: nowrap; }
-  .book-tag--free { color: var(--accent); border-color: var(--accent); margin-left: 0; }
+  .book-tag { font-weight: 600; color: var(--ink); }
+  .book-tag:not(:first-child) { margin-left: 14px; }
+  .book-tag--free { color: var(--accent); }
 
   .book-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
+  .book-part:last-child { border-bottom: 0; }
   @media (min-width: 900px) {
     .book-part { grid-template-columns: 250px minmax(0, 1fr); gap: var(--space-8); }
     .book-part__header { position: sticky; top: calc(var(--stuck) + 24px); align-self: start; }
@@ -217,7 +217,7 @@ const bookSchema = {
   .book-row--locked .book-row__state::after { content: ' +'; font-style: normal; color: var(--accent); }
   .book-row--locked details[open] .book-row__state::after { content: ' \2212'; }
   .book-row--locked summary:hover .book-row__title, .book-row--locked details[open] .book-row__title { color: var(--ink); }
-  .book-row__more { margin: 0 0 var(--space-4) 44px; padding: var(--space-4) var(--space-5); background: var(--white); border: 1px solid var(--line); border-left: 2px solid var(--accent); }
+  .book-row__more { margin: 0 0 var(--space-4) 44px; }
   .book-row__more p { margin: 0; }
   .book-row__more-h { font-family: var(--font-display); font-size: 18px; margin-bottom: var(--space-2) !important; }
   .book-row__more ul { margin: 0 0 var(--space-3); padding-left: 1.1em; }
