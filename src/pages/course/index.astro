@@ -13,7 +13,7 @@ import { neighbours } from '~/data/places';
 import {
   COURSE_TITLE, COURSE_BOOK, COURSE_CHANNEL, COURSE_REPO,
 } from '~/lib/course';
-import { first, lessons, upcomingTime } from './_lessons';
+import { first, lessons, upcoming } from './_lessons';
 import { READING } from './_book';
 import { AMAZON_URL } from '~/lib/book';
 
@@ -39,7 +39,7 @@ const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
 
   <section class="course-lessons" aria-labelledby="lessons-h">
     <h2 id="lessons-h" class="visually-hidden">Lessons</h2>
-    <Staircase lessons={lessons.map((l) => ({ ...l, out: upcomingTime(l) }))} planned={9} />
+    <Staircase lessons={lessons.map((l) => ({ ...l, out: upcoming(l) }))} planned={9} />
   </section>
 
   <Container maxWidth="1080px">

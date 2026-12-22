@@ -2,9 +2,11 @@ import { COURSE_REPO, lessonByN, type Lesson as BaseLesson } from '~/lib/course'
 import poster2 from './lesson-2/_poster.webp';
 import poster3 from './lesson-3/_poster.webp';
 
+/** releaseAt: 'soon' is for a lesson that is not out and has no date yet. */
 export type Lesson = BaseLesson & { releaseAt?: string };
 
 export function isOut(lesson: Lesson) {
+  if (lesson.releaseAt === 'soon') return false;
   return !lesson.releaseAt || new Date(lesson.releaseAt) <= new Date();
 }
 
@@ -16,9 +18,10 @@ const releaseFormat = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
 });
 
-export function upcomingTime(lesson: Lesson) {
+export function upcoming(lesson: Lesson) {
   if (!lesson.releaseAt || isOut(lesson)) return null;
-  return `${releaseFormat.format(new Date(lesson.releaseAt))} IST`;
+  if (lesson.releaseAt === 'soon') return 'Coming soon';
+  return `Out ${releaseFormat.format(new Date(lesson.releaseAt))} IST`;
 }
 
 export const first: Lesson = { ...lessonByN(1), videoId: '3ZSdMGGbaEU' };
@@ -37,7 +40,7 @@ export const second: Lesson = {
 
 export const third: Lesson = {
   n: 3,
-  releaseAt: '2026-12-23T16:00:00Z',
+  releaseAt: 'soon',
   title: 'How an Agent Finds What It Needs (RAG and Beyond)',
   href: '/course/lesson-3/',
   videoId: 'cIJZxRxGhoE',
