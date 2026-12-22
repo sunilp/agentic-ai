@@ -94,11 +94,6 @@ const projects = defineCollection({
     tagline: z.string(),
     description: z.string(),
     architecture: z.string(),
-    evalStats: z.object({
-      accuracy: z.string(),
-      avgCost: z.string(),
-      latencyP50: z.string(),
-    }),
     repoUrl: z.string().url(),
     liveDemoUrl: z.string().url().optional(),
     tryAgentTraceFile: z.string().optional(),
@@ -115,19 +110,13 @@ const evidence = defineCollection({
     id: z.string(),
     title: z.string(),
     description: z.string(),
-    heroStats: z.array(z.object({
-      value: z.string(),
-      label: z.string(),
-      color: z.enum(['default', 'accent']).default('default'),
-    })),
-    chartData: z.string().optional(),
-    methodology: z.string(),
-    measuredOn: z.coerce.date(),
+    // Only a measured page gives results, and it names the files in this repo that hold them.
+    status: z.enum(['measured', 'example', 'withdrawn']),
+    corrected: z.coerce.date().optional(),
+    heroStats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    measuredOn: z.coerce.date().optional(),
     model: z.string().optional(),
-    downloads: z.array(z.object({
-      label: z.string(),
-      href: z.string(),
-    })),
+    downloads: z.array(z.object({ label: z.string(), file: z.string() })).default([]),
   }),
 });
 

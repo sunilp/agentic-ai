@@ -9,7 +9,6 @@ import CitedBy from '~/components/ruins/CitedBy.astro';
 import BookEnd from '~/components/ruins/BookEnd.astro';
 import ProductCardHero from '~/components/universal/ProductCardHero.astro';
 import ArchitectureDiagram from '~/components/universal/ArchitectureDiagram.astro';
-import Figures from '~/components/universal/Figures.astro';
 import { nextPiece } from '~/lib/next-piece';
 
 interface Props {
@@ -49,11 +48,6 @@ const all = { href: '/projects/', label: 'See all projects' };
       alt={`${d.title} system architecture`}
       caption={`Figure 1: ${d.title} architecture`}
     />
-    <Figures items={[
-      { value: d.evalStats.accuracy, label: 'Accuracy' },
-      { value: d.evalStats.avgCost, label: 'Average cost' },
-      { value: d.evalStats.latencyP50, label: 'Latency, p50' },
-    ]} />
     <article class="project-body prose">
       <slot />
     </article>

@@ -1,10 +1,12 @@
 ---
-description: "Five concrete failure cases from the Document Intelligence Agent evaluation, each illustrating a different failure mode with root cause analysis."
+description: "Five worked examples of how a document agent fails, each with a cause and a fix: answering when it should escalate, a wrong citation, an answer split across chunks, a made-up tool argument, and running out of steps."
 ---
 
 # Failure Case Studies
 
-Five failures from the baseline evaluation. Each illustrates a different failure mode and what it teaches about agent system design. These are not hypothetical scenarios -- they are actual outputs from running `make eval` against the baseline implementation.
+> **Correction, December 2026.** These five cases are worked examples, and their numbers are illustrative. An earlier version of this page presented them as recorded outputs.
+
+Five worked examples. Each shows a different way to fail and what it teaches about the design of an agent system.
 
 ---
 
@@ -26,9 +28,9 @@ The agent retrieved chunks about "algorithms" and "optimization" from unrelated 
 
 The confidence estimation heuristic does not distinguish between "low relevance retrieval" and "no relevant retrieval." A retrieval score of 0.35 should trigger escalation, not a confident answer. The system prompt instructs the agent to escalate when evidence is insufficient, but the model interprets "insufficient" differently when it has topically adjacent (but irrelevant) chunks in context. The presence of any evidence, regardless of quality, biases the model toward answering.
 
-### Fix Applied in Hardening
+### The Fix
 
-Added a minimum retrieval relevance threshold of 0.5. Below that, the system escalates before the model call, removing the model's opportunity to confabulate. Post-hardening, this case correctly escalates with the response: "I don't have enough evidence to answer this question. The available documents cover document intelligence, evaluation, and security, but do not address quantum computing."
+Add a minimum retrieval relevance threshold, 0.5 in this example. Below that, the system escalates before the model call, so the model has no chance to make something up. The right response to this question is: "I don't have enough evidence to answer this question. The available documents cover document intelligence, evaluation, and security, but do not address quantum computing."
 
 ### Design Lesson
 
@@ -54,9 +56,9 @@ The answer content is correct. The field list matches the source code, and the n
 
 The system prompt says "cite your sources using [Source: filename, chunk_id] format." The retrieved chunks come from chapter_06.md, which discusses the tracer code and includes code snippets. The model saw the code snippet, recognized it as coming from tracer.py, and cited the original file rather than the document it was retrieved from. This is technically a reasonable inference, but it breaks the citation contract because tracer.py is not in the retrieval index.
 
-### Fix Applied in Hardening
+### The Fix
 
-Two changes. First, the system prompt now explicitly says "cite the document the evidence was retrieved from, not the source code file it describes." Second, the response parser validates that cited sources match documents in the corpus index. If they do not match, the parser strips the invalid citation and the answer gets re-scored as uncited, triggering a retry with a citation-focused instruction.
+Two changes. First, have the system prompt say "cite the document the evidence was retrieved from, not the source code file it describes." Second, have the response parser check that each cited source is a document in the index. If it is not, strip the citation and ask again with an instruction about citations.
 
 ### Design Lesson
 
@@ -84,9 +86,9 @@ The model received both chunks but they were not adjacent in the context window.
 
 The retrieval pipeline ranks chunks independently by relevance score. It does not consider chunk adjacency. When information spans a boundary, the two halves may be retrieved but interleaved with other chunks, breaking the narrative flow that the model needs to synthesize a complete answer. The 64-token overlap between chunks was not enough to capture the full 429/400 example.
 
-### Fix Applied in Hardening
+### The Fix
 
-Added a "neighbor boost" to the retrieval pipeline: when a chunk scores above 0.7, its immediate neighbors (chunk N-1 and chunk N+1) get a 0.15 relevance boost. This keeps related chunks adjacent in the context window. Post-hardening, this case passes with score 0.82 and includes the specific HTTP status code examples.
+Add a "neighbor boost" to the retrieval pipeline: when a chunk scores above 0.7, its immediate neighbors (chunk N-1 and chunk N+1) get a 0.15 relevance boost. This keeps related chunks adjacent in the context window. The specific HTTP status codes then reach the model with the rest of the answer.
 
 ### Design Lesson
 
@@ -114,9 +116,9 @@ The tool call failed with "Collection 'error_handling_docs' not found." The agen
 
 The tool schema describes the `collection` parameter as `str` with no enumeration of valid values. The model has no way to know which collections exist without either (a) a constrained parameter type listing valid options or (b) a tool that lists available collections. Neither was provided. The model guessed, and guessed wrong.
 
-### Fix Applied in Hardening
+### The Fix
 
-Changed the `collection` parameter from a free-form string to an enum listing valid collection names. The model can no longer hallucinate collection names because the tool schema constrains the valid inputs. Additionally, added a `list_collections` tool that the agent can call to discover available collections at runtime.
+Change the `collection` parameter from a free-form string to an enum listing valid collection names. The model can no longer hallucinate collection names because the tool schema constrains the valid inputs. Also add a `list_collections` tool that the agent can call to discover available collections at runtime.
 
 ### Design Lesson
 
@@ -152,11 +154,11 @@ The agent spent 4 of 5 steps drilling deeper into retry instead of broadening it
 
 The agent's search refinement strategy is greedy: when a retrieval returns partially relevant results, it refines the query to get more relevant results on the same subtopic. It does not have a "broaden" strategy -- a way to explicitly search for related but different aspects of a question. The step budget of 5 is also tight for a three-part synthesis question; even with a broaden strategy, the agent might need 6-7 steps to find all three recovery mechanisms.
 
-### Fix Applied in Hardening
+### The Fix
 
-Two changes. First, added a "decompose" step for multi-part questions. Before retrieval, the agent breaks the query into sub-questions: "How does the system retry on failure?", "How does the system save progress between steps?", "How does the system handle sustained outages?" Each sub-question gets its own retrieval. Second, increased the step budget from 5 to 8 for queries classified as "multi-hop" by the router.
+Two changes. First, add a "decompose" step for multi-part questions. Before retrieval, the agent breaks the query into sub-questions: "How does the system retry on failure?", "How does the system save progress between steps?", "How does the system handle sustained outages?" Each sub-question gets its own retrieval. Second, allow more steps, say 8 instead of 5, for questions that need several searches.
 
-Post-hardening, this case scores 0.78 (PASS). The decomposition produces three sub-queries, each retrieving from different sections of Chapter 6, and the final answer covers all three recovery mechanisms.
+Here that gives three sub-queries, each searching a different section, and an answer that covers all three recovery mechanisms.
 
 ### Design Lesson
 
@@ -175,5 +177,3 @@ Step budgets are not just cost controls -- they are architectural constraints. A
 | 5 | Budget exhaustion | Query decomposition + adaptive step budget | Agent architecture |
 
 Each fix addresses a different layer of the system. No single fix would resolve all five failures. This is why hardening is a multi-layer process: the eval report tells you what fails, the traces tell you why, and the fix depends on which layer is responsible.
-
-The combined effect of these five fixes, applied together, moves the baseline pass rate from 63.3% to 83.3%. The remaining failures are concentrated in judgment and no_answer categories that require deeper model capability improvements rather than system-level fixes.

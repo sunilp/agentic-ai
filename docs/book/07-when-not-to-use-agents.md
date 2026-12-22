@@ -21,10 +21,7 @@ This chapter is about recognizing the specific conditions under which autonomy a
 
 ## Code companion
 
-This chapter is primarily conceptual, but references the comparison data from earlier chapters:
-
-- [Architecture Comparison](../proof/workflow-vs-agent-comparison.md) -- workflow vs agent metrics
-- [Failure Case Studies](../proof/failure-cases.md) -- where agents failed and simpler approaches succeeded
+This chapter is about judgment, so it has no code of its own. [Failure Case Studies](../proof/failure-cases.md) has worked examples of how an agent fails.
 
 ## Get the full chapter
 

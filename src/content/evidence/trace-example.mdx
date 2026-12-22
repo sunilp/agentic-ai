@@ -1,27 +1,18 @@
 ---
 id: trace-example
 title: Trace Examples
-description: Annotated traces of three Document Intelligence Agent runs showing every step with timing, tokens, and decision points. Covers a clean pass, an escalation failure, and a multi-step tool-using run. Demonstrates how to read traces to diagnose retrieval, decision, and cost issues.
-heroStats:
-  - value: '3,240'
-    label: 'Tokens — multi-step trace (Trace 3)'
-    color: 'accent'
-  - value: '4,280ms'
-    label: 'Latency — multi-step trace (Trace 3)'
-    color: 'default'
-methodology: Three representative traces selected from the baseline evaluation run. Each trace logged via src/ch06/tracer.py with full span data including retrieval scores, token counts, and per-call timing. Traces chosen to illustrate distinct execution patterns.
-measuredOn: 2026-03-26
-model: gpt-4o
-downloads:
-  - label: 'trace_TD001.json'
-    href: 'https://github.com/sunilp/agentic-ai/raw/main/code/ch06/traces/trace_TD001.json'
-  - label: 'trace_NA002.json'
-    href: 'https://github.com/sunilp/agentic-ai/raw/main/code/ch06/traces/trace_NA002.json'
-  - label: 'trace_TD002.json'
-    href: 'https://github.com/sunilp/agentic-ai/raw/main/code/ch06/traces/trace_TD002.json'
+description: 'Three worked examples of an agent trace, with timing, tokens and decision points: a clean pass, a failure to escalate, and a run that uses a tool. They show how to read a trace.'
+status: example
+corrected: 2026-12-23
 ---
 
-Three traced agent runs from the baseline evaluation. Each illustrates a different execution pattern: a clean pass, a failure, and a multi-step tool-using run.
+import Callout from '~/components/universal/Callout.astro';
+
+<Callout type="warn" label="Correction, December 2026">
+These three traces are worked examples, and their numbers are illustrative. An earlier version of this page presented them as recorded runs.
+</Callout>
+
+Three worked examples. Each shows a different pattern: a clean pass, a failure, and a run of several steps that uses a tool.
 
 ---
 
@@ -237,4 +228,4 @@ These three traces illustrate the three questions you should ask when reviewing 
 
 3. **Where did the time and tokens go?** In all three traces, model calls dominate. Retrieval and tool execution are fast. Context assembly is negligible. If you need to optimize latency, optimize the model call (shorter context, faster model, or caching).
 
-The trace format used here matches the `Tracer` output from `src/ch06/tracer.py`. In production, these traces would be stored as JSON and queryable through whatever observability stack you use. The human-readable format above is what `make trace-report` produces for review.
+The trace format used here matches the `Tracer` output from `src/ch06/tracer.py`. In production, these traces would be stored as JSON and queryable through whatever observability stack you use.

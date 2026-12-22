@@ -13,7 +13,7 @@ You have built an agent. You have opinions about whether it works. But opinions 
 - **Reliability** -- retries, checkpointing, crash recovery, graceful degradation
 - **Cost management** -- token profiling, budget controls, architecture-level cost optimization
 - **Security** -- prompt injection, tool abuse, data exfiltration, least privilege enforcement
-- **Before and after hardening** -- concrete metrics showing the difference
+- **Before and after hardening** -- what each control changes
 - **Failure modes in this chapter's code** -- what breaks during hardening
 
 ## Code companion
@@ -26,7 +26,7 @@ The working code for this chapter is in [`src/ch06/`](https://github.com/sunilp/
 - `cost_profiler.py` -- Token and cost tracking
 - `security.py` -- Prompt injection and tool abuse detection
 
-See the [Baseline Eval Report](../proof/baseline-eval-report.md) and [Failure Case Studies](../proof/failure-cases.md) for real evaluation data.
+See [Failure Case Studies](../proof/failure-cases.md) for worked examples.
 
 ## Get the full chapter
 

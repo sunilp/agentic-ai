@@ -7,23 +7,20 @@ import BookEnd from '~/components/ruins/BookEnd.astro';
 import '~/styles/ruins/ledger.css';
 
 const entries = (await getCollection('projects')).sort((a, b) => a.data.title.localeCompare(b.data.title));
-const measured = (s: { accuracy: string; avgCost: string; latencyP50: string }) =>
-  [[s.accuracy, 'accuracy'], [s.avgCost, 'average cost'], [s.latencyP50, 'latency, p50']].filter(([v]) => v !== 'N/A');
 ---
 
 <PageLayout
   title="Projects — Agent Engineering Lab"
-  description="Production-grade agent systems built incrementally through the book."
+  description="Agent systems built step by step through the book, with their code."
 >
   <ReadingPage wide>
-    <ReadingHead slot="head" title="Projects" dek="Production-grade agent systems built incrementally through the book." />
+    <ReadingHead slot="head" title="Projects" dek="Agent systems built step by step through the book, with their code." />
     <div class="ledger">
       {entries.map((e) => (
         <section class="ledger__entry">
           <h2 class="ledger__name"><a href={`/projects/${e.data.slug}/`}>{e.data.title}</a></h2>
           <div class="ledger__what">
             <p>{e.data.tagline}</p>
-            <ul class="ledger__facts">{measured(e.data.evalStats).map(([value, what]) => <li><b>{value}</b> {what}</li>)}</ul>
           </div>
         </section>
       ))}
