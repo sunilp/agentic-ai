@@ -56,9 +56,9 @@ def make(job):
         return [save(wide(im, 132), f'coin-{name}-132', 12, best=90), save(wide(im, 400), f'coin-{name}-400', 70, best=88)]
     if name == 'vine':
         return [save(cut.vine(painted('vine')), 'vine', 215)]
-    if name == 'frame':
-        im = wide(cut.frame(painted('frame')), 940)
-        return [save(im, 'frame', 80), 'its opening, in % of the frame (for Framed.astro): ' + ' '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
+    if kind == 'window':
+        im = wide(cut.window(painted(f'window-{name}')), 1000)
+        return [save(im, f'window-{name}-1000', 130, best=82), save(wide(im, 760), f'window-{name}-760', 80, best=80), '  for src/data/windows.ts: opening ' + ', '.join(f'{100 * n:.2f}' for n in cut.opening(im))]
     if name == 'slab':
         return [save(wide(painted('slab').convert('RGB'), 1200), 'slab', 80, best=84)]
     cover = Image.open(OUT.parent / 'images/book-cover.jpg').convert('RGB')
@@ -69,7 +69,7 @@ if __name__ == '__main__':
     art, only = sys.argv[1], set(sys.argv[2:])
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = [(art, 'painting', p) for p in PAINTINGS] + [(art, 'column', c) for c in ('west', 'east')] \
-        + [(art, 'scene', s) for s in SCENES] + [(art, 'coin', c) for c in ('front', 'back')] + [(art, 'other', o) for o in ('vine', 'slab', 'book', 'frame')]
+        + [(art, 'scene', s) for s in SCENES] + [(art, 'coin', c) for c in ('front', 'back')] + [(art, 'other', o) for o in ('vine', 'slab', 'book')] + [(art, 'window', w) for w in ('wall', 'balcony', 'facade')]
     unknown = only - {j[2] for j in jobs}
     if unknown:
         sys.exit(f'no picture called {", ".join(sorted(unknown))}')

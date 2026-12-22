@@ -6,21 +6,20 @@
 import PageLayout from '~/layouts/PageLayout.astro';
 import Container from '~/components/layout/Container.astro';
 import PlaceHead from '~/components/ruins/PlaceHead.astro';
-import Framed from '~/components/ruins/Framed.astro';
+import LessonWindow from '~/components/ruins/LessonWindow.astro';
 import SceneFigure from '~/components/ruins/SceneFigure.astro';
 import WalkOn from '~/components/ruins/WalkOn.astro';
 import { neighbours } from '~/data/places';
+import { hang } from '~/data/windows';
 import {
   COURSE_TITLE, COURSE_BOOK, COURSE_CHANNEL, COURSE_REPO,
 } from '~/lib/course';
 import { first, second, third, upcomingTime } from './_lessons';
+import { READING } from './_book';
+import { AMAZON_URL } from '~/lib/book';
 
 const lessons = [first, second, third];
 const COVER = '/assets/video/agentic-ai-from-scratch-course-cover.png';
-const webp = (src: string) => src.replace(/\.png$/, '.webp');
-const two = (n: number) => String(n).padStart(2, '0');
-import { READING } from './_book';
-import { AMAZON_URL } from '~/lib/book';
 ---
 
 <PageLayout
@@ -42,18 +41,15 @@ import { AMAZON_URL } from '~/lib/book';
 
   <Container maxWidth="1080px">
     <div class="course">
-      <a class="course-poster" href={first.href}>
-        <Framed>
-          <picture>
-            <source srcset={webp(COVER)} type="image/webp" />
-            <img src={COVER} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-          </picture>
-        </Framed>
-        <span>
-          <span class="course-poster__title">Lesson 1: {first.title}</span>
-          <span class="course-poster__dek">{first.summary}</span>
-        </span>
-      </a>
+      <section class="course-lessons" aria-labelledby="lessons-h">
+        <h2 id="lessons-h" class="visually-hidden">Lessons</h2>
+        <ol class="lessons">
+          {lessons.map((l) => <li class={hang(l.n, lessons.length).wide ? 'wide' : undefined}><LessonWindow {...l} of={lessons.length} out={upcomingTime(l)} /></li>)}
+        </ol>
+        <p class="lessons__note">
+          Nine lessons in all. Lessons 4 to 9 are coming. Each one is added here when it comes out.
+        </p>
+      </section>
 
       <section class="part" aria-labelledby="what-h">
         <h2 id="what-h" class="part__name">What it is</h2>
@@ -107,33 +103,6 @@ import { AMAZON_URL } from '~/lib/book';
         </div>
       </section>
 
-      <section class="part" aria-labelledby="lessons-h">
-        <h2 id="lessons-h" class="part__name">Lessons</h2>
-        <div class="part__body">
-          <ol class="lessons">
-            {lessons.map((l) => {
-              const time = upcomingTime(l);
-              const Row = time ? 'div' : 'a';
-              return (
-                <li>
-                  <Row class="lesson" href={time ? undefined : l.href}>
-                    <span class="lesson__num">{two(l.n)}</span>
-                    <span class="lesson__text">
-                      <span class="lesson__title">{l.title}</span>
-                      <span class="lesson__dek">{l.summary}</span>
-                    </span>
-                    <span class="lesson__state">{time ? `Out ${time}` : `${l.minutes} min`}</span>
-                  </Row>
-                </li>
-              );
-            })}
-          </ol>
-          <p class="lessons__note">
-            Nine lessons in all. Lessons 4 to 9 are coming. Each one is added here when it comes out.
-          </p>
-        </div>
-      </section>
-
       <section class="part" aria-labelledby="book-h">
         <h2 id="book-h" class="part__name">With the book</h2>
         <div class="part__body">
@@ -160,12 +129,10 @@ import { AMAZON_URL } from '~/lib/book';
 </PageLayout>
 
 <style>
-  .course-poster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 48px); align-items: center; padding-bottom: var(--space-6); border-bottom: 1px solid var(--ink); color: var(--ink); }
-  @media (min-width: 760px) { .course-poster { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
-  .course-poster span { display: block; }
-  .course-poster__title { font-family: var(--font-display); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; }
-  .course-poster:hover .course-poster__title { text-decoration: underline 2px var(--accent); text-underline-offset: 5px; }
-  .course-poster__dek { margin-top: 10px; font-size: 18px; line-height: 1.5; color: var(--soft); }
+  .course-lessons { padding-bottom: var(--space-6); border-bottom: 1px solid var(--ink); }
+  .lessons { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 5vw, 64px) clamp(28px, 4vw, 56px); list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 760px) { .lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lessons .wide { grid-column: 1 / -1; } }
+  .lessons__note { margin: clamp(36px, 4vw, 52px) 0 0; font-style: italic; font-size: 17px; line-height: 1.5; color: var(--soft); }
 
   .course { margin-bottom: var(--space-6); }
   .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
@@ -191,25 +158,4 @@ import { AMAZON_URL } from '~/lib/book';
   .how li:last-child { padding-bottom: 0; }
   .how li + li { border-top: 1px solid var(--line); }
   .how b { font-family: var(--font-display); font-weight: 400; color: var(--ink); }
-
-  .lessons { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .lessons li + li { border-top: 1px solid var(--line); }
-  .part__body .lesson { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: 4px 0 14px; color: var(--ink); text-decoration: none; }
-  .lesson__num { font-family: var(--font-body); font-size: var(--meta-2); color: var(--accent); }
-  .lesson__text, .lesson__text span { display: block; }
-  .lesson__title { font-family: var(--font-display); font-weight: 400; font-size: 21px; line-height: 1.3; transition: color var(--dur-micro) var(--ease-out); }
-  .lesson__dek { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: var(--soft); margin-top: 3px; }
-  .lesson__state { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); white-space: nowrap; }
-  div.lesson .lesson__title { color: var(--soft); }
-  a.lesson:hover .lesson__title { color: var(--accent); }
-  .part__body p.lessons__note { font-style: italic; font-size: 17px; color: var(--soft); margin: var(--space-3) 0 0; }
-
-
-  @media (max-width: 620px) {
-    .part__body .lesson { grid-template-columns: 38px minmax(0, 1fr); }
-    .lesson__state { grid-column: 2; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lesson__title { transition: none; }
-  }
 </style>

@@ -41,11 +41,11 @@ const measure = (kind) => async (page, { path, context }) => {
   return faults;
 };
 
-/** One page of every other kind: weight and movement only, so several can run at once. They have more pictures, and more room. */
-const roomier = { laptop: 1000, phone: 700 };
+/** One page of every other kind: weight and movement only, so several can run at once. They have more pictures, and more room. The course page has the most: three lessons in their windows. */
+const roomier = { laptop: 1000, phone: 700 }, course = { laptop: 1250, phone: 800 };
 export const weight = {
   jobs: ({ visit, pages, browserName }) => browserName !== 'chromium' ? [] : (pages ?? EVERY_KIND.filter((p) => !PAGES.includes(p))).flatMap((path) => KINDS.map((k) => () =>
-    visit(path, k.size, { deviceScaleFactor: k.scale, init: watch, quiet: true, ...(k.phone && { isMobile: true, hasTouch: true }) }, measure({ ...k, slow: undefined, untimed: true, limit: k.phone ? roomier.phone : roomier.laptop })))),
+    visit(path, k.size, { deviceScaleFactor: k.scale, init: watch, quiet: true, ...(k.phone && { isMobile: true, hasTouch: true }) }, measure({ ...k, slow: undefined, untimed: true, limit: (path === '/course/' ? course : roomier)[k.phone ? 'phone' : 'laptop'] })))),
 };
 
 export const load = {

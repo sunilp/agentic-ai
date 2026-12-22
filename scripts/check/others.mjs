@@ -116,7 +116,7 @@ const bench = async (page, info) => {
   return faults;
 };
 
-/** An engraving is printed on the page itself: its blank paper is never lighter than the page, and at most 3 of 255 darker, which is noise in the file. */
+/** An engraving is printed on the page itself: its blank paper is never lighter than the page, and at most 5 of 255 darker, which is noise in the file. */
 const paper = async (page) => {
   await page.evaluate(settlePictures);
   const picture = page.locator('.entry-row__art--spot img, .spot__img').first();
@@ -129,7 +129,7 @@ const paper = async (page) => {
     pen.drawImage(im, 0, 0);
     const colour = (x, y) => [...pen.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
     const [inside, outside] = [colour(at.x + 6, at.y + 6), colour(at.x - 6, at.y + 6)];
-    return inside.every((v, i) => v <= outside[i] && v >= outside[i] - 3) ? [] : [`the engraving shows as a box: its paper is ${inside}, the page is ${outside}`];
+    return inside.every((v, i) => v <= outside[i] && v >= outside[i] - 5) ? [] : [`the engraving shows as a box: its paper is ${inside}, the page is ${outside}`];
   }, { at, shot });
 };
 

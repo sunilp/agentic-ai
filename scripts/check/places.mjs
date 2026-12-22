@@ -8,7 +8,7 @@ const PLACES = [
   { path: '/architecture/', h1: 'Architecture', line: 'Decide where the weight goes', scene: 'arch', back: '/governance/', next: '/field-notes/', keeps: ['.arch-figure', '.arch-ledger', '.arch-related'] },
   { path: '/field-notes/', h1: 'Field Notes', line: 'Keep the one that cracked', scene: 'lisbon', back: '/architecture/', next: '/labs/', keeps: ['.entry-list'] },
   { path: '/labs/', h1: 'Labs', line: 'Never trust an echo', scene: 'gate', back: '/field-notes/', next: '/course/', keeps: ['.entry-list'] },
-  { path: '/course/', h1: 'Agentic AI from Scratch', line: 'Answer the hard questions first', scene: 'pebble', back: '/labs/', next: '/#avenue', buy: ['course-index'], keeps: ['.course-poster', '.lessons', '.book-map', 'main a[href="/videos/"]'] },
+  { path: '/course/', h1: 'Agentic AI from Scratch', line: 'Answer the hard questions first', scene: 'pebble', back: '/labs/', next: '/#avenue', buy: ['course-index'], keeps: ['.lessons', '.lessons__note', '.book-map', 'main a[href="/videos/"]'] },
 ];
 
 const parts = (want) => async (page) => {
@@ -177,23 +177,35 @@ const track = async (page) => {
   return faults;
 };
 
-/** The course film hangs in a stone frame: its picture fills the opening on every side, and does not stick out behind the stone. */
-const framed = async (page) => {
+/** Every lesson hangs in an old window: its picture fills the opening on every side and does not show behind the stone. Only a lesson that is out can be opened. */
+const windows = async (page) => {
   await page.evaluate(settlePictures);
   return page.evaluate(() => {
-    const picture = document.querySelector('.framed picture img')?.getBoundingClientRect(), stone = document.querySelector('.framed__stone');
-    if (!picture || !stone?.naturalWidth) return ['the film has no frame'];
-    const at = stone.getBoundingClientRect(), c = Object.assign(document.createElement('canvas'), { width: stone.naturalWidth, height: stone.naturalHeight }), pen = c.getContext('2d');
-    pen.drawImage(stone, 0, 0);
-    const clear = (x, y) => pen.getImageData(x, y, 1, 1).data[3] < 250;
-    // From the middle of the opening to the first solid stone, each way.
-    const [mx, my] = [c.width >> 1, c.height >> 1], reach = (dx, dy) => { let n = 0; while (clear(mx + dx * n, my + dy * n) && n < c.width) n++; return n; };
-    const k = at.width / c.width;
-    const gaps = {
-      left: picture.left - (at.left + (mx - reach(-1, 0)) * k), right: (at.left + (mx + reach(1, 0)) * k) - picture.right,
-      top: picture.top - (at.top + (my - reach(0, -1)) * k), bottom: (at.top + (my + reach(0, 1)) * k) - picture.bottom,
-    };
-    return Object.entries(gaps).flatMap(([side, gap]) => gap > 0.5 ? [`${gap.toFixed(1)}px of nothing ${side} of the film`] : gap < -at.width * 0.03 ? [`the film sticks out ${(-gap).toFixed(1)}px behind the stone, ${side}`] : []);
+    const rows = [...document.querySelectorAll('.lessons > li')], faults = [];
+    const wall = (i) => rows[i].querySelector('.window__stone').getBoundingClientRect();
+    if (innerWidth >= 760 && (wall(0).width < wall(1).width * 1.2 || Math.abs(rows[1].getBoundingClientRect().top - rows[2].getBoundingClientRect().top) > 1)) faults.push('lesson 1 is not the large one, with 2 and 3 side by side below');
+    if (rows.length < 3) faults.push(`${rows.length} lessons in windows`);
+    rows.forEach((li, i) => {
+      const say = (fault) => faults.push(`lesson ${i + 1}: ${fault}`);
+      const picture = li.querySelector('.window__film')?.getBoundingClientRect(), stone = li.querySelector('.window__stone');
+      if (!picture || !stone?.naturalWidth) return say('no window');
+      if (stone.currentSrc === rows[i - 1]?.querySelector('.window__stone')?.currentSrc) say('the same window as the lesson before');
+      if (!li.innerText.trim().startsWith(`Lesson ${i + 1}: `)) say('it does not say which lesson it is');
+      const coming = /Out \d/.test(li.innerText), href = li.querySelector('a')?.getAttribute('href');
+      if (coming ? href : href !== `/course/lesson-${i + 1}/`) say(coming ? `not out yet, but leads to ${href}` : `leads to ${href}`);
+      const at = stone.getBoundingClientRect(), c = Object.assign(document.createElement('canvas'), { width: 1000, height: Math.round(1000 * stone.naturalHeight / stone.naturalWidth) }), pen = c.getContext('2d');
+      pen.drawImage(stone, 0, 0, c.width, c.height);
+      const clear = (x, y) => pen.getImageData(x, y, 1, 1).data[3] < 250;
+      // From the middle of the opening to the first solid stone, each way.
+      const [mx, my] = [c.width >> 1, c.height >> 1], reach = (dx, dy) => { let n = 0; while (clear(mx + dx * n, my + dy * n) && n < c.width) n++; return n; };
+      const k = at.width / c.width;
+      const gaps = {
+        left: picture.left - (at.left + (mx - reach(-1, 0)) * k), right: (at.left + (mx + reach(1, 0)) * k) - picture.right,
+        top: picture.top - (at.top + (my - reach(0, -1)) * k), bottom: (at.top + (my + reach(0, 1)) * k) - picture.bottom,
+      };
+      for (const [side, gap] of Object.entries(gaps)) if (gap > 0.5) say(`${gap.toFixed(1)}px of nothing ${side} of the film`); else if (gap < -at.width * 0.015) say(`the film shows ${(-gap).toFixed(1)}px behind the stone, ${side}`);
+    });
+    return faults;
   });
 };
 
@@ -205,7 +217,7 @@ export const places = {
       ...wanted.flatMap((p) => (sizes ?? allSizes).map((s) => () => visit(p.path, s, { reducedMotion: 'reduce' }, beside))),
       ...['1440x900', '390x844'].map((s) => () => visit('/patterns/', s, {}, wheel)),
       () => visit('/patterns/', '390x844', { init: MOVED }, wheelLeftAlone),
-      ...(wanted.some((p) => p.path === '/course/') ? sizes ?? allSizes : []).map((s) => () => visit('/course/', s, { reducedMotion: 'reduce' }, framed)),
+      ...(wanted.some((p) => p.path === '/course/') ? sizes ?? allSizes : []).map((s) => () => visit('/course/', s, { reducedMotion: 'reduce' }, windows)),
       () => visit('/labs/', '320x640', { reducedMotion: 'reduce' }, small),
       () => visit('/governance/', '390x844', {}, track),
       () => visit('/', '1440x900', {}, goingIn),
