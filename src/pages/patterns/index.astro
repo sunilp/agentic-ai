@@ -159,15 +159,14 @@ const patternTermSet = {
 
   .pat-statuses dt {
     font-family: var(--font-display);
-    font-style: italic;
     font-size: 18px;
-    color: var(--fg);
+    color: var(--ink);
     margin: 0 0 4px;
   }
 
   .pat-statuses dd {
     font-size: 15.5px;
-    color: var(--fg-light);
+    color: var(--soft);
     line-height: var(--lh-snug);
     margin: 0;
   }
@@ -185,17 +184,16 @@ const patternTermSet = {
 
   .pat-group__title {
     font-family: var(--font-display);
-    font-style: italic;
     font-size: var(--display-2);
     line-height: var(--lh-tight);
-    color: var(--fg);
+    color: var(--ink);
     margin: 0 0 4px;
   }
 
   .pat-group__line {
     font-family: var(--font-body);
     font-size: var(--body-3);
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0;
   }
 
@@ -210,7 +208,7 @@ const patternTermSet = {
   }
 
   .pat-list__item + .pat-list__item {
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   /* Keys the numeral on the wheel's mark to this list entry, same small mono
@@ -219,45 +217,44 @@ const patternTermSet = {
   .pat-list__key {
     display: inline-block;
     width: 26px;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    color: var(--fg-lighter);
+    color: var(--soft);
     vertical-align: baseline;
   }
 
   .pat-list__name {
     font-family: var(--font-display);
     font-size: var(--display-3);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-snug);
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--brick);
+    text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
   }
 
-  a.pat-list__name:hover { color: var(--brick); }
+  a.pat-list__name:hover { color: var(--accent); }
 
   .pat-list__name--unwritten {
-    color: var(--fg-light);
+    color: var(--soft);
     text-decoration: none;
   }
 
   .pat-list__status {
     display: inline-block;
     margin-left: var(--space-3);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    letter-spacing: 0.04em;
-    color: var(--fg-lighter);
+    color: var(--soft);
   }
 
   .pat-list__one-line {
     font-family: var(--font-body);
     font-size: var(--body-3);
     line-height: var(--lh-snug);
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 4px 0 0;
   }
 
@@ -271,45 +268,45 @@ const patternTermSet = {
 
   .pat-referenced li {
     font-size: var(--body-3);
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .pat-referenced a {
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
   }
 
-  .pat-referenced a:hover { color: var(--brick); }
+  .pat-referenced a:hover { color: var(--accent); }
 
   .pat-referenced__who {
-    color: var(--fg-lighter);
-    font-family: var(--font-mono);
+    color: var(--soft);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
   }
 
   /* Ledger layout: the layer on the left, its patterns on the right, as on the Architecture index. */
-  .pat-statuses { max-width: none; margin: var(--space-6) 0 var(--space-7); padding: var(--space-4) 0; border-top: 1px solid var(--fg-faint); border-bottom: 1px solid var(--fg-faint); }
+  .pat-statuses { max-width: none; margin: var(--space-6) 0 var(--space-7); padding: var(--space-4) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .pat-statuses dl { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto auto; grid-auto-flow: column; gap: 4px var(--space-6); }
   .pat-group { max-width: none; margin: 0; padding: var(--space-6) 0; border-top: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .pat-group--referenced { border-bottom: 1px solid var(--ink); margin-bottom: var(--space-8); }
   .pat-group__header { border-bottom: 0; padding-bottom: 0; margin: 0; }
   .pat-group__title { font-weight: 400; font-size: clamp(28px, 3.2vw, 38px); line-height: 1.08; margin: 0; }
   .pat-group--referenced .pat-group__title { font-size: 24px; line-height: 1.2; }
-  .pat-group__line { font-size: 17px; line-height: 1.45; color: #4a4a48; margin-top: var(--space-2); }
+  .pat-group__line { font-size: 17px; line-height: 1.45; color: var(--soft); margin-top: var(--space-2); }
   @media (min-width: 900px) {
     .pat-group { grid-template-columns: 250px minmax(0, 1fr); gap: var(--space-8); }
     .pat-group__header { position: sticky; top: 96px; align-self: start; }
   }
   .pat-list__item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: baseline; }
   .pat-list__item:first-child { padding-top: 4px; }
-  .pat-list__key { width: auto; font-size: var(--meta-2); color: var(--brick); }
+  .pat-list__key { width: auto; font-size: var(--meta-2); color: var(--accent); }
   .pat-list__name { font-size: 21px; text-decoration: none; justify-self: start; transition: color var(--dur-micro) var(--ease-out); }
-  .pat-list__status { margin-left: 0; font-family: var(--font-body); font-style: italic; font-size: 14.5px; letter-spacing: 0; color: var(--fg-light); text-align: right; }
-  .pat-list__one-line { grid-column: 2 / -1; font-size: 17px; line-height: 1.5; color: #4a4a48; max-width: 62ch; margin: 0; }
+  .pat-list__status { margin-left: 0; font-family: var(--font-body); font-style: italic; font-size: 14.5px; letter-spacing: 0; color: var(--soft); text-align: right; }
+  .pat-list__one-line { grid-column: 2 / -1; font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; margin: 0; }
   .pat-referenced li { font-size: 17px; }
-  .pat-referenced__who { font-family: var(--font-body); font-style: italic; font-size: 14.5px; color: var(--fg-light); }
+  .pat-referenced__who { font-family: var(--font-body); font-style: italic; font-size: 14.5px; color: var(--soft); }
 
   @media (max-width: 720px) {
     .pat-statuses dl { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, auto); }

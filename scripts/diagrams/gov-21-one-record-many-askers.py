@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK, TINT
+from govkit import Svg, INK, GREY, RULE, ACCENT, TINT
 
 ALT = ('Five askers on the left, each labelled with its force: ISO/IEC 42001, a standard the company chose; '
        'the NIST AI RMF, a voluntary framework; a business customer\'s contract; the company\'s own AI policy; '
@@ -29,7 +29,7 @@ for i, (force, name, ask) in enumerate(askers):
     y = ROW0 + i * STEP
     gap = i == len(askers) - 1
     s.rect(AX, y, AW, AH, fill='#fff', stroke=INK)
-    s.text(AX + 10, y + 16, force, size=9, fill=BRICK if gap else GREY, weight=500, box=AW - 20)
+    s.text(AX + 10, y + 16, force, size=9, fill=ACCENT if gap else GREY, weight=500, box=AW - 20)
     s.text(AX + 10, y + 33, name, size=12, weight=500, box=AW - 20)
     s.text(AX + 10, y + 49, ask, size=10, fill=GREY, box=AW - 20)
     mids.append(y + AH / 2)
@@ -37,7 +37,7 @@ for i, (force, name, ask) in enumerate(askers):
 # The record: what it describes, so every asker can tell whether it still holds.
 RY, RH = ROW0, 4 * STEP - 12
 s.rect(CX, RY, CW, RH, fill='#fff', stroke=INK, sw=1.5)
-s.text(CX + 16, RY + 22, 'EV-001 · EVALUATION REPORT', size=11, fill=BRICK, weight=500, box=CW - 32)
+s.text(CX + 16, RY + 22, 'EV-001 · EVALUATION REPORT', size=11, fill=ACCENT, weight=500, box=CW - 32)
 s.text(CX + 16, RY + 41, 'support-reply-assistant-v0.1 · T1', size=12, weight=500, box=CW - 32)
 s.line(f'M{CX + 16} {RY + 54} L{CX + CW - 16} {RY + 54}', stroke=RULE)
 fields = [
@@ -58,8 +58,8 @@ s.text(CX + 16, RY + 243, 'in every row at once · the old one is archived', siz
 
 # The written gap: the one asker with no settled answer.
 GY, GH = ROW0 + 4 * STEP, AH
-s.rect(CX, GY, CW, GH, fill=TINT, stroke=BRICK, sw=1.5)
-s.text(CX + 16, GY + 18, 'GAP · ART. 50(2) FOR EDITED DRAFTS', size=11, fill=BRICK, weight=500, box=CW - 32)
+s.rect(CX, GY, CW, GH, fill=TINT, stroke=ACCENT, sw=1.5)
+s.text(CX + 16, GY + 18, 'GAP · ART. 50(2) FOR EDITED DRAFTS', size=11, fill=ACCENT, weight=500, box=CW - 32)
 s.text(CX + 16, GY + 34, 'undecided · owner: Compliance, with counsel', size=10, box=CW - 32)
 s.text(CX + 16, GY + 50, 'meanwhile: the mark goes on every sent reply', size=10, fill=GREY, box=CW - 32)
 
@@ -70,15 +70,15 @@ for m in mids[:4]:
     s.parts.append(f'<circle cx="{AX + AW}" cy="{m}" r="3" fill="{INK}"/>')
 s.parts.append(f'<circle cx="{CX}" cy="{T}" r="4" fill="{INK}"/>')
 gm = mids[4]
-s.line(f'M{AX + AW} {gm} L{CX} {GY + GH / 2}', stroke=BRICK, sw=1.5)
-s.parts.append(f'<circle cx="{AX + AW}" cy="{gm}" r="3" fill="{BRICK}"/>')
-s.parts.append(f'<circle cx="{CX}" cy="{GY + GH / 2}" r="3" fill="{BRICK}"/>')
+s.line(f'M{AX + AW} {gm} L{CX} {GY + GH / 2}', stroke=ACCENT, sw=1.5)
+s.parts.append(f'<circle cx="{AX + AW}" cy="{gm}" r="3" fill="{ACCENT}"/>')
+s.parts.append(f'<circle cx="{CX}" cy="{GY + GH / 2}" r="3" fill="{ACCENT}"/>')
 
 # Legend.
 LY = 414
 s.line(f'M{AX} {LY - 4} L{AX + 30} {LY - 4}', stroke=INK)
 s.text(AX + 40, LY, 'a link to the record, never a copy', size=10, fill=GREY, box=260)
-s.line(f'M{CX} {LY - 4} L{CX + 30} {LY - 4}', stroke=BRICK, sw=1.5)
+s.line(f'M{CX} {LY - 4} L{CX + 30} {LY - 4}', stroke=ACCENT, sw=1.5)
 s.text(CX + 40, LY, 'a gap, written down with an owner', size=10, fill=GREY, box=CW - 40)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-21-one-record-many-askers.svg'))

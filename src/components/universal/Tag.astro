@@ -1,6 +1,6 @@
 ---
 /**
- * Tag — small uppercase label. Default ink, accent for brick-red.
+ * Tag — small uppercase label. Default ink, accent for accent.
  */
 interface Props {
   variant?: 'default' | 'accent';
@@ -17,14 +17,12 @@ const { variant = 'default', size = 'md' } = Astro.props;
 <style>
   .tag {
     display: inline-block;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
+    font-family: var(--font-body);
     font-weight: 500;
   }
 
-  .tag--default { color: var(--fg-light); }
-  .tag--accent { color: var(--brick); }
+  .tag--default { color: var(--soft); }
+  .tag--accent { color: var(--accent); }
 
   .tag--sm { font-size: var(--meta-3); }
   .tag--md { font-size: var(--meta-2); }

@@ -75,7 +75,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
           </ul>
           <ul class="topnav__panel-more">
             {more.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
-            <li><a class="topnav__panel-subscribe" href={SUBSCRIBE} target="_blank" rel="noopener">Subscribe →</a></li>
+            <li><a class="topnav__panel-subscribe" href={SUBSCRIBE} target="_blank" rel="noopener">Subscribe</a></li>
           </ul>
         </nav>
       </details>
@@ -107,7 +107,7 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     position: sticky;
     top: 0;
     z-index: 100;
-    background: var(--paper);
+    background: var(--page);
     border-bottom: 1px solid var(--ink);
   }
 
@@ -126,28 +126,28 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     font-family: var(--font-body);
     font-style: italic;
     font-size: var(--display-4);
-    color: #444;
+    color: var(--soft);
     padding: var(--space-2) 0;
     border-bottom: 2px solid transparent;
     transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
 
-  .topnav__link:hover { color: var(--brick); }
-  .topnav__link--current { color: var(--fg); border-bottom-color: var(--brick); }
+  .topnav__link:hover { color: var(--accent); }
+  .topnav__link--current { color: var(--ink); border-bottom-color: var(--accent); }
 
   .topnav__subscribe {
     font-family: var(--font-body);
     font-style: italic;
     font-size: var(--display-4);
-    color: var(--brick);
-    border-bottom: 1.5px solid var(--brick);
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent);
     padding-bottom: 2px;
     white-space: nowrap;
     transition: color var(--dur-micro) var(--ease-out);
   }
 
   .topnav__subscribe:hover { color: var(--ink); border-bottom-color: var(--ink); }
-  .topnav__subscribe:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+  .topnav__subscribe:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   .topnav__link { white-space: nowrap; }
 
@@ -158,17 +158,16 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
     align-items: center;
     gap: 7px;
     padding: 5px 10px;
-    border: 1px solid var(--fg-faint);
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--paper-bright);
-    color: var(--fg-light);
-    font-family: var(--font-mono);
+    background: var(--white);
+    color: var(--soft);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: 0.04em;
     cursor: pointer;
     transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
-  .topnav__search:hover { color: var(--brick); border-color: var(--brick); }
+  .topnav__search:hover { color: var(--accent); border-color: var(--accent); }
 
   .topnav__menu { display: none; }
 
@@ -195,13 +194,11 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
       cursor: pointer;
       padding: 7px 12px;
       border: 1px solid var(--ink);
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
       font-size: var(--meta-1);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
     }
     .topnav__menu summary::-webkit-details-marker { display: none; }
-    .topnav__menu[open] summary { background: var(--ink); color: var(--paper); }
+    .topnav__menu[open] summary { background: var(--ink); color: var(--page); }
     .topnav__menu[open] summary span::after { content: ' ×'; }
 
     .topnav__panel {
@@ -210,11 +207,11 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
       right: 0;
       top: 100%;
       z-index: 120;
-      background: var(--paper);
+      background: var(--page);
       border-top: 1px solid var(--ink);
       border-bottom: 1px solid var(--ink);
       padding: var(--space-2) var(--space-4) var(--space-4);
-      box-shadow: 0 12px 24px rgba(26, 26, 26, 0.08);
+      box-shadow: 0 12px 24px rgb(23 48 31 / 0.08);
       max-height: calc(100vh - 64px);
       overflow-y: auto;
     }
@@ -225,13 +222,13 @@ const SUBSCRIBE = 'https://agenticlab.substack.com';
       justify-content: space-between;
       gap: var(--space-3);
       padding: 11px 0;
-      border-bottom: 1px solid var(--fg-faint);
+      border-bottom: 1px solid var(--line);
     }
-    .topnav__panel-label { font-family: var(--font-display); font-weight: 500; font-size: 19px; }
-    .topnav__panel-note { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light); text-align: right; }
-    .topnav__panel-main a.is-current .topnav__panel-label { color: var(--brick); }
+    .topnav__panel-label { font-family: var(--font-display); font-weight: 400; font-size: 19px; }
+    .topnav__panel-note { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); text-align: right; }
+    .topnav__panel-main a.is-current .topnav__panel-label { color: var(--accent); }
     .topnav__panel-more { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-top: var(--space-4) !important; font-family: var(--font-body); font-size: 16px; }
-    .topnav__panel-more a { color: var(--fg-light); }
-    .topnav__panel-subscribe { color: var(--brick) !important; }
+    .topnav__panel-more a { color: var(--soft); }
+    .topnav__panel-subscribe { color: var(--accent) !important; }
   }
 </style>

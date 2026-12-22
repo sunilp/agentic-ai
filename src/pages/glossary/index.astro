@@ -128,7 +128,7 @@ const definedTermSet = {
             {t.href && (
               <>
                 {' '}
-                <a class="glossary__see" href={t.href}>See more →</a>
+                <a class="glossary__see" href={t.href}>See more</a>
               </>
             )}
           </dd>
@@ -145,26 +145,26 @@ const definedTermSet = {
   .glossary__list { margin: var(--space-6) 0 0; padding: 0; }
   .glossary__item {
     padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
   }
   .glossary__term {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--display-3);
-    color: var(--fg);
+    color: var(--ink);
     margin: 0 0 var(--space-2);
   }
   .glossary__def {
     margin: 0;
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-1);
     line-height: var(--lh-base);
   }
   .glossary__see {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--brick);
+    color: var(--accent);
     white-space: nowrap;
   }
-  .glossary__see:hover { color: var(--fg); }
+  .glossary__see:hover { color: var(--ink); }
 </style>

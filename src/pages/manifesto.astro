@@ -101,7 +101,7 @@ import Stamp from '~/components/universal/Stamp.astro';
   .manifesto__list li {
     counter-increment: manifesto;
     padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
     position: relative;
     padding-left: var(--space-7);
   }
@@ -111,24 +111,23 @@ import Stamp from '~/components/universal/Stamp.astro';
     position: absolute;
     left: 0;
     top: var(--space-5);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    color: var(--brick);
-    letter-spacing: 0.02em;
+    color: var(--accent);
   }
 
   .manifesto__list h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 400;
     font-size: var(--display-3);
     line-height: var(--lh-snug);
     margin: 0 0 var(--space-3);
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .manifesto__list p {
     margin: 0;
-    color: var(--fg-light);
+    color: var(--soft);
     font-size: var(--body-1);
     line-height: var(--lh-base);
   }
@@ -140,7 +139,7 @@ import Stamp from '~/components/universal/Stamp.astro';
   }
 
   .manifesto__revised {
-    color: var(--fg-light);
+    color: var(--soft);
     margin-top: var(--space-5);
   }
 </style>

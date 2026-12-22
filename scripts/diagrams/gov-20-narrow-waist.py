@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, BRICK, TINT
+from govkit import Svg, INK, GREY, ACCENT, TINT
 
 ALT = ('The narrow waist. Above it, every team\'s AI systems. Below it, models, data and production. '
        'In the waist, five shared pieces, each with what it sees and two controls it enforces. '
@@ -52,11 +52,11 @@ s.line(f'M{W_X0} {W_Y1} L{BAND_X0} {BOT_Y}', stroke=GREY)
 s.line(f'M{W_X1} {W_Y1} L{BAND_X1} {BOT_Y}', stroke=GREY)
 
 # The waist outline.
-s.rect(W_X0, W_Y0, W_X1 - W_X0, W_Y1 - W_Y0, fill='none', stroke=BRICK, sw=1.5)
+s.rect(W_X0, W_Y0, W_X1 - W_X0, W_Y1 - W_Y0, fill='none', stroke=ACCENT, sw=1.5)
 
 # Right margin: name the waist.
-s.text(W_X1 + 14, 136, 'NARROW', size=10, fill=BRICK, weight=500, box=80)
-s.text(W_X1 + 14, 150, 'WAIST', size=10, fill=BRICK, weight=500, box=80)
+s.text(W_X1 + 14, 136, 'NARROW', size=10, fill=ACCENT, weight=500, box=80)
+s.text(W_X1 + 14, 150, 'WAIST', size=10, fill=ACCENT, weight=500, box=80)
 
 # Left margin: row labels.
 s.text(W_X0 - 10, BOX_Y + BOX_H / 2 + 13, 'SEES', size=10, fill=GREY, weight=500, anchor='end', box=90)
@@ -67,11 +67,11 @@ for i, (title, sees, controls) in enumerate(PIECES):
     cx = x + BOX_W / 2
     # Flow in from above and out below, through each piece.
     s.arrow(cx, TOP_Y + TOP_H, cx, BOX_Y - 1, stroke=GREY)
-    s.box(x, BOX_Y, BOX_W, BOX_H, title, sees, brick=True)
-    # Controls this piece enforces: ID in brick, plain gloss in grey.
+    s.box(x, BOX_Y, BOX_W, BOX_H, title, sees, accent=True)
+    # Controls this piece enforces: ID in accent, plain gloss in grey.
     for j, (cid, gloss) in enumerate(controls):
         y = 190 + j * 34
-        s.text(cx, y, cid, size=11, fill=BRICK, weight=500, anchor='middle', box=BOX_W - 8)
+        s.text(cx, y, cid, size=11, fill=ACCENT, weight=500, anchor='middle', box=BOX_W - 8)
         s.text(cx, y + 14, gloss, size=10, fill=GREY, anchor='middle', box=BOX_W - 8)
     s.arrow(cx, W_Y1, cx, BOT_Y - 1, stroke=GREY)
 

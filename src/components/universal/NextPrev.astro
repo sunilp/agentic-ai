@@ -14,7 +14,7 @@ const { prev, next } = Astro.props;
 <nav class="next-prev" aria-label="Chapter navigation">
   {prev ? (
     <a href={`/book/${prev.slug}/`} class="next-prev__link next-prev__link--prev">
-      <div class="next-prev__label">← Previous</div>
+      <div class="next-prev__label">Previous</div>
       <div class="next-prev__title">{prev.title}</div>
     </a>
   ) : (
@@ -22,7 +22,7 @@ const { prev, next } = Astro.props;
   )}
   {next ? (
     <a href={`/book/${next.slug}/`} class="next-prev__link next-prev__link--next">
-      <div class="next-prev__label">Next →</div>
+      <div class="next-prev__label">Next</div>
       <div class="next-prev__title">{next.title}</div>
     </a>
   ) : (
@@ -37,22 +37,22 @@ const { prev, next } = Astro.props;
     gap: var(--space-4);
     margin-top: var(--space-7);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .next-prev__link {
     display: block;
     padding: var(--space-4) var(--space-5);
-    background: var(--paper);
-    color: var(--fg);
-    border: 1px solid var(--fg-faint);
+    background: var(--page);
+    color: var(--ink);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
     text-decoration: none;
     transition: border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
   }
 
   .next-prev__link:hover {
-    border-color: var(--brick);
+    border-color: var(--accent);
     transform: translateY(-2px);
   }
 
@@ -61,18 +61,16 @@ const { prev, next } = Astro.props;
   }
 
   .next-prev__label {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--brick);
+    color: var(--accent);
   }
 
   .next-prev__title {
     margin-top: var(--space-1);
     font-family: var(--font-display);
     font-size: var(--display-4);
-    font-weight: 500;
+    font-weight: 400;
     line-height: var(--lh-snug);
   }
 

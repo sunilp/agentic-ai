@@ -8,6 +8,7 @@ import Hourglass from '~/components/governance/Hourglass.astro';
 import Track from '~/components/governance/Track.astro';
 import GovernanceMachine from '~/components/governance/GovernanceMachine.svelte';
 import TierRequirements from '~/components/governance/TierRequirements.astro';
+import { recoloured } from '~/lib/art';
 import { PARTS, PART_LABEL, STEPS, RELEASE, FRAMEWORK_REPO, FRAMEWORK_TAG, kitUrl, kitLabel, stepsInPart, writtenHref, type Part } from '~/data/governance-path';
 
 const written = (await getCollection('governance')).filter((e) => e.data.status !== 'draft').map((e) => e.id);
@@ -58,11 +59,10 @@ const ON_PAGE = [
   <Reader maxWidth="980px" class="gov-hub">
     <header class="gov-hero">
       <div class="gov-hero__text">
-        <p class="gov-hero__rubric">Agent Engineering Lab · Guide</p>
         <h1 class="gov-hero__title">AI Governance, from Scratch</h1>
         <p class="gov-hero__dek">How to set up AI governance, agents included, in an organisation that has none, and make it the reason your teams can move fast. One path, twenty-two steps, in this order.</p>
         <p class="gov-hero__cta">
-          {firstHref && <a class="gov-btn" href={firstHref}>Start at Step 1 <span aria-hidden="true">→</span></a>}
+          {firstHref && <a class="gov-btn" href={firstHref}>Start at step 1</a>}
           <a class="gov-btn gov-btn--ghost" href="#the-path">See all 22 steps</a>
         </p>
         {publishedCount === STEPS.length ? (
@@ -73,10 +73,9 @@ const ON_PAGE = [
       </div>
       <figure class="gov-hero__art">
         <picture>
-          <source srcset="/assets/spots/governance-hub.webp" type="image/webp" />
           <img
-            src="/assets/spots/governance-hub.png"
-            alt="Seen from behind, a cyclist leans into a bend on a mountain road; the outer wall at that bend is brick red and the open road winds on into the valley."
+            src={recoloured('/assets/spots/governance-hub.png')}
+            alt="Seen from behind, a cyclist leans into a bend on a mountain road; the outer wall at that bend is magenta and the open road winds on into the valley."
             width="1024" height="768" loading="eager" fetchpriority="high" decoding="async"
           />
         </picture>
@@ -150,7 +149,7 @@ const ON_PAGE = [
                         <span class="gov-step__done"><b>Done when</b> {s.doneWhen}</span>
                       )}
                     </span>
-                    <span class="gov-step__tag">{link ? <>Read <span aria-hidden="true">→</span></> : 'Coming'}</span>
+                    <span class="gov-step__tag">{link ? 'Read' : 'Coming'}</span>
                   </Row>
                 </li>
               );
@@ -198,17 +197,16 @@ const ON_PAGE = [
         <p class="gov-hub-sub">Read it from the bottom up: foundations at the base, scale at the top. Select a step to see what it rests on, what rests on it, and the patterns it puts into play.</p>
         <div class="gov-figure gov-figure--wide gov-figure--machine">
           <GovernanceMachine client:visible initial={1} mode="explore" written={written} interactive />
-          <p class="gov-figure__caption">Brick outline and tint: the selected step. Solid line: what it rests on. Dashed outline: what rests on it. Pattern colours follow the catalogue: blue capability, brick control, gold evidence; a diamond marks an anti-pattern.</p>
+          <p class="gov-figure__caption">Magenta outline and tint: the selected step. Solid line: what it rests on. Dashed outline: what rests on it. Pattern colours follow the catalogue: blue capability, magenta control, gold evidence; a diamond marks an anti-pattern.</p>
         </div>
       </div>
     </section>
 
     {firstHref && (
       <a class="gov-next__card gov-hub-start" href={firstHref}>
-        <span class="gov-next__k">Begin · Step 1 of {STEPS.length}</span>
+        <span class="gov-next__k">Begin with step 1 of {STEPS.length}</span>
         <span class="gov-next__t">{STEPS[0].title}</span>
         <span class="gov-next__d"><b>Done when</b> {STEPS[0].doneWhen}</span>
-        <span class="gov-next__arrow" aria-hidden="true">→</span>
       </a>
     )}
   </Reader>

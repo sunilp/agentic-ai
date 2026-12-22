@@ -90,7 +90,7 @@ const collectionRoute: Record<string, string> = {
     margin-top: var(--space-6);
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
   }
 
   .evidence-body :global(p) {
@@ -107,32 +107,28 @@ const collectionRoute: Record<string, string> = {
   .evidence-body :global(th),
   .evidence-body :global(td) {
     padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
     text-align: left;
   }
 
   .evidence-body :global(th) {
-    background: var(--paper-recess);
-    font-family: var(--font-mono);
+    background: var(--inset);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
   }
 
   .evidence-cited-by {
     margin-top: var(--space-6);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .evidence-cited-by h2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .evidence-cited-by ul { list-style: none; padding: 0; }
-  .evidence-cited-by a { font-family: var(--font-mono); font-size: var(--body-3); color: var(--fg); }
+  .evidence-cited-by a { font-family: var(--font-body); font-size: var(--body-3); color: var(--ink); }
 </style>

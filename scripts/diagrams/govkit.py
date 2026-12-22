@@ -4,7 +4,7 @@ Every label goes through text(), which refuses em dashes and, given box=, text
 wider than its box."""
 import math
 
-PAPER, INK, GREY, RULE, BRICK, TINT = '#fafaf8', '#1a1a1a', '#6b6b6b', '#e8e8e8', '#9b4a3f', '#f5ece9'
+PAPER, INK, GREY, RULE, ACCENT, TINT = '#eef3fd', '#17301f', '#3f5246', '#c9d5ea', '#a30f58', '#f8e4ee'
 MONO = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace"
 MONO_W = 0.605  # character width per unit of font size
 
@@ -35,10 +35,10 @@ class Svg:
         esc = s.replace('&', '&amp;').replace('<', '&lt;')
         self.parts.append(f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" xml:space="preserve">{esc}</text>')
 
-    def box(self, x, y, w, h, title, sub='', brick=False):
-        self.rect(x, y, w, h, fill=TINT if brick else '#fff', stroke=BRICK if brick else INK, sw=1.5 if brick else 1)
+    def box(self, x, y, w, h, title, sub='', accent=False):
+        self.rect(x, y, w, h, fill=TINT if accent else '#fff', stroke=ACCENT if accent else INK, sw=1.5 if accent else 1)
         cx = x + w / 2
-        self.text(cx, y + (h / 2 - 2 if sub else h / 2 + 4), title, size=11, fill=BRICK if brick else INK, anchor='middle', weight=500, box=w - 16)
+        self.text(cx, y + (h / 2 - 2 if sub else h / 2 + 4), title, size=11, fill=ACCENT if accent else INK, anchor='middle', weight=500, box=w - 16)
         if sub:
             self.text(cx, y + h / 2 + 13, sub, size=10, fill=GREY, anchor='middle', box=w - 16)
 

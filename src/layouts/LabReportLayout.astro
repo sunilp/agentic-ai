@@ -73,7 +73,7 @@ const collectionRoute: Record<string, string> = {
     <SectionAnchors items={sections} />
 
     <Reader>
-      <article class="lab-body prose prose--dropcap">
+      <article class="lab-body prose">
         <slot />
       </article>
 
@@ -103,17 +103,15 @@ const collectionRoute: Record<string, string> = {
   .lab-cited-by {
     margin-top: var(--space-6);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .lab-cited-by h2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .lab-cited-by ul { list-style: none; padding: 0; }
-  .lab-cited-by a { font-family: var(--font-mono); font-size: var(--body-3); color: var(--fg); }
+  .lab-cited-by a { font-family: var(--font-body); font-size: var(--body-3); color: var(--ink); }
 </style>

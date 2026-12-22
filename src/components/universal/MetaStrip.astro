@@ -21,14 +21,12 @@ const { items } = Astro.props;
 
 <style>
   .meta-strip {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: var(--tracking-loose);
-    text-transform: uppercase;
-    color: var(--fg-light);
+    color: var(--soft);
     padding: var(--space-2) 0;
-    border-top: 1px solid var(--fg-faint);
-    border-bottom: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -36,6 +34,6 @@ const { items } = Astro.props;
   }
 
   .meta-strip__sep {
-    color: var(--fg-lighter);
+    color: var(--soft);
   }
 </style>

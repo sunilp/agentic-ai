@@ -20,19 +20,19 @@ const parts = [
     chapters: ['00a-how-llms-work', '00b-api-to-tools', '00c-first-agent', '00d-frameworks', '00e-connecting-to-mcp', '00f-the-production-boundary'],
   },
   {
-    label: 'I · Build',
+    label: 'Part I, Build',
     chapters: ['01-what-agentic-means', '02-tools-context-agent-loop', '03-workflow-first-agent-second', '04-multi-agent-without-theater'],
   },
   {
-    label: 'II · Judge',
+    label: 'Part II, Judge',
     chapters: ['05-human-in-the-loop', '06-evaluating-and-hardening', '07-when-not-to-use-agents'],
   },
   {
-    label: 'III · Operate',
+    label: 'Part III, Operate',
     chapters: ['08-metacognition', '09-deployment', '10-governance', '11-security'],
   },
   {
-    label: 'IV · Advanced',
+    label: 'Part IV, Advanced',
     chapters: ['12-memory-management', '13-agent-protocols-in-production'],
   },
 ];
@@ -68,7 +68,7 @@ function chapterLabel(slug: string): string {
   .chapter-map {
     margin-top: var(--space-4);
     padding-top: var(--space-3);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .chapter-map__row {
@@ -76,15 +76,13 @@ function chapterLabel(slug: string): string {
   }
 
   .chapter-map__label {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
     margin-bottom: var(--space-1);
   }
 
-  .chapter-map__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-body); font-style: italic; font-size: 13.5px; color: var(--fg-light); margin: var(--space-3) 0 0; }
+  .chapter-map__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--font-body); font-style: italic; font-size: var(--meta-3); color: var(--soft); margin: var(--space-3) 0 0; }
   .chapter-map__key .chapter-map__chip { color: transparent; min-width: 18px; padding: 2px 4px; }
 
   .chapter-map__chips {
@@ -99,9 +97,9 @@ function chapterLabel(slug: string): string {
     justify-content: center;
     min-width: 24px;
     padding: 2px 6px;
-    background: var(--paper-recess);
-    color: var(--fg-light);
-    font-family: var(--font-mono);
+    background: var(--inset);
+    color: var(--soft);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
     text-decoration: none;
     border-radius: 2px;
@@ -109,16 +107,16 @@ function chapterLabel(slug: string): string {
   }
 
   .chapter-map__chip:hover {
-    background: var(--fg-faint);
-    color: var(--fg);
+    background: var(--line);
+    color: var(--ink);
   }
 
   /* Book-only chapters: an outline instead of a fill, so the free ones stand out. */
-  .chapter-map__chip--book { background: transparent; border: 1px dashed #c9c5bb; color: #999; }
+  .chapter-map__chip--book { background: transparent; border: 1px dashed var(--line); color: var(--soft); }
 
   .chapter-map__chip--current {
-    background: var(--brick);
-    color: var(--paper);
+    background: var(--accent);
+    color: var(--page);
     font-weight: 600;
   }
 </style>

@@ -65,31 +65,31 @@ const parts = [
 
 <style>
   .rail { display: flex; flex-direction: column; }
-  .rail__block { padding: 0 0 var(--space-5); margin-bottom: var(--space-5); border-bottom: 1px solid var(--fg-faint); }
+  .rail__block { padding: 0 0 var(--space-5); margin-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
   .rail__block:last-child { border-bottom: 0; margin-bottom: 0; }
-  .rail__rubric { font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: 19px; color: var(--fg); margin: 0 0 var(--space-2); }
-  .rail__copy { font-family: var(--font-body); font-size: var(--body-2); line-height: var(--lh-snug); color: #3c3c3a; margin: 0 0 var(--space-3); }
+  .rail__rubric { font-family: var(--font-display); font-weight: 400; font-size: 19px; color: var(--ink); margin: 0 0 var(--space-2); }
+  .rail__copy { font-family: var(--font-body); font-size: var(--body-2); line-height: var(--lh-snug); color: var(--soft); margin: 0 0 var(--space-3); }
   .rail__links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; }
   .rail__cta {
-    display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: var(--display-4);
-    color: var(--fg); border-bottom: 2px solid var(--brick); padding-bottom: 2px;
+    display: inline-block; font-family: var(--font-display); font-weight: 400; font-size: var(--display-4);
+    color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 2px;
   }
-  .rail__cta:hover { color: var(--brick); }
+  .rail__cta:hover { color: var(--accent); }
 
 
-  .rail__stats { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--space-3); row-gap: var(--space-2); align-items: baseline; color: var(--fg); }
+  .rail__stats { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--space-3); row-gap: var(--space-2); align-items: baseline; color: var(--ink); }
   .rail__stat { display: contents; }
   .rail__stats .rail__more { grid-column: 1 / -1; }
-  .rail__value { font-family: var(--font-display); font-weight: 600; font-size: var(--display-3); color: var(--brick); }
-  .rail__label { font-family: var(--font-body); font-size: var(--body-2); color: #4a4a48; }
-  .rail__more { display: inline-block; margin-top: var(--space-2); font-family: var(--font-body); font-style: italic; font-size: var(--body-2); color: var(--brick); }
+  .rail__value { font-family: var(--font-display); font-weight: 400; font-size: var(--display-3); color: var(--accent); }
+  .rail__label { font-family: var(--font-body); font-size: var(--body-2); color: var(--soft); }
+  .rail__more { display: inline-block; margin-top: var(--space-2); font-family: var(--font-body); font-style: italic; font-size: var(--body-2); color: var(--accent); }
   .rail__stats:hover .rail__more, .rail__more--link:hover { color: var(--ink); }
 
   .rail__parts { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
-  .rail__parts li + li { border-top: 1px solid var(--fg-faint); }
-  .rail__part { display: flex; flex-direction: column; padding: var(--space-3) 0; color: var(--fg); }
-  .rail__part-label { font-family: var(--font-body); font-style: italic; font-size: 14.5px; color: var(--fg-light); }
-  .rail__part-title { font-family: var(--font-display); font-weight: 500; font-size: var(--display-3); letter-spacing: var(--tracking-tight); margin-top: 0; }
-  .rail__part:hover .rail__part-title { color: var(--brick); }
-  .rail__part-desc { font-family: var(--font-body); font-size: var(--body-2); color: #3c3c3a; line-height: var(--lh-snug); }
+  .rail__parts li + li { border-top: 1px solid var(--line); }
+  .rail__part { display: flex; flex-direction: column; padding: var(--space-3) 0; color: var(--ink); }
+  .rail__part-label { font-family: var(--font-body); font-style: italic; font-size: 14.5px; color: var(--soft); }
+  .rail__part-title { font-family: var(--font-display); font-weight: 400; font-size: var(--display-3); letter-spacing: var(--tracking-tight); margin-top: 0; }
+  .rail__part:hover .rail__part-title { color: var(--accent); }
+  .rail__part-desc { font-family: var(--font-body); font-size: var(--body-2); color: var(--soft); line-height: var(--lh-snug); }
 </style>

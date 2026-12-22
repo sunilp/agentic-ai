@@ -1,9 +1,11 @@
 ---
 /**
- * Banner — Field Note / Lab Report hero banner image.
+ * Banner: the picture at the head of a Field Note, Lab Report or Signal.
  * 1200x630 aspect ratio. Lazy-loaded with placeholder background.
  * Optional scroll-driven parallax (CSS @scroll-timeline; falls back gracefully).
  */
+import { recoloured } from '~/lib/art';
+
 interface Props {
   src: string;
   alt: string;
@@ -16,8 +18,8 @@ const { src, alt, parallax = true, class: className } = Astro.props;
 
 <figure class:list={['banner', parallax && 'banner--parallax', className]}>
   <picture>
-    <source srcset={src.replace(/\.png$/, '.webp')} type="image/webp" />
-    <img src={src} alt={alt} class="banner__img" loading="eager" decoding="async" width="1200" height="630" />
+    <source srcset={recoloured(src).replace(/\.png$/, '.webp')} type="image/webp" />
+    <img src={recoloured(src)} alt={alt} class="banner__img" loading="eager" decoding="async" width="1200" height="630" />
   </picture>
 </figure>
 
@@ -26,7 +28,7 @@ const { src, alt, parallax = true, class: className } = Astro.props;
     margin: var(--space-6) 0;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    background: var(--paper-recess);
+    background: var(--inset);
   }
 
   .banner__img {

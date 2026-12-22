@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK
+from govkit import Svg, INK, GREY, RULE, ACCENT
 
 ALT = ('Four evaluation runs against the T1 hallucination cap of 1%. Each shows its score as a dot '
        'and its 95% upper bound as the end of a bar. No failures in 200 cases: score 0%, bound 1.49%, fail. '
@@ -31,8 +31,8 @@ s.text(10, 30, 'RUN', size=10, fill=GREY, weight=500, box=100)
 s.text(X1 + 75, 30, 'GATE', size=10, fill=GREY, weight=500, anchor='middle', box=60)
 
 # The cap: the line the bound has to stay inside.
-s.line(f'M{x(CAP)} {TOP - 16} L{x(CAP)} {BOTTOM}', stroke=BRICK, sw=1.5)
-s.text(x(CAP), 30, 'T1 CAP 1%', size=10, fill=BRICK, weight=500, anchor='middle', box=120)
+s.line(f'M{x(CAP)} {TOP - 16} L{x(CAP)} {BOTTOM}', stroke=ACCENT, sw=1.5)
+s.text(x(CAP), 30, 'T1 CAP 1%', size=10, fill=ACCENT, weight=500, anchor='middle', box=120)
 
 # Runs: label, sub-label, failures, n, score %, bound %.
 runs = [
@@ -47,17 +47,17 @@ for i, (label, sub, score, bound) in enumerate(runs):
     s.text(10, y - 3, label, size=12, weight=500, box=270)
     s.text(10, y + 12, sub, size=10, fill=GREY, box=270)
     fails = bound > CAP
-    # The interval from the score to the bound. Past the cap, it turns brick.
+    # The interval from the score to the bound. Past the cap, it turns accent.
     inside_end = min(bound, CAP)
     s.line(f'M{x(score)} {y} L{x(inside_end)} {y}', stroke=INK, sw=2)
     if fails:
-        s.line(f'M{x(CAP)} {y} L{x(bound)} {y}', stroke=BRICK, sw=2)
-    end = BRICK if fails else INK
+        s.line(f'M{x(CAP)} {y} L{x(bound)} {y}', stroke=ACCENT, sw=2)
+    end = ACCENT if fails else INK
     s.line(f'M{x(bound)} {y - 7} L{x(bound)} {y + 7}', stroke=end, sw=2)
     s.text(x(bound) + 7, y + 4, f'{bound:.2f}%', size=10, fill=end, box=50)
     # The score: a dot with a white ring so it reads on top of the bar.
     s.parts.append(f'<circle cx="{x(score)}" cy="{y}" r="5" fill="{INK}" stroke="#fff" stroke-width="2"/>')
-    s.text(X1 + 75, y + 4, 'FAIL' if fails else 'PASS', size=12, fill=BRICK if fails else INK,
+    s.text(X1 + 75, y + 4, 'FAIL' if fails else 'PASS', size=12, fill=ACCENT if fails else INK,
            weight=500, anchor='middle', box=60)
 
 # Legend.

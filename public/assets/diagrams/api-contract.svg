@@ -1,46 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" font-family="IBM Plex Mono, monospace">
   <defs>
     <marker id="ai" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M1,1 L7,4.5 L1,8" fill="none" stroke="#17301f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <pattern id="hatchBrick" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#9b4a3f" stroke-width="1" opacity="0.22"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#a30f58" stroke-width="1" opacity="0.22"/>
     </pattern>
   </defs>
-  <rect width="700" height="380" fill="#fafaf8"/>
+  <rect width="700" height="380" fill="#eef3fd"/>
 
   <!-- The contract: two parties, two arrows -->
-  <rect x="60" y="52" width="180" height="72" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="150" y="84" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">YOUR CODE</text>
-  <text x="150" y="104" text-anchor="middle" font-size="11" fill="#6b6b6b">the application</text>
+  <rect x="60" y="52" width="180" height="72" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="150" y="84" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#17301f">YOUR CODE</text>
+  <text x="150" y="104" text-anchor="middle" font-size="11" fill="#3f5246">the application</text>
 
-  <rect x="460" y="52" width="180" height="72" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="550" y="84" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#1a1a1a">FRONTIER MODEL API</text>
-  <text x="550" y="104" text-anchor="middle" font-size="11" fill="#6b6b6b">a service endpoint</text>
+  <rect x="460" y="52" width="180" height="72" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="550" y="84" text-anchor="middle" font-size="11" letter-spacing="1" font-weight="500" fill="#17301f">FRONTIER MODEL API</text>
+  <text x="550" y="104" text-anchor="middle" font-size="11" fill="#3f5246">a service endpoint</text>
 
-  <line x1="244" y1="74" x2="452" y2="74" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="350" y="66" text-anchor="middle" font-size="11" fill="#6b6b6b">text in · counted in tokens</text>
+  <line x1="244" y1="74" x2="452" y2="74" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="350" y="66" text-anchor="middle" font-size="11" fill="#3f5246">text in · counted in tokens</text>
 
-  <line x1="456" y1="104" x2="248" y2="104" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ai)"/>
-  <text x="350" y="126" text-anchor="middle" font-size="11" fill="#6b6b6b">text out · counted in tokens</text>
+  <line x1="456" y1="104" x2="248" y2="104" stroke="#17301f" stroke-width="1.5" marker-end="url(#ai)"/>
+  <text x="350" y="126" text-anchor="middle" font-size="11" fill="#3f5246">text out · counted in tokens</text>
 
-  <text x="350" y="150" text-anchor="middle" font-size="11" fill="#6b6b6b">you pay for both strings, per token</text>
+  <text x="350" y="150" text-anchor="middle" font-size="11" fill="#3f5246">you pay for both strings, per token</text>
 
   <!-- Divider -->
-  <line x1="60" y1="172" x2="640" y2="172" stroke="#e8e8e8" stroke-width="1"/>
-  <rect x="240" y="164" width="220" height="16" fill="#fafaf8"/>
-  <text x="350" y="176" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#6b6b6b">WHAT GETS BUILT ON IT</text>
+  <line x1="60" y1="172" x2="640" y2="172" stroke="#c9d5ea" stroke-width="1"/>
+  <rect x="240" y="164" width="220" height="16" fill="#eef3fd"/>
+  <text x="350" y="176" text-anchor="middle" font-size="11" letter-spacing="2" font-weight="500" fill="#3f5246">WHAT GETS BUILT ON IT</text>
 
   <!-- The stack, widest at the base -->
-  <rect x="210" y="194" width="280" height="46" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="350" y="213" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">AGENTS</text>
-  <text x="350" y="231" text-anchor="middle" font-size="11" fill="#6b6b6b">multi-step loops · tool use</text>
+  <rect x="210" y="194" width="280" height="46" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="350" y="213" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#17301f">AGENTS</text>
+  <text x="350" y="231" text-anchor="middle" font-size="11" fill="#3f5246">multi-step loops · tool use</text>
 
-  <rect x="160" y="248" width="380" height="46" rx="2" fill="none" stroke="#6b6b6b" stroke-width="1.5"/>
-  <text x="350" y="267" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">RAG · CHAINS</text>
-  <text x="350" y="285" text-anchor="middle" font-size="11" fill="#6b6b6b">retrieval pipelines · prompt chaining</text>
+  <rect x="160" y="248" width="380" height="46" rx="2" fill="none" stroke="#3f5246" stroke-width="1.5"/>
+  <text x="350" y="267" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="500" fill="#17301f">RAG · CHAINS</text>
+  <text x="350" y="285" text-anchor="middle" font-size="11" fill="#3f5246">retrieval pipelines · prompt chaining</text>
 
-  <rect x="110" y="302" width="480" height="56" rx="2" fill="url(#hatchBrick)" stroke="#9b4a3f" stroke-width="2"/>
-  <text x="350" y="325" text-anchor="middle" font-size="12" letter-spacing="1" font-weight="500" fill="#9b4a3f">THE API CALL · TEXT IN, TEXT OUT</text>
-  <text x="350" y="345" text-anchor="middle" font-size="11" fill="#1a1a1a">everything above is code around this one call</text>
+  <rect x="110" y="302" width="480" height="56" rx="2" fill="url(#hatchBrick)" stroke="#a30f58" stroke-width="2"/>
+  <text x="350" y="325" text-anchor="middle" font-size="12" letter-spacing="1" font-weight="500" fill="#a30f58">THE API CALL · TEXT IN, TEXT OUT</text>
+  <text x="350" y="345" text-anchor="middle" font-size="11" fill="#17301f">everything above is code around this one call</text>
 </svg>

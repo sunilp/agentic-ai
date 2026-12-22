@@ -76,7 +76,7 @@ The rest of this piece is the case for why that distinction holds at the benchma
 
 <ArchitectureDiagram
   src="/assets/diagrams/sg-002-two-surfaces.svg"
-  alt="Two side-by-side panels. Left labeled Surface 1 Lookup: a stack of document pages with one page outlined in brick labeled the answer. Caption: measured by NIAH, MRCR, Google MRCR; vendor launch posts publish this. Right labeled Surface 2 Synthesis: four small document stacks at the corners, with curves joining each to a central node labeled join plus cite. Caption: measured by NoLiMa, RULER, NoCha, BABILong; mostly in the academic literature. Bottom note: Most production workloads mix both. The decision turns on the second one."
+  alt="Two side-by-side panels. Left labeled Surface 1 Lookup: a stack of document pages with one page outlined in magenta labeled the answer. Caption: measured by NIAH, MRCR, Google MRCR; vendor launch posts publish this. Right labeled Surface 2 Synthesis: four small document stacks at the corners, with curves joining each to a central node labeled join plus cite. Caption: measured by NoLiMa, RULER, NoCha, BABILong; mostly in the academic literature. Bottom note: Most production workloads mix both. The decision turns on the second one."
   caption="Two surfaces of a long-context workload. Vendors measure the first cleanly. The decision to retire your retriever turns on the second."
 />
 
@@ -132,7 +132,7 @@ The earlier upfront rule turns concrete when you put queries to it. The table be
 
 <ArchitectureDiagram
   src="/assets/diagrams/sg-002-decision-rule.svg"
-  alt="Three columns labeled Case 1, Case 2, Case 3, each with a brick top border. Case 1: Long context replaces RAG. Flow: query directly into a long context window. When: single-doc lookup, corpus fits in one window, low query rate, eval passes on your data. Example: pull the SLA from contract X. Case 2: Long context complements RAG. Flow: query into retriever then into long context. When: multi-hop synthesis, corpus exceeds one window, concurrent queries, citations required. Example: compare SLA across X, Y, Z and flag drift. Case 3: RAG stays load-bearing. Flow: query into retriever plus audit then into short context. When: corpus updates frequently, verifiable provenance, access control or audit, per-request cost matters. Example: support question from a policy library with weekly updates."
+  alt="Three columns labeled Case 1, Case 2, Case 3, each with a magenta top border. Case 1: Long context replaces RAG. Flow: query directly into a long context window. When: single-doc lookup, corpus fits in one window, low query rate, eval passes on your data. Example: pull the SLA from contract X. Case 2: Long context complements RAG. Flow: query into retriever then into long context. When: multi-hop synthesis, corpus exceeds one window, concurrent queries, citations required. Example: compare SLA across X, Y, Z and flag drift. Case 3: RAG stays load-bearing. Flow: query into retriever plus audit then into short context. When: corpus updates frequently, verifiable provenance, access control or audit, per-request cost matters. Example: support question from a policy library with weekly updates."
   caption="The same product can route different query classes to different paths. The architecture decision is per query class, not per company."
 />
 

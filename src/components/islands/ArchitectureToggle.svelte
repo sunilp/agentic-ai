@@ -55,15 +55,15 @@
   .arch-toggle {
     margin: var(--space-5, 24px) 0;
     border: 1px solid var(--ink);
-    border-radius: var(--radius-md, 4px);
+    border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--paper);
+    background: var(--page);
   }
 
   .arch-toggle__tabs {
     display: flex;
-    background: var(--paper-recess, #f5f5f3);
-    border-bottom: 1px solid var(--fg-faint, #e8e8e8);
+    background: var(--inset);
+    border-bottom: 1px solid var(--line);
   }
 
   .arch-toggle__tab {
@@ -72,23 +72,21 @@
     background: transparent;
     border: 0;
     cursor: pointer;
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-light, #6b6b6b);
+    font-family: var(--font-body);
+    font-size: var(--meta-2);
+    color: var(--soft);
     transition: background 150ms ease, color 150ms ease;
   }
 
   .arch-toggle__tab:hover {
-    color: var(--fg, #1a1a1a);
+    color: var(--ink);
   }
 
   .arch-toggle__tab--active {
-    background: var(--paper, #fafaf8);
-    color: var(--brick, #9b4a3f);
+    background: var(--page);
+    color: var(--accent);
     font-weight: 600;
-    border-bottom: 2px solid var(--brick, #9b4a3f);
+    border-bottom: 2px solid var(--accent);
   }
 
   .arch-toggle__viewport {
@@ -117,11 +115,11 @@
 
   .arch-toggle__caption {
     padding: 12px 16px;
-    background: var(--paper-recess, #f5f5f3);
-    border-top: 1px solid var(--fg-faint, #e8e8e8);
-    font-family: var(--font-mono, monospace);
-    font-size: 11px;
-    color: var(--fg-light, #6b6b6b);
+    background: var(--inset);
+    border-top: 1px solid var(--line);
+    font-family: var(--font-body);
+    font-size: var(--meta-3);
+    color: var(--soft);
     text-align: center;
   }
 </style>

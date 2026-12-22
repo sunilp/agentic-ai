@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, GREY, BRICK, RULE, INK
+from govkit import Svg, GREY, ACCENT, RULE, INK
 
 ALT = ('What a reviewer needs for a review to be a control. Four conditions mean reviewers can overrule the system: '
        'the decision, one question written down; the evidence, in view beside the output; the time, a cap per shift; '
@@ -9,7 +9,7 @@ ALT = ('What a reviewer needs for a review to be a control. Four conditions mean
        'slip by late in a session, yes becomes the quick answer, and a check and a stamp look the same.')
 s = Svg(880, 262, ALT)
 
-# Five conditions, left to right. The test is the step's call, so it is the one brick box.
+# Five conditions, left to right. The test is the step's call, so it is the one accent box.
 conds = [
     ('THE DECISION', 'one question, written', ('the reviewer checks', 'how it reads')),
     ('THE EVIDENCE', 'in view, beside it', ('an error that looks', 'right goes out')),
@@ -32,10 +32,10 @@ def bracket(x1, x2, label, colour):
 
 
 bracket(xs[0], xs[3] + BW, 'reviewers can overrule the system', INK)
-bracket(xs[4], xs[4] + BW, 'and sometimes do', BRICK)
+bracket(xs[4], xs[4] + BW, 'and sometimes do', ACCENT)
 
 for (title, sub, _), x in zip(conds, xs):
-    s.box(x, ROW_Y, BW, ROW_H, title, sub, brick=(title == 'THE TEST'))
+    s.box(x, ROW_Y, BW, ROW_H, title, sub, accent=(title == 'THE TEST'))
 
 # What the review turns into when a condition is missing.
 LBL_Y = 152
@@ -44,12 +44,12 @@ s.line(f'M{X0} {LBL_Y + 6} L{xs[-1] + BW} {LBL_Y + 6}', stroke=RULE)
 for (title, _, (l1, l2)), x in zip(conds, xs):
     cx = x + BW / 2
     s.line(f'M{cx} {ROW_Y + ROW_H} L{cx} {LBL_Y - 16}', stroke=GREY)
-    colour = BRICK if title == 'THE TEST' else INK
+    colour = ACCENT if title == 'THE TEST' else INK
     s.text(cx, LBL_Y + 26, l1, size=11, fill=colour, anchor='middle', box=BW + GAP - 6)
     s.text(cx, LBL_Y + 42, l2, size=11, fill=colour, anchor='middle', box=BW + GAP - 6)
 
-# The point, once, in brick.
-s.parts.append(f'<circle cx="{X0 + 4}" cy="236" r="4.5" fill="{BRICK}"/>')
-s.text(X0 + 16, 240, 'The first four make a no possible. Only the test shows one happening.', size=12, fill=BRICK, box=820)
+# The point, once, in accent.
+s.parts.append(f'<circle cx="{X0 + 4}" cy="236" r="4.5" fill="{ACCENT}"/>')
+s.text(X0 + 16, 240, 'The first four make a no possible. Only the test shows one happening.', size=12, fill=ACCENT, box=820)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-15-review-control.svg'))

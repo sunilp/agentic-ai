@@ -148,14 +148,14 @@ import { AMAZON_URL } from '~/lib/book';
   .course-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
   .course-btn {
     display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--ink);
-    font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.2; color: var(--ink);
+    font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.2; color: var(--ink);
     transition: background var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
   }
-  .course-btn:hover { color: var(--brick); border-color: var(--brick); }
-  .course-btn--primary { background: var(--ink); color: var(--paper); }
-  .course-btn--primary:hover { background: var(--brick); border-color: var(--brick); color: var(--paper); }
+  .course-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .course-btn--primary { background: var(--ink); color: var(--page); }
+  .course-btn--primary:hover { background: var(--accent); border-color: var(--accent); color: var(--page); }
 
-  .course-poster { display: block; width: 380px; max-width: 100%; border: 1px solid var(--fg-faint); border-radius: var(--radius-sm); overflow: hidden; }
+  .course-poster { display: block; width: 380px; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
   .course-poster img { display: block; width: 100%; height: auto; transition: opacity var(--dur-micro) var(--ease-out); }
   .course-poster:hover img { opacity: 0.88; }
   @media (max-width: 859px) { .course-poster { width: 100%; max-width: 460px; } }
@@ -164,39 +164,39 @@ import { AMAZON_URL } from '~/lib/book';
   .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) 0; border-bottom: 1px solid var(--ink); }
   .part:first-child { padding-top: var(--space-3); }
   @media (min-width: 900px) { .part { grid-template-columns: 290px minmax(0, 1fr); gap: var(--space-8); } }
-  .part__name { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; margin: 0; }
+  .part__name { font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; margin: 0; }
   .part__body { max-width: 64ch; }
-  .part__body p, .how li { font-family: var(--font-body); font-size: var(--body-1); line-height: 1.55; color: #3c3c3a; }
+  .part__body p, .how li { font-family: var(--font-body); font-size: var(--body-1); line-height: 1.55; color: var(--soft); }
   .part__body p { margin: 0 0 var(--space-4); }
   .part__body p:last-child { margin-bottom: 0; }
   .part__body a {
-    color: var(--ink); text-decoration: underline; text-decoration-color: var(--brick);
+    color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent);
     text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   }
-  .part__body a:hover { color: var(--brick); }
+  .part__body a:hover { color: var(--accent); }
   .book-map { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
-  .book-map li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--fg-faint); }
-  .book-map__lesson { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em; color: var(--brick); padding-top: 4px; }
-  .book-map__free { font-style: italic; color: var(--brick); }
+  .book-map li { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+  .book-map__lesson { font-family: var(--font-body); font-size: var(--meta-3); color: var(--accent); padding-top: 4px; }
+  .book-map__free { font-style: italic; color: var(--accent); }
 
   .how { list-style: none; margin: 0; padding: 0; }
   .how li { padding: var(--space-3) 0; }
   .how li:first-child { padding-top: 0; }
   .how li:last-child { padding-bottom: 0; }
-  .how li + li { border-top: 1px solid var(--fg-faint); }
-  .how b { font-family: var(--font-display); font-weight: 500; color: var(--ink); }
+  .how li + li { border-top: 1px solid var(--line); }
+  .how b { font-family: var(--font-display); font-weight: 400; color: var(--ink); }
 
-  .lessons { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--fg-faint); }
-  .lessons li + li { border-top: 1px solid var(--fg-faint); }
-  .part__body .lesson { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: 4px 0 14px; color: var(--fg); text-decoration: none; }
-  .lesson__num { font-family: var(--font-mono); font-size: var(--meta-2); letter-spacing: 0.06em; color: var(--brick); }
+  .lessons { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .lessons li + li { border-top: 1px solid var(--line); }
+  .part__body .lesson { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: 4px 0 14px; color: var(--ink); text-decoration: none; }
+  .lesson__num { font-family: var(--font-body); font-size: var(--meta-2); color: var(--accent); }
   .lesson__text, .lesson__text span { display: block; }
-  .lesson__title { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.3; transition: color var(--dur-micro) var(--ease-out); }
-  .lesson__dek { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: #4a4a48; margin-top: 3px; }
-  .lesson__state { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--fg-light); white-space: nowrap; }
-  div.lesson .lesson__title { color: var(--fg-light); }
-  a.lesson:hover .lesson__title { color: var(--brick); }
-  .part__body p.lessons__note { font-style: italic; font-size: 17px; color: var(--fg-light); margin: var(--space-3) 0 0; }
+  .lesson__title { font-family: var(--font-display); font-weight: 400; font-size: 21px; line-height: 1.3; transition: color var(--dur-micro) var(--ease-out); }
+  .lesson__dek { font-family: var(--font-body); font-size: 17px; line-height: 1.5; color: var(--soft); margin-top: 3px; }
+  .lesson__state { font-family: var(--font-body); font-style: italic; font-size: 15px; color: var(--soft); white-space: nowrap; }
+  div.lesson .lesson__title { color: var(--soft); }
+  a.lesson:hover .lesson__title { color: var(--accent); }
+  .part__body p.lessons__note { font-style: italic; font-size: 17px; color: var(--soft); margin: var(--space-3) 0 0; }
 
 
   @media (max-width: 620px) {

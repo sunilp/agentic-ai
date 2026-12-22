@@ -1,5 +1,4 @@
-/* Gallery prose — shared long-form typography. Apply class="prose" to the
-   article body wrapper; add "prose--dropcap" for the opener drop cap. */
+/* Long-form text. Put class="prose" on the wrapper of an article body. */
 
 .prose {
   font-family: var(--font-body);
@@ -8,77 +7,53 @@
   color: var(--ink);
 }
 
-.prose p { margin: 0 0 var(--space-4); }
-
-.prose--dropcap > p:first-of-type::first-letter {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 3.4em;
-  line-height: 0.8;
-  color: var(--brick);
-  float: left;
-  padding: 0.06em 0.12em 0 0;
-}
+.prose p { margin: 0 0 1.05em; }
+.prose p, .prose li { text-wrap: pretty; }
 
 .prose h2 {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(23px, 2.8vw, 27px);
-  margin: var(--space-7) 0 var(--space-3);
-}
-
-.prose h2::before {
-  content: '\2767\00a0\00a0'; /* ❧ fleuron */
-  color: var(--brick);
-  font-style: normal;
-  font-size: 0.75em;
+  font-size: var(--display-2);
+  line-height: 1.14;
+  margin: 1.9em 0 0.55em;
 }
 
 .prose h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--display-4);
-  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--display-3);
+  line-height: 1.2;
+  margin: 1.6em 0 0.4em;
 }
 
 .prose a {
-  color: var(--fg);
+  color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--brick);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.2em;
 }
 
-.prose a:hover { color: var(--brick); }
+.prose a:hover { color: var(--accent); }
 
-.prose ul, .prose ol { margin: 0 0 var(--space-4); padding-left: var(--space-5); }
-.prose li { margin-bottom: var(--space-2); }
-.prose li::marker { color: var(--brick); }
+.prose ul, .prose ol { margin: 0 0 1.1em; padding-left: 1.5em; }
+.prose li { margin-bottom: 0.55em; }
+.prose li::marker { color: var(--accent); }
 
-.prose figure { margin: var(--space-6) 0; }
+.prose figure { margin: 2.4em 0; }
 .prose figure img {
   width: 100%;
   height: auto;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--fg-faint);
 }
 .prose figcaption {
-  font-family: var(--font-body);
-  font-style: italic;
   font-size: var(--body-2);
-  color: var(--fg-light);
-  margin-top: var(--space-2);
-  text-align: center;
+  line-height: 1.45;
+  color: var(--soft);
+  margin-top: var(--space-3);
 }
 
 .prose blockquote:not([class]) {
-  margin: var(--space-5) 0;
-  padding-left: var(--space-5);
-  border-left: 2px solid var(--brick);
-  font-style: italic;
+  margin: 2em 0;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 3px solid var(--accent);
 }
 
-.prose table { font-size: var(--body-2); border-collapse: collapse; margin: 0 0 var(--space-4); }
-.prose th, .prose td { border: 1px solid var(--fg-faint); padding: var(--space-2) var(--space-3); }
-.prose th { font-family: var(--font-mono); font-size: var(--meta-2); text-transform: uppercase; letter-spacing: var(--tracking-loose); }
+.prose table { font-size: var(--body-2); border-collapse: collapse; margin: 0 0 1.4em; }
+.prose th, .prose td { border: 1px solid var(--line); padding: var(--space-2) var(--space-3); text-align: left; }
+.prose th { font-weight: 600; }

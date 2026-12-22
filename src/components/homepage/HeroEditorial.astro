@@ -1,6 +1,6 @@
 ---
 /**
- * HeroEditorial: homepage hero. One line in light Fraunces, a plain dek, and the engraving.
+ * HeroEditorial: homepage hero. One line in Marcellus, a plain dek, and the engraving.
  */
 import Spot from '~/components/universal/Spot.astro';
 ---
@@ -15,7 +15,7 @@ import Spot from '~/components/universal/Spot.astro';
       <a href="/evidence/" class="hero__cta">The evidence</a>
     </div>
   </div>
-  <div class="hero__art"><Spot src="/assets/spots/home-hero.png" alt="An engraved tightrope walker heading toward a brick-red sun" size="article" eager /></div>
+  <div class="hero__art"><Spot src="/assets/spots/home-hero.png" alt="An engraved tightrope walker heading toward a magenta sun" size="article" eager /></div>
 </section>
 
 <style>
@@ -29,10 +29,9 @@ import Spot from '~/components/universal/Spot.astro';
 
   .hero__title {
     font-family: var(--font-display);
-    font-weight: 300;
+    font-weight: 400;
     font-size: clamp(40px, 5.6vw, 68px);
     line-height: 1.04;
-    font-variation-settings: 'opsz' 144;
     letter-spacing: var(--tracking-tight);
     text-wrap: balance;
   }
@@ -42,7 +41,7 @@ import Spot from '~/components/universal/Spot.astro';
     font-family: var(--font-body);
     font-size: var(--dek-size);
     line-height: 1.55;
-    color: #3c3c3a;
+    color: var(--soft);
     max-width: 44ch;
   }
 
@@ -50,28 +49,27 @@ import Spot from '~/components/universal/Spot.astro';
 
   .hero__cta {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 400;
     font-size: var(--display-4);
-    color: var(--fg);
-    border-bottom: 2px solid var(--brick);
+    color: var(--ink);
+    border-bottom: 2px solid var(--accent);
     padding-bottom: 3px;
   }
 
-  .hero__cta:hover { color: var(--brick); }
+  .hero__cta:hover { color: var(--accent); }
 
   .hero__cta--primary {
     background: var(--ink);
-    color: var(--paper);
+    color: var(--page);
     border-bottom: 0;
     padding: var(--space-3) var(--space-5);
   }
 
-  .hero__cta--primary:hover { background: var(--brick); color: var(--paper); }
+  .hero__cta--primary:hover { background: var(--accent); color: var(--page); }
 
   .hero__art { text-align: center; }
   /* The engraving's own ground is a shade off the page; multiply lets the paper show through it. */
   .hero__art :global(.spot__img) {
-    mix-blend-mode: multiply;
     -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%);
     mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%);
   }

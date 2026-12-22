@@ -1,13 +1,13 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK
+from govkit import Svg, INK, GREY, RULE, ACCENT
 
 # Part names follow PART_LABEL in src/data/governance-path.ts. Records follow the published
 # <RunningExample> boxes of Steps 2 to 21 and Step 1's deep dive. Brick marks a record that shows
 # something failing or being refused.
 ALT = ("The support assistant's trail through all 22 steps, grouped in the guide's six parts and the close, "
        'with the record each step left, from three decisions at Step 1 to this walk at Step 22. Eight '
-       'records are in brick. Each shows something failing or being refused: the evaluation case from a '
+       'records are in magenta. Each shows something failing or being refused: the evaluation case from a '
        'flagged wrong fee, two evaluation reports with the failed first candidate kept, the incident report, '
        'the bias evaluation, the planted-error drill, the release record, the identity record with its '
        'refused call, and the signed failure mode the gateway outage tested.')
@@ -90,7 +90,7 @@ def draw_column(x0, parts):
         s.text(x0 + REC_X, hy + 17, head, size=10, fill=GREY, weight=500, box=COL_W - REC_X)
         s.line(f'M{x0 + REC_X} {hy + 22} L{x0 + COL_W} {hy + 22}', stroke=RULE)
     for (n, record, shows, failed), cy in dots:
-        colour = BRICK if failed else INK
+        colour = ACCENT if failed else INK
         s.parts.append(f'<circle cx="{cx}" cy="{cy}" r="{DOT_R}" fill="{colour}"/>')
         s.text(cx, cy + 3.5, str(n), size=9.5, fill='#fff', anchor='middle', weight=500, box=2 * DOT_R - 2)
         s.text(x0 + REC_X, cy + 4, record, size=11, fill=colour, weight=500, box=REC_W)
@@ -101,7 +101,7 @@ draw_column(12, LEFT)
 draw_column(452, RIGHT)
 
 # Legend.
-s.parts.append(f'<circle cx="24" cy="{LEGEND_Y - 4}" r="6" fill="{BRICK}"/>')
+s.parts.append(f'<circle cx="24" cy="{LEGEND_Y - 4}" r="6" fill="{ACCENT}"/>')
 s.text(38, LEGEND_Y, 'a record that shows something failing or being refused', size=10, fill=GREY, box=390)
 s.parts.append(f'<circle cx="464" cy="{LEGEND_Y - 4}" r="6" fill="{INK}"/>')
 s.text(478, LEGEND_Y, 'every other record · each opened where it was made', size=10, fill=GREY, box=390)

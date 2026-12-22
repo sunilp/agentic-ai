@@ -14,7 +14,7 @@ steps = [
 ]
 for i, (title, sub) in enumerate(steps):
     x = 10 + i * 180
-    s.box(x, 56, 140, 56, title, sub, brick=(title == 'THANK'))
+    s.box(x, 56, 140, 56, title, sub, accent=(title == 'THANK'))
     if i < len(steps) - 1:
         s.arrow(x + 140, 84, x + 178, 84)
 

@@ -99,7 +99,7 @@ const collectionRoute: Record<string, string> = {
     margin-top: var(--space-7);
     margin-bottom: var(--space-3);
     padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
   }
 
   .project-body :global(h3) {
@@ -118,29 +118,27 @@ const collectionRoute: Record<string, string> = {
   }
 
   .project-body :global(a) {
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
   }
 
   .project-body :global(a:hover) {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .project-cited-by {
     margin-top: var(--space-7);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .project-cited-by h2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .project-cited-by ul {
@@ -149,8 +147,8 @@ const collectionRoute: Record<string, string> = {
   }
 
   .project-cited-by a {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--body-3);
-    color: var(--fg);
+    color: var(--ink);
   }
 </style>

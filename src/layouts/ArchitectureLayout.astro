@@ -75,7 +75,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
         </div>
         <div class="blueprint-card__row">
           <dt>Applies to</dt>
-          <dd>{d.appliesTo.join(' · ')}</dd>
+          <dd>{d.appliesTo.join(', ')}</dd>
         </div>
         {d.decisions && d.decisions.length > 0 && (
           <div class="blueprint-card__row">
@@ -92,7 +92,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
 
     {d.anchors && d.anchors.length > 0 && <SectionAnchors items={d.anchors} label="In this blueprint" />}
 
-    <article class="blueprint-body prose prose--dropcap">
+    <article class="blueprint-body prose">
       <slot />
     </article>
 
@@ -113,7 +113,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
     <nav class="blueprint-nav" aria-label="Blueprint navigation">
       {prev ? (
         <a href={`/architecture/${prev.id}/`} class="blueprint-nav__link blueprint-nav__link--prev">
-          <span class="blueprint-nav__label">← Previous</span>
+          <span class="blueprint-nav__label">Previous</span>
           <span class="blueprint-nav__title">{prev.data.title}</span>
         </a>
       ) : (
@@ -121,7 +121,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
       )}
       {next ? (
         <a href={`/architecture/${next.id}/`} class="blueprint-nav__link blueprint-nav__link--next">
-          <span class="blueprint-nav__label">Next →</span>
+          <span class="blueprint-nav__label">Next</span>
           <span class="blueprint-nav__title">{next.data.title}</span>
         </a>
       ) : (
@@ -135,8 +135,8 @@ const ogImage = `/assets/banners/${d.id}.png`;
   .blueprint-card {
     margin: var(--space-5) 0 var(--space-6);
     padding: var(--space-4) var(--space-5);
-    background: var(--brick-wash);
-    border-left: 3px solid var(--brick);
+    background: var(--accent-wash);
+    border-left: 3px solid var(--accent);
   }
 
   .blueprint-card__list { margin: 0; }
@@ -149,15 +149,13 @@ const ogImage = `/assets/banners/${d.id}.png`;
   }
 
   .blueprint-card__row + .blueprint-card__row {
-    border-top: 1px solid rgba(155, 74, 63, 0.18);
+    border-top: 1px solid rgb(163 15 88 / 0.18);
   }
 
   .blueprint-card__row dt {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--brick);
+    color: var(--accent);
     padding-top: 3px;
   }
 
@@ -166,7 +164,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
     font-family: var(--font-body);
     font-size: var(--body-2);
     line-height: var(--lh-snug);
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .blueprint-card__decisions {
@@ -176,7 +174,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
   }
 
   .blueprint-card__decisions li { margin: 0 0 2px; }
-  .blueprint-card__decisions li::marker { color: var(--brick); }
+  .blueprint-card__decisions li::marker { color: var(--accent); }
 
   .blueprint-body :global(pre) { margin: var(--space-4) 0; }
 
@@ -186,15 +184,13 @@ const ogImage = `/assets/banners/${d.id}.png`;
   .blueprint-patterns {
     margin-top: var(--space-6);
     padding-top: var(--space-4);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .blueprint-patterns h2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: var(--tracking-rubric);
-    text-transform: uppercase;
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0 0 var(--space-3);
     font-weight: 500;
   }
@@ -212,7 +208,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
 
   .blueprint-patterns li::before {
     content: '·';
-    color: var(--brick);
+    color: var(--accent);
     margin-right: var(--space-2);
   }
 
@@ -222,15 +218,15 @@ const ogImage = `/assets/banners/${d.id}.png`;
   }
 
   .blueprint-patterns a {
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
   }
 
   .blueprint-patterns a:hover {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .blueprint-nav {
@@ -239,7 +235,7 @@ const ogImage = `/assets/banners/${d.id}.png`;
     gap: var(--space-4);
     margin: var(--space-7) 0 var(--space-5);
     padding-top: var(--space-4);
-    border-top: 1px solid var(--fg-faint);
+    border-top: 1px solid var(--line);
   }
 
   .blueprint-nav__link { display: block; }
@@ -247,11 +243,9 @@ const ogImage = `/assets/banners/${d.id}.png`;
 
   .blueprint-nav__label {
     display: block;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--fg-light);
+    color: var(--soft);
     margin-bottom: 4px;
   }
 
@@ -260,12 +254,12 @@ const ogImage = `/assets/banners/${d.id}.png`;
     font-family: var(--font-body);
     font-style: italic;
     font-size: var(--body-2);
-    color: var(--fg);
-    border-bottom: 1.5px solid var(--brick);
+    color: var(--ink);
+    border-bottom: 1.5px solid var(--accent);
     padding-bottom: 2px;
   }
 
-  .blueprint-nav__link:hover .blueprint-nav__title { color: var(--brick); }
+  .blueprint-nav__link:hover .blueprint-nav__title { color: var(--accent); }
 
   @media (max-width: 720px) {
     .blueprint-card__row { grid-template-columns: 1fr; gap: 2px; }

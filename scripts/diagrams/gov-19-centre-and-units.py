@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, RULE, BRICK, TINT
+from govkit import Svg, INK, GREY, RULE, ACCENT, TINT
 
 ALT = ('The centre above, every business unit below, and what crosses between them. '
        'The centre sets and builds the standards and the control set, the paved road and its patterns, '
@@ -18,8 +18,8 @@ COL2 = 470  # second column inside each band
 ITEM = 17   # line step for list items
 
 
-def band(x, y, w, h, brick):
-    s.rect(x, y, w, h, fill=TINT if brick else '#fff', stroke=BRICK if brick else INK, sw=1.5 if brick else 1)
+def band(x, y, w, h, accent):
+    s.rect(x, y, w, h, fill=TINT if accent else '#fff', stroke=ACCENT if accent else INK, sw=1.5 if accent else 1)
 
 
 def column(x, y, head, items, width):
@@ -39,8 +39,8 @@ def thick_arrow(x, y1, y2, colour):
 
 # The centre: one band, tinted, because it is the waist every unit passes through.
 CY, CH = 20, 158
-band(LEFT, CY, RIGHT - LEFT, CH, brick=True)
-s.text(LEFT + 20, CY + 24, 'THE CENTRE', size=12, fill=BRICK, weight=500, box=200)
+band(LEFT, CY, RIGHT - LEFT, CH, accent=True)
+s.text(LEFT + 20, CY + 24, 'THE CENTRE', size=12, fill=ACCENT, weight=500, box=200)
 s.text(RIGHT - 20, CY + 24, 'AI Risk · MRM · the platform team · the committee', size=10, fill=GREY,
        anchor='end', box=360)
 c1 = column(LEFT + 20, CY + 52, 'SETS AND BUILDS', [
@@ -61,8 +61,8 @@ assert c1 + 10 <= CY + CH, 'centre list leaves its band'
 # What crosses: two arrows, each labelled once.
 TOP, BOT = CY + CH, 276
 OUT_X, BACK_X = 200, 560
-thick_arrow(OUT_X, TOP + 4, BOT - 4, BRICK)
-s.text(OUT_X + 16, TOP + 30, 'GOES OUT', size=10, fill=BRICK, weight=500, box=250)
+thick_arrow(OUT_X, TOP + 4, BOT - 4, ACCENT)
+s.text(OUT_X + 16, TOP + 30, 'GOES OUT', size=10, fill=ACCENT, weight=500, box=250)
 s.text(OUT_X + 16, TOP + 48, 'standards · the road', size=12, weight=500, box=250)
 s.text(OUT_X + 16, TOP + 64, 'written once, for every unit', size=10, fill=GREY, box=250)
 s.text(OUT_X + 16, TOP + 80, 'a unit adds to them, never loosens', size=10, fill=GREY, box=250)
@@ -77,8 +77,8 @@ assert TOP + 80 + 8 <= BOT, 'arrow labels run into the units'
 UY, UH, OFF = BOT, 148, 6
 UW = RIGHT - LEFT - 2 * OFF
 for k in (2, 1):
-    band(LEFT + k * OFF, UY + k * OFF, UW, UH, brick=False)
-band(LEFT, UY, UW, UH, brick=False)
+    band(LEFT + k * OFF, UY + k * OFF, UW, UH, accent=False)
+band(LEFT, UY, UW, UH, accent=False)
 s.text(LEFT + 20, UY + 24, 'EACH BUSINESS UNIT', size=12, weight=500, box=220)
 s.text(LEFT + UW - 20, UY + 24, 'Customer Support · Business Customer Support · every unit after', size=10,
        fill=GREY, anchor='end', box=400)

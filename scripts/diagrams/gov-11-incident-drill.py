@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, GREY, BRICK, RULE, MONO_W
+from govkit import Svg, GREY, ACCENT, RULE, MONO_W
 
 ALT = ('The incident path a drill walks: detect, stop, preserve, tell, fix, restart, then back to what you watch. '
        'Under each link, what the drill has to prove: acknowledged inside the clock, the stop in effect within 15 minutes, '
@@ -8,7 +8,7 @@ ALT = ('The incident path a drill walks: detect, stop, preserve, tell, fix, rest
        'and recorded.')
 s = Svg(880, 252, ALT)
 
-# The path, left to right. The stop is the step's call, so it is the one brick box.
+# The path, left to right. The stop is the step's call, so it is the one accent box.
 links = [
     ('DETECT', 'the real route', ('acknowledged', 'inside the clock')),
     ('STOP', 'a named person', ('in effect within', '15 minutes')),
@@ -23,7 +23,7 @@ xs = [X0 + i * (BW + GAP) for i in range(len(links))]  # last box ends at 869
 assert xs[-1] + BW <= s.w - 8, 'row leaves the frame'
 
 for (title, sub, _), x in zip(links, xs):
-    s.box(x, ROW_Y, BW, ROW_H, title, sub, brick=(title == 'STOP'))
+    s.box(x, ROW_Y, BW, ROW_H, title, sub, accent=(title == 'STOP'))
 for x in xs[:-1]:
     s.arrow(x + BW, ROW_Y + ROW_H / 2, x + BW + GAP - 2, ROW_Y + ROW_H / 2)
 
@@ -40,12 +40,12 @@ s.line(f'M{X0} 156 L{xs[-1] + BW} 156', stroke=RULE)
 for (title, _, (l1, l2)), x in zip(links, xs):
     cx = x + BW / 2
     s.line(f'M{cx} {ROW_Y + ROW_H} L{cx} 134', stroke=GREY)
-    colour = BRICK if title == 'STOP' else '#1a1a1a'
+    colour = ACCENT if title == 'STOP' else '#17301f'
     s.text(cx, PROOF_Y + 6, l1, size=11, fill=colour, anchor='middle', box=BW + GAP - 6)
     s.text(cx, PROOF_Y + 22, l2, size=11, fill=colour, anchor='middle', box=BW + GAP - 6)
 
-# The point, once, in brick.
-s.parts.append(f'<circle cx="16" cy="226" r="4.5" fill="{BRICK}"/>')
-s.text(28, 230, 'A drill plants one fault and walks it down every link. Each link has to hold.', size=12, fill=BRICK, box=840)
+# The point, once, in accent.
+s.parts.append(f'<circle cx="16" cy="226" r="4.5" fill="{ACCENT}"/>')
+s.text(28, 230, 'A drill plants one fault and walks it down every link. Each link has to hold.', size=12, fill=ACCENT, box=840)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-11-incident-drill.svg'))

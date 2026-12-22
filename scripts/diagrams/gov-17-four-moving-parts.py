@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, BRICK, TINT
+from govkit import Svg, INK, GREY, ACCENT, TINT
 
 ALT = ('The four moving parts of a GenAI system, each with a version and the route a change takes. '
        'Model: a pinned, dated version, never a latest alias; the vendor retires or updates it; the change is '
@@ -19,10 +19,10 @@ RIGHT = cols[-1] + COL_W
 assert RIGHT <= s.w - 10, 'columns leave the frame'
 
 
-def cell(x, y, w, h, title, subs=(), brick=False):
+def cell(x, y, w, h, title, subs=(), accent=False):
     """One title line and up to two grey lines, centred as a block."""
-    s.rect(x, y, w, h, fill=TINT if brick else '#fff', stroke=BRICK if brick else INK, sw=1.5 if brick else 1)
-    lines = [(title, 11, BRICK if brick else INK, 500)] + [(t, 10, GREY, 400) for t in subs]
+    s.rect(x, y, w, h, fill=TINT if accent else '#fff', stroke=ACCENT if accent else INK, sw=1.5 if accent else 1)
+    lines = [(title, 11, ACCENT if accent else INK, 500)] + [(t, 10, GREY, 400) for t in subs]
     step = 14
     top = y + h / 2 - (len(lines) - 1) * step / 2 + 4
     for i, (t, size, fill, weight) in enumerate(lines):
@@ -66,17 +66,17 @@ for r, (label, sub, cells) in enumerate(rows):
 ROUTE_Y = ROW_Y0 + 2 * (ROW_H + ROW_GAP)  # 164
 ROUTE_H = 124
 row_label(ROUTE_Y, ROUTE_H, 'ROUTE', 'what a change takes')
-cell(cols[0], ROUTE_Y, COL_W, ROUTE_H, 'material change', ['re-tier · full suite', 'MRM · the signers'], brick=True)
+cell(cols[0], ROUTE_Y, COL_W, ROUTE_H, 'material change', ['re-tier · full suite', 'MRM · the signers'], accent=True)
 HALF = (ROUTE_H - 6) / 2
-cell(cols[1], ROUTE_Y, COL_W, HALF, 'major · material', ['same route as a model'], brick=True)
+cell(cols[1], ROUTE_Y, COL_W, HALF, 'major · material', ['same route as a model'], accent=True)
 cell(cols[1], ROUTE_Y + HALF + 6, COL_W, HALF, 'minor · peer review', ['self-review at T4', 'the suite still runs'])
 cell(cols[2], ROUTE_Y, COL_W, ROUTE_H, 'suite re-runs', ['expected answers checked', 'permissions re-tested'])
 cell(cols[3], ROUTE_Y, COL_W, HALF, 'contract re-check', ['region, retention, DPA'])
-cell(cols[3], ROUTE_Y + HALF + 6, COL_W, HALF, 'new provider', ['material, like a model'], brick=True)
+cell(cols[3], ROUTE_Y + HALF + 6, COL_W, HALF, 'new provider', ['material, like a model'], accent=True)
 route_bottom = ROUTE_Y + ROUTE_H  # 288
 
 # Who decides between the prompt's two routes.
-s.text(cols[1] + COL_W / 2, route_bottom + 18, 'the reviewer decides which', size=10, fill=BRICK,
+s.text(cols[1] + COL_W / 2, route_bottom + 18, 'the reviewer decides which', size=10, fill=ACCENT,
        anchor='middle', weight=500, box=COL_W)
 
 # What every change shares, whatever the part.
@@ -90,16 +90,16 @@ span_bottom = SPAN_Y + SPAN_H  # 370
 
 # Legend.
 LY = span_bottom + 22
-s.rect(cols[0], LY, 28, 14, fill=TINT, stroke=BRICK, sw=1.5)
+s.rect(cols[0], LY, 28, 14, fill=TINT, stroke=ACCENT, sw=1.5)
 s.text(cols[0] + 38, LY + 11, 'material: revalidation, then the signers', size=10, fill=GREY, box=300)
 s.rect(cols[2], LY, 28, 14)
 s.text(cols[2] + 38, LY + 11, 'reviewed and tested, no revalidation', size=10, fill=GREY, box=300)
 
-# The point, once, in brick.
+# The point, once, in accent.
 PY = LY + 52
-s.parts.append(f'<circle cx="16" cy="{PY - 4}" r="4.5" fill="{BRICK}"/>')
+s.parts.append(f'<circle cx="16" cy="{PY - 4}" r="4.5" fill="{ACCENT}"/>')
 s.text(28, PY, 'The release record names one version of each part, and the evidence that passed them together.',
-       size=12, fill=BRICK, box=840)
+       size=12, fill=ACCENT, box=840)
 assert PY + 8 <= s.h, 'last line leaves the frame'
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-17-four-moving-parts.svg'))

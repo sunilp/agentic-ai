@@ -1,6 +1,6 @@
 ---
 /**
- * Dek — one-sentence claim sub-title. Fraunces, larger than body.
+ * Dek — one-sentence claim sub-title. Larger than body.
  */
 interface Props {
   italic?: boolean;
@@ -19,11 +19,11 @@ const { italic = false } = Astro.props;
     font-weight: 400;
     font-size: var(--display-3);
     line-height: var(--lh-snug);
-    color: var(--fg);
+    color: var(--ink);
     margin-top: var(--space-3);
     margin-bottom: var(--space-5);
     padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--fg-faint);
+    border-bottom: 1px solid var(--line);
   }
 
   .dek--italic { font-style: italic; }

@@ -1,69 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="IBM Plex Mono, monospace">
-  <rect width="720" height="380" fill="#fafaf8"/>
+  <rect width="720" height="380" fill="#eef3fd"/>
 
   <!-- Card 1: raw python -->
-  <rect x="30" y="40" width="210" height="300" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="135" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">RAW PYTHON</text>
-  <text x="135" y="84" text-anchor="middle" font-size="11" fill="#6b6b6b">direct API calls</text>
-  <line x1="48" y1="96" x2="222" y2="96" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="30" y="40" width="210" height="300" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="135" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#17301f">RAW PYTHON</text>
+  <text x="135" y="84" text-anchor="middle" font-size="11" fill="#3f5246">direct API calls</text>
+  <line x1="48" y1="96" x2="222" y2="96" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="54" y="122" font-size="10" letter-spacing="1" fill="#6b6b6b">LINES OF CODE</text>
-  <text x="54" y="140" font-size="11" font-weight="500" fill="#1a1a1a">~100</text>
+  <text x="54" y="122" font-size="10" letter-spacing="1" fill="#3f5246">LINES OF CODE</text>
+  <text x="54" y="140" font-size="11" font-weight="500" fill="#17301f">~100</text>
 
-  <text x="54" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#9b4a3f">DEBUG A FAILURE</text>
-  <text x="54" y="186" font-size="11" font-weight="500" fill="#1a1a1a">read your code</text>
+  <text x="54" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#a30f58">DEBUG A FAILURE</text>
+  <text x="54" y="186" font-size="11" font-weight="500" fill="#17301f">read your code</text>
 
-  <text x="54" y="214" font-size="10" letter-spacing="1" fill="#6b6b6b">EVAL INTEGRATION</text>
-  <text x="54" y="232" font-size="11" fill="#1a1a1a">build it yourself</text>
+  <text x="54" y="214" font-size="10" letter-spacing="1" fill="#3f5246">EVAL INTEGRATION</text>
+  <text x="54" y="232" font-size="11" fill="#17301f">build it yourself</text>
 
-  <text x="54" y="260" font-size="10" letter-spacing="1" fill="#6b6b6b">LOCK-IN</text>
-  <text x="54" y="278" font-size="11" fill="#1a1a1a">none</text>
+  <text x="54" y="260" font-size="10" letter-spacing="1" fill="#3f5246">LOCK-IN</text>
+  <text x="54" y="278" font-size="11" fill="#17301f">none</text>
 
-  <text x="54" y="306" font-size="10" letter-spacing="1" fill="#6b6b6b">BEST FOR</text>
-  <text x="54" y="324" font-size="11" fill="#1a1a1a">learning · unusual needs</text>
+  <text x="54" y="306" font-size="10" letter-spacing="1" fill="#3f5246">BEST FOR</text>
+  <text x="54" y="324" font-size="11" fill="#17301f">learning · unusual needs</text>
 
   <!-- Card 2: google adk -->
-  <rect x="255" y="40" width="210" height="300" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="360" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">GOOGLE ADK</text>
-  <text x="360" y="84" text-anchor="middle" font-size="11" fill="#6b6b6b">structured, traced</text>
-  <line x1="273" y1="96" x2="447" y2="96" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="255" y="40" width="210" height="300" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="360" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#17301f">GOOGLE ADK</text>
+  <text x="360" y="84" text-anchor="middle" font-size="11" fill="#3f5246">structured, traced</text>
+  <line x1="273" y1="96" x2="447" y2="96" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="279" y="122" font-size="10" letter-spacing="1" fill="#6b6b6b">LINES OF CODE</text>
-  <text x="279" y="140" font-size="11" font-weight="500" fill="#1a1a1a">~40</text>
+  <text x="279" y="122" font-size="10" letter-spacing="1" fill="#3f5246">LINES OF CODE</text>
+  <text x="279" y="140" font-size="11" font-weight="500" fill="#17301f">~40</text>
 
-  <text x="279" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#9b4a3f">DEBUG A FAILURE</text>
-  <text x="279" y="186" font-size="11" font-weight="500" fill="#1a1a1a">read traces</text>
+  <text x="279" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#a30f58">DEBUG A FAILURE</text>
+  <text x="279" y="186" font-size="11" font-weight="500" fill="#17301f">read traces</text>
 
-  <text x="279" y="214" font-size="10" letter-spacing="1" fill="#6b6b6b">EVAL INTEGRATION</text>
-  <text x="279" y="232" font-size="11" fill="#1a1a1a">built in</text>
+  <text x="279" y="214" font-size="10" letter-spacing="1" fill="#3f5246">EVAL INTEGRATION</text>
+  <text x="279" y="232" font-size="11" fill="#17301f">built in</text>
 
-  <text x="279" y="260" font-size="10" letter-spacing="1" fill="#6b6b6b">LOCK-IN</text>
-  <text x="279" y="278" font-size="11" fill="#1a1a1a">Google ecosystem</text>
+  <text x="279" y="260" font-size="10" letter-spacing="1" fill="#3f5246">LOCK-IN</text>
+  <text x="279" y="278" font-size="11" fill="#17301f">Google ecosystem</text>
 
-  <text x="279" y="306" font-size="10" letter-spacing="1" fill="#6b6b6b">BEST FOR</text>
-  <text x="279" y="324" font-size="11" fill="#1a1a1a">production · tracing</text>
+  <text x="279" y="306" font-size="10" letter-spacing="1" fill="#3f5246">BEST FOR</text>
+  <text x="279" y="324" font-size="11" fill="#17301f">production · tracing</text>
 
   <!-- Card 3: langchain -->
-  <rect x="480" y="40" width="210" height="300" rx="2" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-  <text x="585" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#1a1a1a">LANGCHAIN</text>
-  <text x="585" y="84" text-anchor="middle" font-size="11" fill="#6b6b6b">largest ecosystem</text>
-  <line x1="498" y1="96" x2="672" y2="96" stroke="#e8e8e8" stroke-width="1"/>
+  <rect x="480" y="40" width="210" height="300" rx="2" fill="none" stroke="#17301f" stroke-width="1.5"/>
+  <text x="585" y="66" text-anchor="middle" font-size="12" letter-spacing="1.5" font-weight="500" fill="#17301f">LANGCHAIN</text>
+  <text x="585" y="84" text-anchor="middle" font-size="11" fill="#3f5246">largest ecosystem</text>
+  <line x1="498" y1="96" x2="672" y2="96" stroke="#c9d5ea" stroke-width="1"/>
 
-  <text x="504" y="122" font-size="10" letter-spacing="1" fill="#6b6b6b">LINES OF CODE</text>
-  <text x="504" y="140" font-size="11" font-weight="500" fill="#1a1a1a">~35</text>
+  <text x="504" y="122" font-size="10" letter-spacing="1" fill="#3f5246">LINES OF CODE</text>
+  <text x="504" y="140" font-size="11" font-weight="500" fill="#17301f">~35</text>
 
-  <text x="504" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#9b4a3f">DEBUG A FAILURE</text>
-  <text x="504" y="186" font-size="11" font-weight="500" fill="#1a1a1a">read chains + source</text>
+  <text x="504" y="168" font-size="10" letter-spacing="1" font-weight="500" fill="#a30f58">DEBUG A FAILURE</text>
+  <text x="504" y="186" font-size="11" font-weight="500" fill="#17301f">read chains + source</text>
 
-  <text x="504" y="214" font-size="10" letter-spacing="1" fill="#6b6b6b">EVAL INTEGRATION</text>
-  <text x="504" y="232" font-size="11" fill="#1a1a1a">LangSmith · separate</text>
+  <text x="504" y="214" font-size="10" letter-spacing="1" fill="#3f5246">EVAL INTEGRATION</text>
+  <text x="504" y="232" font-size="11" fill="#17301f">LangSmith · separate</text>
 
-  <text x="504" y="260" font-size="10" letter-spacing="1" fill="#6b6b6b">LOCK-IN</text>
-  <text x="504" y="278" font-size="11" fill="#1a1a1a">LangChain ecosystem</text>
+  <text x="504" y="260" font-size="10" letter-spacing="1" fill="#3f5246">LOCK-IN</text>
+  <text x="504" y="278" font-size="11" fill="#17301f">LangChain ecosystem</text>
 
-  <text x="504" y="306" font-size="10" letter-spacing="1" fill="#6b6b6b">BEST FOR</text>
-  <text x="504" y="324" font-size="11" fill="#1a1a1a">prototyping · integrations</text>
+  <text x="504" y="306" font-size="10" letter-spacing="1" fill="#3f5246">BEST FOR</text>
+  <text x="504" y="324" font-size="11" fill="#17301f">prototyping · integrations</text>
 
   <!-- Footnote -->
-  <text x="360" y="368" text-anchor="middle" font-size="11" fill="#6b6b6b">same tools, same prompt, same failure modes · optimize for debuggability, not brevity</text>
+  <text x="360" y="368" text-anchor="middle" font-size="11" fill="#3f5246">same tools, same prompt, same failure modes · optimize for debuggability, not brevity</text>
 </svg>

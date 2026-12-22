@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from govkit import Svg, INK, GREY, BRICK
+from govkit import Svg, INK, GREY, ACCENT
 
 # Stage names follow framework/governance-operations/governance-workflow.md at v2.5.0:
 # 1 Idea Intake, 2 Risk Assessment & Tiering, 3 Architecture & Design Review,
@@ -25,8 +25,8 @@ BAR_X, BAR_W = 850, 6                 # the last gate before go-live, across bot
 
 
 def gate(x, y):
-    """A gate: a short brick bar across the path."""
-    s.line(f'M{x} {y - 10} L{x} {y + 10}', stroke=BRICK, sw=2.5)
+    """A gate: a short accent bar across the path."""
+    s.line(f'M{x} {y - 10} L{x} {y + 10}', stroke=ACCENT, sw=2.5)
 
 
 def link(x1, x2, y):
@@ -38,7 +38,7 @@ def link(x1, x2, y):
 # Lane labels.
 s.text(C3, TOP_Y - 12, 'T1 · T2 · SIGNERS OUTSIDE THE TEAM', size=10, fill=GREY, weight=500, box=480)
 s.text(C3, FAST_Y - 12, 'FAST LANE · T3 · T4 · LIGHTER PACK, NO COMMITTEE', size=10, fill=GREY, weight=500, box=480)
-s.text(BAR_X + BAR_W / 2, TOP_Y - 12, 'LIVE', size=10, fill=BRICK, anchor='middle', weight=500, box=40)
+s.text(BAR_X + BAR_W / 2, TOP_Y - 12, 'LIVE', size=10, fill=ACCENT, anchor='middle', weight=500, box=40)
 
 # Stages 1 and 2, shared by every tier.
 s.box(C1, SHARED_Y, W, H, '1 INTAKE', 'sponsor named')
@@ -65,7 +65,7 @@ for i, x in enumerate(COLS):
         link(COLS[i - 1] + W, x, FAST_MID)
 
 # Both lanes meet the last gate: the tier's evidence pack, checked and signed.
-s.rect(BAR_X, TOP_Y, BAR_W, FAST_Y + H - TOP_Y, fill=BRICK, stroke=BRICK)
+s.rect(BAR_X, TOP_Y, BAR_W, FAST_Y + H - TOP_Y, fill=ACCENT, stroke=ACCENT)
 s.arrow(COLS[-1] + W, TOP_MID, BAR_X - 1, TOP_MID)
 s.arrow(COLS[-1] + W, FAST_MID, BAR_X - 1, FAST_MID)
 
@@ -95,7 +95,7 @@ s.text(x2 + 12, LOOP_Y + 16, 'material change: tier checked again', size=10, fil
 LX = 640
 gate(LX + 6, 280)
 s.text(LX + 20, 284, 'gate: blocks without evidence', size=10, fill=GREY, box=200)
-s.rect(LX + 3, 300, BAR_W, 22, fill=BRICK, stroke=BRICK)
+s.rect(LX + 3, 300, BAR_W, 22, fill=ACCENT, stroke=ACCENT)
 s.text(LX + 20, 315, 'last gate: pack and sign-off', size=10, fill=GREY, box=200)
 
 s.save(os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'assets', 'diagrams', 'gov-09-ten-stages.svg'))

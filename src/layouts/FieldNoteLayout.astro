@@ -79,7 +79,7 @@ const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`, chapterLabel.
   <Reader>
     <ArticleHeader rubric={`FIELD NOTE · ${d.id.toUpperCase()}`} title={d.title} dek={d.dek} byline={byline} />
     {d.spot && <Spot src={d.spot} alt={d.spotCaption ?? ''} caption={d.spotCaption} />}
-    <article class="fn-body prose prose--dropcap">
+    <article class="fn-body prose">
       <slot />
     </article>
     <Sources items={d.sources} />
@@ -107,11 +107,9 @@ const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`, chapterLabel.
   }
 
   .fn-referenced-by__heading {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0 0 var(--space-3);
     font-weight: 500;
   }
@@ -129,28 +127,26 @@ const byline = ['SUNIL PRAKASH', dateLong, `${d.readingTime} MIN`, chapterLabel.
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-2);
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
     transition: color var(--dur-micro) var(--ease-out);
   }
 
   .fn-referenced-by__link:hover {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .fn-referenced-by__collection {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-3);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-loose);
-    color: var(--fg-light);
+    color: var(--soft);
   }
 
   .fn-referenced-by__id {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--body-3);
   }
 </style>

@@ -39,11 +39,9 @@ const { items } = Astro.props;
   }
 
   .sources__heading {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--meta-2);
-    letter-spacing: var(--tracking-rubric);
-    text-transform: uppercase;
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0 0 var(--space-4);
     font-weight: 500;
   }
@@ -52,15 +50,15 @@ const { items } = Astro.props;
     font-family: var(--font-body);
     font-size: var(--body-2);
     line-height: 1.7;
-    color: #444;
+    color: var(--soft);
     padding-left: var(--space-5);
     margin: 0;
   }
 
   .sources__list li::marker {
-    color: var(--brick);
+    color: var(--accent);
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .sources__item {
@@ -68,24 +66,24 @@ const { items } = Astro.props;
   }
 
   .sources__authors {
-    color: var(--fg);
+    color: var(--ink);
   }
 
   .sources__year {
-    color: var(--fg-light);
+    color: var(--soft);
     margin: 0 var(--space-2) 0 var(--space-1);
   }
 
   .sources__title {
-    color: var(--fg);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--fg-faint);
+    text-decoration-color: var(--line);
     text-underline-offset: 3px;
     word-break: break-word;
   }
 
   .sources__title:hover {
-    color: var(--brick);
-    text-decoration-color: var(--brick);
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 </style>
