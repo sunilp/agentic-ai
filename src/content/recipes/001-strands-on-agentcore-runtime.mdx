@@ -21,7 +21,7 @@ verifiedVersions:
   'CDK': '2.1100.1'
   'Region': 'us-east-1'
   'Model': 'global.anthropic.claude-sonnet-4-6'
-runItRepo: https://github.com/sunilp/agentic-ai/tree/main/code/recipes/r-001
+runItRepo: https://github.com/sunilp/agentic-ai/tree/master/recipes/R-001
 gotchas:
   - 'Region matters: AgentCore is GA in us-east-1, us-west-2, eu-central-1, ap-southeast-1.'
   - 'Model use-case form must be submitted before the first invoke or you get a ResourceNotFoundException.'
@@ -275,7 +275,7 @@ The deploy works in two minutes. The Anthropic use-case form and the Marketplace
 
 ## Sample code
 
-The full working code is in [`recipes/R-001/`](https://github.com/sunilp/agentic-ai/tree/main/recipes/R-001) in the companion repo, including the modified `model/load.py` and the populated `agentcore/aws-targets.json`. Clone the recipe directory, set your AWS account ID and region in `aws-targets.json`, then run through sections 1 through 6 above.
+The full working code is in [`recipes/R-001/`](https://github.com/sunilp/agentic-ai/tree/master/recipes/R-001) in the companion repo, including the modified `model/load.py` and the populated `agentcore/aws-targets.json`. Clone the recipe directory, set your AWS account ID and region in `aws-targets.json`, then run through sections 1 through 6 above.
 
 The deployed stack will charge nothing while idle. To remove it later:
 

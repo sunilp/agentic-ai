@@ -17,7 +17,7 @@ Every time a team builds an agent, they should first ask: would a workflow do th
 
 ## Code companion
 
-The working code for this chapter is in [`src/ch03/`](https://github.com/sunilp/agentic-ai/tree/main/src/ch03):
+The working code for this chapter is in [`src/ch03/`](https://github.com/sunilp/agentic-ai/tree/master/src/ch03):
 
 - `workflow.py` -- Deterministic workflow implementation
 - `agent.py` -- Bounded agent implementation

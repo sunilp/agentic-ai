@@ -18,7 +18,7 @@ HITL done poorly is worse than no human at all. It creates the appearance of ove
 
 ## Code companion
 
-The working code for this chapter is in [`src/ch05_hitl/`](https://github.com/sunilp/agentic-ai/tree/main/src/ch05_hitl):
+The working code for this chapter is in [`src/ch05_hitl/`](https://github.com/sunilp/agentic-ai/tree/master/src/ch05_hitl):
 
 - `approval.py` -- Approval gate implementation
 - `escalation.py` -- Escalation policy engine

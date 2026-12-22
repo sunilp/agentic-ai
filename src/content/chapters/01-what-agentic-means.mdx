@@ -208,6 +208,10 @@ The key phrase is "not known in advance." If you can write an if/else chain that
 - The coordination overhead is justified by the specialization benefit
 - Example: large-scale research with synthesis, systems with distinct review/approval stages
 
+<Callout type="warn" label="Correction, December 2026">
+The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A reproducible rebuild points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
+
 Multi-agent systems are the most complex and least predictable option. Before choosing this pattern, ask: can I achieve the same decomposition with multiple tools inside a single agent? Usually the answer is yes. On a 100-query customer-support benchmark filtered to tasks resolvable in under five turns, a workflow router beat a three-agent hierarchy 87% to 74% on accuracy, at less than half the cost and latency ([Lab-001](/labs/multi-agent-vs-router-100-queries/); the decision rule behind the number is in [SG-003](/signal/003-multi-agent-decision-variable/)). Multi-agent systems are justified only when the subtasks require truly different system prompts, different model configurations, or parallel execution with independent state -- when the work genuinely does not decompose into tools one agent can call.
 
 For most production systems today, the answer lands on "workflow" or "tool-using system." Agents are appropriate less often than the June 2026 loop-engineering discourse suggests ([FN-004](/field-notes/004-loop-engineering-30-year-old-loop/) traces where that discourse overreaches). Multi-agent systems are appropriate rarely. This is not a criticism of the technology. It is a recognition that simpler architectures are easier to build, test, operate, and trust.

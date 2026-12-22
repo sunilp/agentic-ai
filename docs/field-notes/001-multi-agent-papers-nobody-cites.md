@@ -63,7 +63,7 @@ The third failure mode is the most common in 2026. Teams adopt multi-agent for o
 
 ## In code
 
-The pattern is implemented in [`src/ch04_multiagent/`](https://github.com/sunilp/agentic-ai/tree/main/src/ch04_multiagent) in the companion repo:
+The pattern is implemented in [`src/ch04_multiagent/`](https://github.com/sunilp/agentic-ai/tree/master/src/ch04_multiagent) in the companion repo:
 
 - `contracts.py` -- typed message contracts between agents, addressing the second question
 - `orchestrator.py` -- single-orchestrator pattern with a verifier loop, addressing the third question
@@ -96,7 +96,7 @@ Free-form agent collaboration is the slowest known way to amplify a small error 
 
 <div class="fn-footer-section" markdown>
 <span class="label">In the code</span>
-[src/ch04_multiagent/](https://github.com/sunilp/agentic-ai/tree/main/src/ch04_multiagent)
+[src/ch04_multiagent/](https://github.com/sunilp/agentic-ai/tree/master/src/ch04_multiagent)
 </div>
 
 <div class="fn-footer-section" markdown>

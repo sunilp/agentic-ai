@@ -21,6 +21,8 @@ anchors:
 diagram: /assets/diagrams/pattern-workflow-first.svg
 ---
 
+import Callout from '~/components/universal/Callout.astro';
+
 ## The problem
 
 Ask a team why they built an agent and the honest answer is often that an agent is what you build now, not because anyone checked whether the steps could be listed in advance. A model deciding its own next move is the scaffold a framework hands you before any decision is made, and turning it down takes a deliberate act nobody asks for.
@@ -50,6 +52,10 @@ None of this is new. Schluntz and Zhang's account of building effective agents a
 Keep this apart from [Earn the Complexity](/patterns/earn-the-complexity/); the two answer different questions about the same decision. Workflow First is the posture a design starts from: assume the workflow, and require autonomy to displace it. Earn the Complexity is the bar every increment of autonomy has to clear once that displacement has happened, a measured eval delta for the next tool or hop or turn of the loop, not a plausible story about what it might help with. One decides where the needle starts. The other decides whether it is allowed to move again.
 
 ## Worked example
+
+<Callout type="warn" label="Correction, December 2026">
+The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A reproducible rebuild points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
 
 [Lab-001](/labs/multi-agent-vs-router-100-queries/) measured this exact decision on 100 real customer-support queries, filtered to ones that resolve in under five turns: a workload whose category is clear before the first token generates. That is the shape this pattern says to encode in code rather than hand to an agent's judgement.
 

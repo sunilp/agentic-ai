@@ -21,6 +21,8 @@ anchors:
 diagram: /assets/diagrams/pattern-rubber-stamp-verifier.svg
 ---
 
+import Callout from '~/components/universal/Callout.astro';
+
 ## What it looks like in the wild
 
 Ask why a system has a verifier, and someone points to a stage in the pipeline: a box between a worker's output and whatever ships next. Ask whether that verifier has ever said no, and a quieter question gets asked, one almost nobody has answered, because the team measures whether the box exists, not what it does.
@@ -42,6 +44,10 @@ That gap does not stay open by accident; the reason is economic, not technical. 
 ## What it costs
 
 The bill runs twice over. First is the plain cost of the step: a model call on every item, adding latency and inference cost for a check that returns the same verdict whatever it is handed. Second, and worse, is what the step buys in place of protection: verification theatre. A pipeline with a rubber-stamp verifier reads as more careful than one with no verifier at all, because the diagram implies the extra box is doing work. A missing verifier at least leaves a visible gap a reviewer might notice; a rubber-stamp verifier fills that gap with something that reads as coverage and is not.
+
+<Callout type="warn" label="Correction, December 2026">
+The Lab-001 numbers below, the 14 percent among them, come from a harness that was never published, so they cannot be checked. A reproducible rebuild on a small model did not repeat them: its verifier rejected most first answers instead of waving them through. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
 
 The specific trap is what this does to the number a team actually watches. A rubber-stamp verifier does not fail loudly; it fails by making the aggregate look better than the system underneath it, because every case it waves through, right or wrong, gets recorded as a pass. The failures a real check would have caught get relabeled, silently, as successes: the dashboard reports what the verifier approved, not what the worker actually got right, leniency mislabeled as accuracy. [Lab-001](/labs/multi-agent-vs-router-100-queries/) measured exactly this in a single run: a headline score that looked close to competitive was, on inspection, a verifier waving through 14 percent of queries regardless of content, and the honest number, once that stopped, was seven points lower. A stricter verifier can only reveal accuracy that was already the ceiling; it cannot lower it, only stop hiding what was there.
 

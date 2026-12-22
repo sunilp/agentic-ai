@@ -27,6 +27,8 @@ anchors:
 diagram: /assets/diagrams/pattern-verifier-loop.svg
 ---
 
+import Callout from '~/components/universal/Callout.astro';
+
 ## The problem
 
 A chain of agent calls fails in a way no single hop will show you. Route a task through three specialists and inspect each hop alone: each agent's output looks like a reasonable answer to whatever it was just handed. Every join in the chain is locally coherent. None of that tells you whether the chain answered the question that started it.
@@ -50,6 +52,10 @@ The mechanism is not new. Intelligence Patterns' Planner-Checker puts a checker 
 What none of the three states as a rule is where the check has to anchor once a chain runs longer than one hop: the original task, not the adjacent step. That anchor also separates a verifier loop from its own failure mode. A verifier with no explicit rubric is not verification; it is [Rubber-Stamp Verifier](/patterns/rubber-stamp-verifier/), an LLM call approving whatever it is handed because nothing written down could ever make it say no. The two are a matched pair on purpose: same slot in the diagram, opposite behavior. A real verifier needs three things together. An explicit rubric, specific enough that a second human reading the same transcript reaches the same verdict. Criteria that are checkable, not a vibe about whether the output looks acceptable. And a demonstrated ability to fail, on a real case, not merely in theory. Missing any one, whatever sits in the verifier's slot is decoration wearing the job title.
 
 ## Worked example
+
+<Callout type="warn" label="Correction, December 2026">
+The Lab-001 numbers below, the 14 percent among them, come from a harness that was never published, so they cannot be checked. A reproducible rebuild on a small model did not repeat them: its verifier rejected most first answers instead of waving them through. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
 
 [Lab-001](/labs/multi-agent-vs-router-100-queries/) ran a version of this exact question, in service of a different comparison: whether a three-agent hierarchy beats a single-agent workflow router on short-horizon support queries. Its architecture put a classifier, a worker, and a verifier in sequence, and by design the verifier checked the worker's output against the original query, not the classifier's routing decision. What the Lab measured next: a verifier with no rubric, and what happens to the topline number once it gets one.
 

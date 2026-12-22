@@ -21,11 +21,17 @@ anchors:
 diagram: /assets/diagrams/pattern-earn-the-complexity.svg
 ---
 
+import Callout from '~/components/universal/Callout.astro';
+
 ## The problem
 
 An agent system that isn't working well always has a fix on hand that reads as unambiguous progress: add another agent, add a verifier, split a router into a hierarchy, put a durable runtime under the whole thing. Each does something the simpler system plainly could not do before. A three-agent pipeline classifies, executes, and checks its own output; a single agent behind a switch statement does none of that. Read only the capability list, and every one of these looks like an improvement, because on its own terms, each one is.
 
 That is the trap. "Does something the old system couldn't" is not the same claim as "does the thing you care about, better," and only one of those claims is falsifiable. A demo can look more capable and still score worse on the metric a customer or an incident channel actually experiences, because a demo is not a measurement.
+
+<Callout type="warn" label="Correction, December 2026">
+The Lab-001 numbers below come from a harness that was never published, so they cannot be checked. A reproducible rebuild points the same way, router 39 percent and hierarchy 33, but that gap is within noise on 100 questions. The full account is in [Before You Fund a Multi-Agent Design, Read the Transcripts](https://sunilprakash.com/writing/before-you-fund-multi-agent/).
+</Callout>
 
 The gap gets papered over by evaluating after the build instead of before it. [Lab-001](/labs/multi-agent-vs-router-100-queries/)'s first pass at scoring a three-agent support system came back at 81 percent, close enough to its single-agent baseline to read as competitive. What that pass actually measured was a verifier rubber-stamping 14 percent of queries regardless of content; [Verifier Loop](/patterns/verifier-loop/) covers what fixing that cost the headline number. An eval run after a build is already committed tends to ratify the commitment. Only a metric fixed before the build catches a rubber stamp before it ships as a result.
 

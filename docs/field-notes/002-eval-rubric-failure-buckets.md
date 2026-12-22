@@ -100,7 +100,7 @@ An aggregate score is the average of the failure modes you did not catalog.
 
 <div class="fn-footer-section" markdown>
 <span class="label">In the code</span>
-[src/ch06/](https://github.com/sunilp/agentic-ai/tree/main/src/ch06)
+[src/ch06/](https://github.com/sunilp/agentic-ai/tree/master/src/ch06)
 </div>
 
 <div class="fn-footer-section" markdown>

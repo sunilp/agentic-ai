@@ -244,7 +244,7 @@ The deploy works in two minutes. The Anthropic use-case form and the Marketplace
 
 ## Sample code
 
-The full working code is in [`recipes/R-001/`](https://github.com/sunilp/agentic-ai/tree/main/recipes/R-001) in the companion repo, including the modified `model/load.py` and the populated `agentcore/aws-targets.json`. Clone the recipe directory, set your AWS account ID and region in `aws-targets.json`, then run through sections 1 through 6 above.
+The full working code is in [`recipes/R-001/`](https://github.com/sunilp/agentic-ai/tree/master/recipes/R-001) in the companion repo, including the modified `model/load.py` and the populated `agentcore/aws-targets.json`. Clone the recipe directory, set your AWS account ID and region in `aws-targets.json`, then run through sections 1 through 6 above.
 
 The deployed stack will charge nothing while idle. To remove it later:
 
@@ -264,7 +264,7 @@ Or destroy the CloudFormation stack directly: `aws cloudformation delete-stack -
 
 <div class="fn-footer-section" markdown>
 <span class="label">In the code</span>
-[recipes/R-001/](https://github.com/sunilp/agentic-ai/tree/main/recipes/R-001)
+[recipes/R-001/](https://github.com/sunilp/agentic-ai/tree/master/recipes/R-001)
 </div>
 
 <div class="fn-footer-section" markdown>
