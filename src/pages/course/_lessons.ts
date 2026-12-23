@@ -28,7 +28,7 @@ export const first: Lesson = { ...lessonByN(1), videoId: '3ZSdMGGbaEU' };
 
 export const second: Lesson = {
   n: 2,
-  releaseAt: '2026-12-23T16:00:00Z',
+  releaseAt: '2026-12-23T01:00:00Z',
   title: 'Build Your First AI Agent in Plain Python',
   href: '/course/lesson-2/',
   videoId: 'dpG2SWeBci0',
@@ -40,7 +40,7 @@ export const second: Lesson = {
 
 export const third: Lesson = {
   n: 3,
-  releaseAt: 'soon',
+  releaseAt: '2026-12-23T16:00:00Z',
   title: 'How an Agent Finds What It Needs (RAG and Beyond)',
   href: '/course/lesson-3/',
   videoId: 'YepIChSa2gQ',
