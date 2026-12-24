@@ -41,7 +41,7 @@ export const second: Lesson = {
 export const third: Lesson = {
   n: 3,
   releaseAt: '2026-12-23T16:00:00Z',
-  title: 'How an Agent Finds What It Needs (RAG and Beyond)',
+  title: 'Why Your AI Agent Needs RAG: Build It from Scratch in Python',
   href: '/course/lesson-3/',
   videoId: 'YepIChSa2gQ',
   minutes: 102,
