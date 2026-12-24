@@ -1,0 +1,38 @@
+---
+import type { Chapter } from '~/lib/course';
+import Lesson from '../_Lesson.astro';
+import { fifth as lesson } from '../_lessons';
+
+const chapters: Chapter[] = [
+  { at: '0:00', title: 'Twelve out of twelve' },
+  { at: '2:44', title: 'What this lesson is for' },
+  { at: '3:48', title: 'You do the marking' },
+  { at: '7:42', title: 'Said, and done' },
+  { at: '10:07', title: 'A program marks 1,500 answers' },
+  { at: '14:59', title: 'A model as the judge' },
+  { at: '21:20', title: 'Once is luck' },
+  { at: '25:38', title: 'The better version that was worse' },
+  { at: '29:06', title: 'A perfect score, read closely' },
+  { at: '32:49', title: 'One test, whole' },
+  { at: '34:53', title: 'When it should ask a person' },
+  { at: '39:47', title: 'The third card' },
+  { at: '40:51', title: 'Do we ship it?' },
+];
+---
+
+<Lesson
+  lesson={lesson}
+  description={lesson.summary}
+  dek="Your assistant passed its test, and on Monday it is supposed to talk to customers. Do you ship it? Before you answer, you read the twelve replies."
+  chapters={chapters}
+>
+  <h2 id="build">What you do</h2>
+  <p>
+    You mark five replies yourself. Then a short program does the marking, and then another model does.
+    You see what each of them misses.
+  </p>
+  <p>Then you make the agent better, look closely at what better means, and decide.</p>
+  <p>One whole test is in the course folder, ready to copy for your own agent.</p>
+
+  <Fragment slot="next">Lesson 6: one agent plans, one writes, one criticises. Coming next.</Fragment>
+</Lesson>

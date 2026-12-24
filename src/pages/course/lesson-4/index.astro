@@ -1,0 +1,36 @@
+---
+import type { Chapter } from '~/lib/course';
+import Lesson from '../_Lesson.astro';
+import { fourth as lesson } from '../_lessons';
+
+const chapters: Chapter[] = [
+  { at: '0:00', title: 'Is there any news?' },
+  { at: '2:40', title: '413 files of notes, one badge' },
+  { at: '4:47', title: 'Keep everything: on which day does it break?' },
+  { at: '7:50', title: 'Four places to keep a thing' },
+  { at: '10:53', title: 'Give it a notebook' },
+  { at: '16:19', title: 'One line in it is wrong' },
+  { at: '24:53', title: 'Throwing notes away' },
+  { at: '30:21', title: 'Somebody pulls the plug' },
+  { at: '33:34', title: 'The second between doing and ticking' },
+  { at: '37:45', title: 'Forty tools on one desk' },
+  { at: '42:07', title: 'Then plug in something real' },
+  { at: '45:13', title: 'Tuesday, once more' },
+  { at: '47:00', title: 'The ten files, opened' },
+];
+---
+
+<Lesson
+  lesson={lesson}
+  description={lesson.summary}
+  dek="A customer explains her broken lamp on Monday. On Tuesday she asks if there is any news, and the agent has no idea who she is. What should an agent keep for tomorrow, and how does it know that a note is still true?"
+  chapters={chapters}
+>
+  <h2 id="build">What you see</h2>
+  <p>
+    You try the obvious answers one at a time: keep everything, give it a notebook, tidy the notebook at night.
+    Each one works, until it does not, and you see where it stops.
+  </p>
+  <p>Then the power goes in the middle of a job, and forty tools land on one desk.</p>
+  <p>There is no code to read in the video. Every program and every saved run is in the course folder.</p>
+</Lesson>
