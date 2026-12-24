@@ -1,6 +1,8 @@
 import { COURSE_REPO, lessonByN, type Lesson as BaseLesson } from '~/lib/course';
 import poster2 from './lesson-2/_poster.webp';
 import poster3 from './lesson-3/_poster.webp';
+import poster4 from './lesson-4/_poster.webp';
+import poster5 from './lesson-5/_poster.webp';
 
 /** releaseAt: 'soon' is for a lesson that is not out and has no date yet. */
 export type Lesson = BaseLesson & { releaseAt?: string };
@@ -50,8 +52,32 @@ export const third: Lesson = {
   codeUrl: `${COURSE_REPO}/tree/main/lesson-03`,
 };
 
+export const fourth: Lesson = {
+  n: 4,
+  releaseAt: '2026-12-25T16:00:00Z',
+  title: 'Why Your AI Agent Forgets You, and How to Give It Memory',
+  href: '/course/lesson-4/',
+  videoId: 'tz4-GSUjYEU',
+  minutes: 50,
+  poster: poster4.src,
+  summary: 'What should an agent keep for tomorrow? And how does it know that a note is still true?',
+  codeUrl: `${COURSE_REPO}/tree/main/lesson-04`,
+};
+
+export const fifth: Lesson = {
+  n: 5,
+  releaseAt: '2026-12-27T16:00:00Z',
+  title: 'How to Test an AI Agent Before You Ship It: Evals from Scratch',
+  href: '/course/lesson-5/',
+  videoId: 'XpAR3zFNynE',
+  minutes: 44,
+  poster: poster5.src,
+  summary: 'Your assistant scored twelve out of twelve. Then you read the twelve replies. Do you still ship it?',
+  codeUrl: `${COURSE_REPO}/tree/main/lesson-05`,
+};
+
 /** Every lesson with a page, in order. A new one is added here, and the staircase grows by a flight. */
-export const lessons: Lesson[] = [first, second, third];
+export const lessons: Lesson[] = [first, second, third, fourth, fifth];
 
 export interface Question {
   question: string;

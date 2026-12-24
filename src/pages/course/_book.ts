@@ -22,4 +22,12 @@ export const READING: Record<number, Reading[]> = {
     { label: 'Chapter 2', title: 'Tools, Context, and the Agent Loop', slug: '02-tools-context-agent-loop', free: false, why: 'Loading, chunking and retrieving documents for the model.' },
     { label: 'Chapter 3', title: 'Workflow First, Agent Second', slug: '03-workflow-first-agent-second', free: false, why: 'One job built as a workflow and as a bounded agent.' },
   ],
+  4: [
+    { label: 'Foundations', title: 'Your First Agent, No Framework', slug: '00c-first-agent', free: true, why: 'The loop that starts from nothing every time you run it.' },
+    { label: 'Chapter 12', title: 'Memory Management', slug: '12-memory-management', free: false, why: 'What to keep, what to let go, and what can go wrong with a note.' },
+  ],
+  5: [
+    { label: 'Chapter 6', title: 'Evaluating and Hardening Agents', slug: '06-evaluating-and-hardening', free: false, why: 'Test sets, scoring, and tests that run again after every change.' },
+    { label: 'Chapter 5', title: 'Human-in-the-Loop as Architecture', slug: '05-human-in-the-loop', free: false, why: 'When the agent should stop and ask a person.' },
+  ],
 };

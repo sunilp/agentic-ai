@@ -16,11 +16,12 @@ interface Props {
   lesson: Lesson;
   description: string;
   dek: string;
-  sittings: { name: string; needs?: string; at: string; covers: string }[];
+  /** Lessons 1 to 3 are cut into sittings and have a practice sheet. Later ones are not. */
+  sittings?: { name: string; needs?: string; at: string; covers: string }[];
   chapters: Chapter[];
 }
 
-const { lesson, description, dek, sittings, chapters } = Astro.props;
+const { lesson, description, dek, sittings = [], chapters } = Astro.props;
 const time = upcoming(lesson);
 const label = `Lesson ${lesson.n}`;
 const sittingTitle = sittings.length === 3 ? 'Three sittings' : 'Four sittings';
@@ -64,7 +65,7 @@ function chapterUrl(at: string) {
       where={{ label: 'Course', href: '/course/', note: `lesson ${lesson.n}` }}
       title={lesson.title}
       dek={dek}
-      facts={['Sunil Prakash', `${lesson.minutes} min`, sittingTitle, 'Free']}
+      facts={['Sunil Prakash', `${lesson.minutes} min`, ...(sittings.length ? [sittingTitle] : []), 'Free']}
     />
 
     {time ? (
@@ -78,7 +79,7 @@ function chapterUrl(at: string) {
     <p class="lesson-links">
       {!time && <a class="link" href={watchUrl(lesson.videoId)} target="_blank" rel="noopener">Watch on YouTube</a>}
       <a class="link" href={lesson.codeUrl} target="_blank" rel="noopener">The code on GitHub</a>
-      <a class="link" href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>
+      {sittings.length > 0 && <a class="link" href={sheet} target="_blank" rel="noopener">Practice sheet (PDF)</a>}
     </p>
     {reading.length > 0 && (
       <section class="lesson-book" aria-labelledby="book-h">
@@ -102,20 +103,24 @@ function chapterUrl(at: string) {
     <article class="prose lesson-body">
       <slot />
 
-      <h2 id="sittings">{sittingTitle}</h2>
-      <slot name="sittings" />
-      <ol class="sittings">
-        {sittings.map((s) => (
-          <li>
-            <p class="sittings__head">
-              <b>{s.name}</b>
-              {s.needs && <span>{s.needs}</span>}
-              <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`from ${s.at}: ${s.name}, on YouTube`}>from {s.at}</a>
-            </p>
-            <p class="sittings__covers">{s.covers}</p>
-          </li>
-        ))}
-      </ol>
+      {sittings.length > 0 && (
+        <>
+          <h2 id="sittings">{sittingTitle}</h2>
+          <slot name="sittings" />
+          <ol class="sittings">
+            {sittings.map((s) => (
+              <li>
+                <p class="sittings__head">
+                  <b>{s.name}</b>
+                  {s.needs && <span>{s.needs}</span>}
+                  <a href={chapterUrl(s.at)} target="_blank" rel="noopener" aria-label={`from ${s.at}: ${s.name}, on YouTube`}>from {s.at}</a>
+                </p>
+                <p class="sittings__covers">{s.covers}</p>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
 
       <h2 id="chapters">Chapters</h2>
       <ol class:list={['chapters', { 'chapters--long': lesson.minutes >= 60 }]}>
