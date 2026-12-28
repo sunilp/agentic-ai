@@ -67,7 +67,7 @@ export const fourth: Lesson = {
 export const fifth: Lesson = {
   n: 5,
   releaseAt: '2026-12-27T16:00:00Z',
-  title: 'How to Test an AI Agent Before You Ship It: Evals from Scratch',
+  title: "Your AI Agent Says It's Done. Is It? How to Test an AI Agent",
   href: '/course/lesson-5/',
   videoId: 'XpAR3zFNynE',
   minutes: 44,
